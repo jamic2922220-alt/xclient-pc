@@ -1512,7 +1512,7 @@ function vidCmd(c, n, extra, quiet) {
     if (r.vids) OPTS.vids = r.vids;
     if (r.f11) OPTS.f11 = r.f11;
     if (c === 'trim') { setTimeout(function () { VIDS_T = 0; vidsRefresh(); }, 8000); setTimeout(function () { VIDS_T = 0; vidsRefresh(); }, 20000); }
-    if (!quiet) toast(T({ del: 'vd_deleted', open: 'vd_opening', folder: 'vd_opening2', sopen: 'vd_opening', sfold: 'vd_opening2', sdel: 'vd_deleted', trim: 'vd_trimming', opt: 'vb_saved', edit: 'vd_editing', share: 'vs_wait' }[c] || 'saved'), c === 'share' ? 7000 : 5000);
+    if (!quiet) toast(T({ del: 'vd_deleted', open: 'vd_opening', folder: 'vd_opening2', sopen: 'vd_opening', sfold: 'vd_opening2', sdel: 'vd_deleted', trim: 'vd_trimming', dplay: 'dm_hl_wait', opt: 'vb_saved', edit: 'vd_editing', share: 'vs_wait' }[c] || 'saved'), c === 'share' ? 7000 : 5000);
     if (curModal === 'mdSettings' && setTab === 'demo') $('setBody').innerHTML = PANES.demo();
   });
 }
@@ -3417,11 +3417,21 @@ var PANES = {
         '<a class="btn vcut" data-vtrim="' + esc(v.n) + '" data-vsec="' + sec + '" title="' + esc(T('vd_trim')) + '">' + ico('cut') + '</a>' +
         '<a class="btn red" data-vopen="' + esc(v.n) + '">' + ico('play') + ' ' + esc(T('vd_open')) + '</a></div>';
     });
+    /* oddiy .dem demolar (server egalari avtomatik yozdiradi): launcher ro'yxati (OPTS.dmx). Ko'rish - o'yin yopilib, klassik hl.exe da */
+    var drows = '';
+    each(OPTS && OPTS.dmx || [], function (d) {
+      if (!d || !/^[A-Za-z0-9_.\-]{1,64}$/.test(d.n || '')) return;
+      var dt = d.t ? new Date(d.t * 1000) : null;
+      drows += '<div class="dmr"><b title="' + esc(d.n) + '">' + esc(d.n) + '</b><small>' + esc((dt ? pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes()) : '') + (d.kb ? ' · ' + (Math.round(d.kb / 102.4) / 10) + ' MB' : '')) + '</small>' +
+        '<a class="btn red" data-dplay="' + esc(d.n) + '">' + ico('play') + ' ' + esc(T('dm_play')) + '</a></div>';
+    });
+    var dbox = '<div class="ph2">' + esc(T('dm_title')) + '</div><div class="dml">' + (drows || '<div class="empty">' + esc(T(PCID ? 'dm_none2' : 'sy_nolaunch')) + '</div>') + '</div>' +
+      '<div class="mut" style="font-size:12px;margin:8px 0 14px">' + esc(T('dm_note2')) + '</div>';
     return '<div class="pane l"><div class="f10box big2"><b>' + esc(T('f10_t')) + '</b>' + esc(T('f10_1')) + '<br>' + esc(T('f10_2')) + '<br>' + esc(T('f10_3')) + '<br>' + esc(T('f10_4')) + '</div>' +
       '<div class="ph2 m">' + esc(T('vq_title')) + '</div><div class="big vqb">' + vqs + '</div>' +
       '<div class="ph2 m">' + esc(T('vf_title')) + '</div><div class="vfb">' + vfs + '</div><div class="mut" style="font-size:12px;margin:-2px 0 8px">' + esc(T('vf_note')) + '</div>' +
       vtg('mic', OPTS && OPTS.mic, 'vb_mic', 'vb_mic2') + vtg('gsum', DB.gsum !== 0, 'gs_tg', 'gs_tg2') + '</div>' +
-      '<div class="pane r"><div class="ph2">' + esc(T('vd_title')) + ' <a class="btn vfold" data-vfold="1">' + ico('folder') + ' ' + esc(T('vd_folder')) + '</a></div>' +
+      '<div class="pane r">' + dbox + '<div class="ph2">' + esc(T('vd_title')) + ' <a class="btn vfold" data-vfold="1">' + ico('folder') + ' ' + esc(T('vd_folder')) + '</a></div>' +
       '<div class="dml dml2' + (OPTS && OPTS.f11 && OPTS.f11.length ? ' sm' : '') + '">' + (rows || '<div class="empty">' + esc(T(PCID ? 'vd_none' : 'sy_nolaunch')) + '</div>') + '</div>' +
       '<div class="mut" style="font-size:12px;margin-top:8px">' + esc(T('vd_note')) + '</div>' + shotsBox() + '</div>';
   },
@@ -4496,7 +4506,7 @@ setInterval(function () { if (!CLK_N || !feat('clicks') || playing()) return; va
 
 /* ---- menyu ovozlari: o'yin sound/xclient/*.wav ni chaladi (XCLauncher.exe ularni o'yin papkasiga qo'yadi) ---- */
 var SFX_ATTR = ['data-act', 'data-tab', 'data-hsub', 'data-seg', 'data-tg', 'data-otg', 'data-ohud', 'data-dd', 'data-ddv', 'data-xchk', 'data-pack',
-  'data-sort', 'data-flt', 'data-theme', 'data-daymode', 'data-lang', 'data-prload', 'data-prsave', 'data-style', 'data-calc', 'data-avc', 'data-demo', 'data-dctl', 'data-ovq', 'data-ovf', 'data-vseg', 'data-dsel', 'data-vopen', 'data-vdel', 'data-vfold', 'data-vopt', 'data-vtrim', 'data-vshare', 'data-vlink', 'data-orsk', 'data-copyip', 'data-chat', 'data-fradd2', 'data-fracc', 'data-frdec', 'data-avpre'];
+  'data-sort', 'data-flt', 'data-theme', 'data-daymode', 'data-lang', 'data-prload', 'data-prsave', 'data-style', 'data-calc', 'data-avc', 'data-demo', 'data-dctl', 'data-ovq', 'data-ovf', 'data-vseg', 'data-dsel', 'data-vopen', 'data-vdel', 'data-vfold', 'data-dplay', 'data-vopt', 'data-vtrim', 'data-vshare', 'data-vlink', 'data-orsk', 'data-copyip', 'data-chat', 'data-fradd2', 'data-fracc', 'data-frdec', 'data-avpre'];
 var SFX_QUIET = false, sfxLast = null, sfxT = 0;
 /* CS 1.6 ning asl menyu ovozlari (o'yinning o'z fayllari: valve/sound/UI) - standart. Sozlamalarda X CLIENT ovozlariga almashtirsa bo'ladi */
 var SFX_CS = { hover: 'ui/buttonrollover.wav', click: 'ui/buttonclick.wav', tab: 'ui/buttonclick.wav', on: 'ui/buttonclick.wav', off: 'ui/buttonclickrelease.wav',
@@ -4635,6 +4645,7 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-vopen'))) { vidCmd('open', el.getAttribute('data-vopen')); return; }
   if ((el = closest(t, 'data-vdel'))) { var vn = el.getAttribute('data-vdel'); ask(T('vd_delq'), function () { vidCmd('del', vn); }, false, false, true); return; }
   if ((el = closest(t, 'data-vfold'))) { vidCmd('folder', ''); return; }
+  if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); ask(T('dm_hl_ask'), function () { vidCmd('dplay', dnm); }, false, false, true); return; }
   if ((el = closest(t, 'data-sopen'))) { vidCmd('sopen', el.getAttribute('data-sopen')); return; }
   if ((el = closest(t, 'data-sdel'))) { var sn = el.getAttribute('data-sdel'); ask(T('ss_delq'), function () { vidCmd('sdel', sn); }, false, false, true); return; }
   if ((el = closest(t, 'data-sfold'))) { vidCmd('sfold', ''); return; }

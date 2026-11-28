@@ -1368,21 +1368,23 @@ static void hw_query(char *out, size_t cap)
 }
 static unsigned cache_mb(void);
 static void vid_list(char *out, size_t cap);   /* xc_rec.c */
+static void dem_list(char *out, size_t cap);   /* xc_rec.c */
 static void shot_list(char *out, size_t cap);
 static void fetch_opts(void)
 {
-    char url[6200], hw[800], dm[3200], sl[1800];
+    char url[9000], hw[800], dm[3200], sl[1800], dem[2600];
     char v[48];
     url_escape(v, sizeof(v), g_version[0] ? g_version : XC_VERSTR);   /* birinchi ochilish - exe versiyasi */
     hw[0] = 0; if (tele_on()) hw_query(hw, sizeof(hw));   /* statistika o'chiq - kompyuter ma'lumoti yuborilmaydi */
     vid_list(dm, sizeof(dm));                     /* menyudagi "Videolarim" - papkadagi haqiqiy MP4 lar */
     shot_list(sl, sizeof(sl));                    /* va F11 skrinshotlar */
+    dem_list(dem, sizeof(dem));                   /* oddiy .dem demolar (server yozdirganlari) - menyu Demo bo'limi */
     wchar_t ini[MAX_PATH]; ini_path(ini);
     unsigned cmb = (unsigned)GetPrivateProfileIntW(L"x", L"cachemb", 0, ini);   /* o'yin paytida fonda hisoblangan (cache_maint) */
     wchar_t wcr[24]; char cr[24] = ""; ini_get(L"t_cr", wcr, 24);         /* oxirgi yiqilish: "kod~fayllar" - bir marta yuboriladi */
     WideCharToMultiByte(CP_UTF8, 0, wcr, -1, cr, sizeof(cr), NULL, NULL);
     if (strspn(cr, "0123456789abcdef~") != strlen(cr) || !tele_on()) cr[0] = 0;
-    _snprintf(url, sizeof(url), XC_SITE "xc_api.php?a=hello&d=%s&v=%s&cache=%u&dvr=%d&safe=%d%s%s%s%s%s", g_id, v, cmb, dvr_state(), ini_int(L"crs") >= 3 ? 1 : 0, cr[0] ? "&cr=" : "", cr, hw, dm, sl); url[sizeof(url) - 1] = 0;
+    _snprintf(url, sizeof(url), XC_SITE "xc_api.php?a=hello&d=%s&v=%s&cache=%u&dvr=%d&safe=%d%s%s%s%s%s%s", g_id, v, cmb, dvr_state(), ini_int(L"crs") >= 3 ? 1 : 0, cr[0] ? "&cr=" : "", cr, hw, dm, sl, dem); url[sizeof(url) - 1] = 0;
     char *r = http_get(url, NULL);
     if (!r || !strstr(r, "\"ok\":true")) { free(r); return; }
     o_beta = jint(r, "beta", -1); o_auto = jint(r, "auto", 1); o_start = jint(r, "start", -1);
@@ -2808,6 +2810,31 @@ static void reg_proto(void)
     if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\xclient\\shell\\open\\command", 0, NULL, 0, KEY_WRITE, NULL, &k, NULL) == ERROR_SUCCESS) {
         _snwprintf(v, MAX_PATH + 16, L"\"%s\" \"%%1\"", g_self); v[MAX_PATH + 15] = 0; RegSetValueExW(k, NULL, 0, REG_SZ, (const BYTE *)v, (DWORD)((wcslen(v) + 1) * sizeof(wchar_t))); RegCloseKey(k); }
 }
+/* demo klassik dvigatelda (hl.exe; bo'lmasa cstrike.exe): cstrike_downloads dagisi cstrike\ ga ko'chiriladi (playdemo o'yin papkasidan o'qiydi) */
+static void demo_run_hl(void)
+{
+    wchar_t nm[80]; lstrcpynW(nm, g_dplay, 80); g_dplay[0] = 0;
+    int where = dem_where(nm);
+    if (where == 2) {
+        wchar_t a[MAX_PATH], b[MAX_PATH];
+        _snwprintf(a, MAX_PATH, L"%s\\cstrike_downloads\\%s.dem", g_dir, nm); a[MAX_PATH - 1] = 0;
+        _snwprintf(b, MAX_PATH, L"%s\\cstrike\\%s.dem", g_dir, nm); b[MAX_PATH - 1] = 0;
+        CopyFileW(a, b, TRUE);
+    }
+    if (!where) return;
+    wchar_t exe[MAX_PATH], cmd[512]; path_join(exe, g_dir, L"hl.exe");
+    BOOL hl = GetFileAttributesW(exe) != INVALID_FILE_ATTRIBUTES;
+    if (!hl) path_join(exe, g_dir, L"cstrike.exe");
+    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +playdemo %s", exe, nm); cmd[511] = 0;
+    STARTUPINFOW si = { sizeof(si) }; PROCESS_INFORMATION pi;
+    DWORD t0 = GetTickCount(), code = 0;
+    if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) { prob_send("demo_hl", 0); return; }
+    CloseHandle(pi.hThread);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    GetExitCodeProcess(pi.hProcess, &code); CloseHandle(pi.hProcess);
+    char raw[120]; _snprintf(raw, sizeof(raw), "exe=%s code=%08lx sec=%lu", hl ? "hl" : "cstrike", (unsigned long)code, (unsigned long)((GetTickCount() - t0) / 1000)); raw[119] = 0;
+    url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_hl", 0); g_probx[0] = 0;
+}
 static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
@@ -2956,6 +2983,12 @@ static BOOL run_game(void)
         tune_end();
         DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
         rec_session_end();
+        if (g_dplay[0]) {                            /* menyuda demo "Ko'rish": o'yinni biz yopdik - yiqilish emas. Demo hl.exe da, keyin o'yin qayta */
+            CloseHandle(pi.hProcess);
+            demo_run_hl();
+            g_demo_cycle = TRUE;
+            return TRUE;
+        }
         if (InterlockedExchange(&g_shot_black, 0) && day_now() - ini_int(L"sbhint") >= 7) {   /* F11 to'liq ekranda qora oldi - sababi va yechimi (haftasiga ko'pi bilan 1 marta) */
             ini_set_int(L"sbhint", day_now()); prob_send("shot_black", 0);
             BOOL ru = !strncmp(g_lang, "ru", 2);
@@ -3733,7 +3766,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
         }
         start_failed(g_self, GetLastError());          /* yangi launcher ochilmadi - o'yin shu (eski) nusxa bilan ochiladi */
     }
-    if (g_play) { int tries = 0; while (run_game() && ++tries < 3) ; }   /* yiqilsa - o'yinchi xohlasa qayta ochiladi */
+    if (g_play) { int tries = 0; while (run_game()) { if (g_demo_cycle) { g_demo_cycle = FALSE; continue; } if (++tries >= 3) break; } }   /* yiqilsa - o'yinchi xohlasa qayta ochiladi; demo ko'rilgandan keyin - har doim qayta */
     for (int i = 0; i < 1200 && g_vth_run; i++) Sleep(100);   /* videolar ko'rinishi tugasin (2 daqiqagacha), launcher oynasiz turadi */
     CoUninitialize();
     return 0;

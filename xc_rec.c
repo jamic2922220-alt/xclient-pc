@@ -1874,8 +1874,82 @@ static void game_on_connect(int fl)
         if (fg && fg != me) AttachThreadInput(me, fg, FALSE);
     }
 }
+/* ---- Oddiy demo (.dem) ko'rish: NextClient (cstrike.exe) ba'zi serverlarda yozilgan demolarda gameui.dll da yiqiladi.
+ * Menyu "Ko'rish" -> sayt -> "dplay NOM": o'yin yopiladi, demo klassik hl.exe da ochiladi, u yopilgach X CLIENT o'yini qayta ochiladi
+ * (run_game, g_dplay). Server egalari avtomatik yozdirgan demolar cstrike\ (yoki cstrike_downloads\) da turadi. */
+static wchar_t g_dplay[80] = L"";
+static BOOL g_demo_cycle = FALSE;
+static BOOL dem_name_ok(const char *s)
+{
+    size_t n = strlen(s);
+    if (!n || n > 64 || strstr(s, "..")) return FALSE;
+    for (size_t i = 0; i < n; i++) { char c = s[i]; if (!(isalnum((unsigned char)c) || c == '_' || c == '-' || c == '.')) return FALSE; }
+    return TRUE;
+}
+/* demo qaysi papkada: 1 - cstrike, 2 - cstrike_downloads, 0 - yo'q */
+static int dem_where(const wchar_t *nm)
+{
+    wchar_t p[MAX_PATH];
+    _snwprintf(p, MAX_PATH, L"%s\\cstrike\\%s.dem", g_dir, nm); p[MAX_PATH - 1] = 0;
+    if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) return 1;
+    _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s.dem", g_dir, nm); p[MAX_PATH - 1] = 0;
+    return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES ? 2 : 0;
+}
+typedef struct { char n[72]; ULONGLONG t; DWORD kb; } DemF;
+static int dem_cmp(const void *a, const void *b) { ULONGLONG x = ((const DemF *)a)->t, y = ((const DemF *)b)->t; return x < y ? 1 : x > y ? -1 : 0; }
+/* hello uchun: &dm=nom~unixvaqt~KB,... (eng yangisi birinchi, 30 tagacha) */
+static void dem_list(char *out, size_t cap)
+{
+    lstrcpynA(out, "&dm=", (int)cap);
+    DemF *l = (DemF *)malloc(sizeof(DemF) * 400); int n = 0;
+    if (!l) return;
+    static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads" };
+    for (int d = 0; d < 2; d++) {
+        wchar_t pat[MAX_PATH]; _snwprintf(pat, MAX_PATH, L"%s\\%s\\*.dem", g_dir, dirs[d]); pat[MAX_PATH - 1] = 0;
+        WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd);
+        if (h == INVALID_HANDLE_VALUE) continue;
+        do {
+            if (n >= 400 || (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
+            char nm[MAX_PATH]; WideCharToMultiByte(CP_UTF8, 0, fd.cFileName, -1, nm, sizeof(nm), NULL, NULL);
+            size_t ln = strlen(nm); if (ln < 5) continue; nm[ln - 4] = 0;                 /* .dem siz */
+            if (!dem_name_ok(nm)) continue;
+            BOOL dup = FALSE; for (int i = 0; i < n; i++) if (!strcmp(l[i].n, nm)) dup = TRUE;
+            if (dup) continue;
+            ULONGLONG ft = ((ULONGLONG)fd.ftLastWriteTime.dwHighDateTime << 32) | fd.ftLastWriteTime.dwLowDateTime;
+            lstrcpynA(l[n].n, nm, sizeof(l[n].n)); l[n].t = ft / 10000000ULL - 11644473600ULL;
+            l[n].kb = (DWORD)((((ULONGLONG)fd.nFileSizeHigh << 32) | fd.nFileSizeLow) >> 10); n++;
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    qsort(l, n, sizeof(DemF), dem_cmp);
+    for (int i = 0; i < n && i < 30; i++) {
+        char e[120]; _snprintf(e, sizeof(e), "%s%s~%lu~%lu", i ? "," : "", l[i].n, (unsigned long)l[i].t, (unsigned long)l[i].kb); e[119] = 0;
+        if (strlen(out) + strlen(e) + 1 >= cap) break;
+        strcat(out, e);
+    }
+    free(l);
+}
+static DWORD WINAPI dplay_close_th(LPVOID unused)
+{
+    (void)unused;
+    DWORD pid = g_game_pid; if (!pid) return 0;
+    HANDLE p = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, pid);
+    HWND g = game_window();
+    if (g) PostMessageW(g, WM_CLOSE, 0, 0);                     /* avval o'yinni oddiy yopamiz */
+    if (p) { if (WaitForSingleObject(p, 6000) == WAIT_TIMEOUT) TerminateProcess(p, 0); CloseHandle(p); }
+    return 0;
+}
 static void vid_exec(const char *line)
 {
+    if (!strncmp(line, "dplay ", 6)) {
+        char nm[80] = ""; sscanf(line + 6, "%79s", nm);
+        if (!dem_name_ok(nm)) return;
+        wchar_t w[80]; MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 80); w[79] = 0;
+        if (!dem_where(w)) return;
+        lstrcpynW(g_dplay, w, 80);
+        HANDLE th = CreateThread(NULL, 0, dplay_close_th, NULL, 0, NULL); if (th) CloseHandle(th);
+        return;
+    }
     char c[8] = "", n[24] = "", tk[40] = ""; int fa = 0, fb = 0;
     if (sscanf(line, "%7s %23s %d %d", c, n, &fa, &fb) < 1) return;
     if (!strcmp(c, "share") || !strcmp(c, "utg")) sscanf(line, "%*s %*s %39s", tk);

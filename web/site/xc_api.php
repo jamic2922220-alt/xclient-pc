@@ -1848,7 +1848,7 @@ case 'tg_unlink':
  * Kunlik fayl: probs/<sana> = [tur => [kompyuter => 1]] - har tur bo'yicha nechta kompyuterda bo'lgani ---------- */
 case 'prob':
     $k = p('k');
-    if (!in_array($k, array('net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch'), true)) out(array('ok' => true));
+    if (!in_array($k, array('net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl'), true)) out(array('ok' => true));
     if (rl_count('pb' . client_ip(), 3600) >= 30) out(array('ok' => true));
     rl_add('pb' . client_ip(), 3600);
     $who = strtolower(p('d')); if (!preg_match('/^[a-z0-9]{8,40}$/', $who)) $who = 'ip' . substr(md5(client_ip()), 0, 10);
@@ -2392,10 +2392,15 @@ case 'opts_done':
         if (preg_match('/^([0-9a-f]{8})~(\d{1,4})$/', p('cr'), $cm)) {   // launcher: o'yin yiqildi (Windows xato kodi ~ chetga olingan fayllar)
             $o['cr'] = array('t' => time(), 'c' => $cm[1], 'n' => (int)$cm[2]); $o['crn'] = (isset($o['crn']) ? $o['crn'] : 0) + 1;
         }
-        if (isset($_GET['dm']) || isset($_POST['dm'])) {     // launcher: cstrike\xc_*.dem fayllari (eng yangisi birinchi) - menyudagi demolar ro'yxati
-            $dmf = array();
-            foreach (explode(',', (string)p('dm')) as $x) if (preg_match('/^[\w\-]{1,40}$/', $x) && count($dmf) < 40) $dmf[] = $x;
-            $o['dmf'] = $dmf;
+        if (isset($_GET['dm']) || isset($_POST['dm'])) {     // launcher: cstrike\*.dem fayllari (eng yangisi birinchi) - menyudagi demolar ro'yxati. 1.0.181+: nom~vaqt~KB
+            $dmf = array(); $dmx = array();
+            foreach (explode(',', (string)p('dm')) as $x) {
+                $pp = explode('~', $x);
+                if (!preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $pp[0]) || strpos($pp[0], '..') !== false || count($dmf) >= 40) continue;
+                $dmf[] = $pp[0];
+                $dmx[] = array('n' => $pp[0], 't' => isset($pp[1]) ? (int)$pp[1] : 0, 'kb' => isset($pp[2]) ? (int)$pp[2] : 0);
+            }
+            $o['dmf'] = $dmf; $o['dmx'] = $dmx;
         }
         if (isset($_GET['vl']) || isset($_POST['vl'])) {     // launcher: Videolar\X CLIENT dagi haqiqiy MP4 lar - qo'lda o'chirilganlar ro'yxatdan ketadi
             $old = array(); foreach ((isset($o['vids']) && is_array($o['vids']) ? $o['vids'] : array()) as $x) if (isset($x['n'])) $old[$x['n']] = $x;
@@ -2500,12 +2505,17 @@ case 'vcmd':
     $o = rd('dev/' . $d, array());
     if (!dev_ok($d, $o)) fail('nolaunch', 'XCLauncher.exe topilmadi');
     $c = p('c'); $n = in_array($c, array('sopen', 'sdel'), true) ? shot_name(p('n')) : vid_name(p('n'));
+    if ($c === 'dplay') {                                // oddiy demo: launcher o'yinni yopib, demoni hl.exe da ochadi - faqat launcher yuborgan ro'yxatdagi nom
+        $dn = (string)p('n');
+        $n = preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $dn) && strpos($dn, '..') === false && !empty($o['dmf']) && in_array($dn, (array)$o['dmf'], true) ? $dn : '';
+        if ($n === '') fail('bad', 'Demo topilmadi - X CLIENT ni qayta oching (ro\'yxat yangilanadi)');
+    }
     /* saytni o'yinchining brauzerida ochish (launcher faqat o'zida yozilgan manzillarni ochadi): usite - cssborka.uz, uapk - telefon ilovasi,
      * utg - Telegram bot (kod + bot nomi) */
     $ux = '';
     if ($c === 'utg') { unlock(); $bn = tg_botname(); lock(); $o = rd('dev/' . $d, array());   // bot nomi (tg_bot - faqat yoqilgan belgisi)
         if (!preg_match('/^\d{6}$/', p('n')) || strlen($bn) < 5) fail('bad', 'bad'); $n = p('n'); $ux = ' ' . substr($bn, 0, 32); }   // sopen/sdel/sfold - F11 skrinshotlar
-    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel'), true) && $n === '')) fail('bad', 'bad');
+    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
     $tk = '';
     if ($c === 'share') {                                 // ulashish: faqat akkaunt bilan, kuniga 10 ta
         unlock(); $su = auth(); lock(); $o = rd('dev/' . $d, array());
