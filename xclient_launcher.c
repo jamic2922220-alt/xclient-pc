@@ -2813,25 +2813,25 @@ static void reg_proto(void)
 /* demo klassik dvigatelda (hl.exe; bo'lmasa cstrike.exe): cstrike_downloads dagisi cstrike\ ga ko'chiriladi (playdemo o'yin papkasidan o'qiydi) */
 static void demo_run_hl(void)
 {
-    wchar_t nm[80]; lstrcpynW(nm, g_dplay, 80); g_dplay[0] = 0;
+    wchar_t nm[130]; lstrcpynW(nm, g_dplay, 130); g_dplay[0] = 0;
     int where = dem_where(nm);
-    if (where == 2) {
-        wchar_t a[MAX_PATH], b[MAX_PATH];
-        _snwprintf(a, MAX_PATH, L"%s\\cstrike_downloads\\%s.dem", g_dir, nm); a[MAX_PATH - 1] = 0;
-        _snwprintf(b, MAX_PATH, L"%s\\cstrike\\%s.dem", g_dir, nm); b[MAX_PATH - 1] = 0;
-        CopyFileW(a, b, TRUE);
-    }
     if (!where) return;
+    /* nomida probel va boshqa belgilar bo'lishi mumkin - xavfsiz nomli nusxa (cstrike\xc_demoplay.dem) ochiladi */
+    wchar_t a[MAX_PATH], b[MAX_PATH];
+    _snwprintf(a, MAX_PATH, L"%s\\%s\\%s.dem", g_dir, where == 1 ? L"cstrike" : L"cstrike_downloads", nm); a[MAX_PATH - 1] = 0;
+    path_join(b, g_dir, L"cstrike\\xc_demoplay.dem");
+    if (!CopyFileW(a, b, FALSE)) { prob_send("demo_hl", 0); return; }
     wchar_t exe[MAX_PATH], cmd[512]; path_join(exe, g_dir, L"hl.exe");
     BOOL hl = GetFileAttributesW(exe) != INVALID_FILE_ATTRIBUTES;
     if (!hl) path_join(exe, g_dir, L"cstrike.exe");
-    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +playdemo %s", exe, nm); cmd[511] = 0;
+    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +playdemo xc_demoplay", exe); cmd[511] = 0;
     STARTUPINFOW si = { sizeof(si) }; PROCESS_INFORMATION pi;
     DWORD t0 = GetTickCount(), code = 0;
     if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) { prob_send("demo_hl", 0); return; }
     CloseHandle(pi.hThread);
     WaitForSingleObject(pi.hProcess, INFINITE);
     GetExitCodeProcess(pi.hProcess, &code); CloseHandle(pi.hProcess);
+    DeleteFileW(b);
     char raw[120]; _snprintf(raw, sizeof(raw), "exe=%s code=%08lx sec=%lu", hl ? "hl" : "cstrike", (unsigned long)code, (unsigned long)((GetTickCount() - t0) / 1000)); raw[119] = 0;
     url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_hl", 0); g_probx[0] = 0;
 }

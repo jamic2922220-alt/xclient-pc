@@ -1465,6 +1465,19 @@ function demoPlay(nm) {
   cmd('mp3 stop'); MUSIC_ON = false;
   cmd('playdemo ' + nm);
 }
+/* demo X CLIENT o'yinida (konsoldan playdemo, eski menyu) ochildi: NextClient demoda sichqoncha qimirlashi bilan yiqiladi (launcher chiqib qolardi).
+ * Darhol to'xtatamiz va launcherga beramiz - u o'yinni yopib, demoni klassik hl.exe da ochadi */
+var DEMO_REDIR_T = 0;
+function demoRedirect(nm) {
+  nm = String(nm || '').replace(/^.*[\\\/]/, '').trim();
+  if (!nm || /^xc_demoplay$/i.test(nm) || now() - DEMO_REDIR_T < 15000) return;
+  DEMO_REDIR_T = now();
+  cmd('stopdemo'); cmd('disconnect');
+  DEMO_PLAY = false; DB.dplay = null; persist();
+  if (!PCID) { toast(T('dm_redir_nol'), 9000); return; }
+  toast(T('dm_redir'), 8000);
+  vidCmd('dplay', nm, null, true);
+}
 function demoEnd(why) {
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
   cmd('host_framerate 0');
@@ -1637,6 +1650,8 @@ function onConsole(txt) {
   joinLine(txt);
   var r = /Recording to (\S+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (r && REC && r[1].indexOf(REC) === 0) demoAdd(REC);
+  var pd = /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
+  if (pd) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to/i.exec(txt); if (dm) demoEnd(dm[0]); }
@@ -3420,7 +3435,7 @@ var PANES = {
     /* oddiy .dem demolar (server egalari avtomatik yozdiradi): launcher ro'yxati (OPTS.dmx). Ko'rish - o'yin yopilib, klassik hl.exe da */
     var drows = '';
     each(OPTS && OPTS.dmx || [], function (d) {
-      if (!d || !/^[A-Za-z0-9_.\-]{1,64}$/.test(d.n || '')) return;
+      if (!d || !d.n || String(d.n).length > 120) return;
       var dt = d.t ? new Date(d.t * 1000) : null;
       drows += '<div class="dmr"><b title="' + esc(d.n) + '">' + esc(d.n) + '</b><small>' + esc((dt ? pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes()) : '') + (d.kb ? ' · ' + (Math.round(d.kb / 102.4) / 10) + ' MB' : '')) + '</small>' +
         '<a class="btn red" data-dplay="' + esc(d.n) + '">' + ico('play') + ' ' + esc(T('dm_play')) + '</a></div>';

@@ -861,6 +861,8 @@ if ($a === 'menuver') {
 /* ---- F10 videolari (Demo bo'limi). Ro'yxat kompyuter yozuvida ('vids'); menyu buyruqlari ('vc') launcherga navbat orqali ----
  * vadd  - launcher: yangi video saqlandi (n, mb, sec)
  * vpoll - launcher: o'yin paytida har 4 soniyada - menyu yuborgan buyruqlarni oladi ("open|del|folder nom" qatorlari) */
+/* oddiy demo nomi: server yozdirgan demolarda probel, qavs, kirill bo'ladi - faqat yo'l belgilari va boshqaruv belgilari taqiqlanadi */
+function dem_ok($n) { return is_string($n) && $n !== '' && strlen($n) <= 120 && strpos($n, '..') === false && !preg_match('#[\x00-\x1f\\\\/:*?"<>|]#', $n) && (!function_exists('mb_check_encoding') || mb_check_encoding($n, 'UTF-8')); }
 function vid_name($n) { return is_string($n) && preg_match('/^xc_\d{8}_\d{6}$/', $n) ? $n : ''; }
 /* 1.0.138 - 10204500: F11 ro'yxati xato bilan 'shots' ga (bu "galereyaga yuklash" belgisi) yozilgan edi - ajratamiz, belgi qaytadi (0) */
 function f11_fix(&$o) { if (isset($o['shots']) && is_array($o['shots'])) { if (!isset($o['f11'])) $o['f11'] = $o['shots']; $o['shots'] = 0; } }
@@ -2396,7 +2398,8 @@ case 'opts_done':
             $dmf = array(); $dmx = array();
             foreach (explode(',', (string)p('dm')) as $x) {
                 $pp = explode('~', $x);
-                if (!preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $pp[0]) || strpos($pp[0], '..') !== false || count($dmf) >= 40) continue;
+                if (preg_match('/^h([0-9a-f]{2,240})$/', $pp[0], $hm) && strlen($hm[1]) % 2 === 0) $pp[0] = (string)@hex2bin($hm[1]);   // 1.0.182+: nom hex (probel, vergul, kirill)
+                if (!dem_ok($pp[0]) || count($dmf) >= 40) continue;
                 $dmf[] = $pp[0];
                 $dmx[] = array('n' => $pp[0], 't' => isset($pp[1]) ? (int)$pp[1] : 0, 'kb' => isset($pp[2]) ? (int)$pp[2] : 0);
             }
@@ -2506,9 +2509,9 @@ case 'vcmd':
     if (!dev_ok($d, $o)) fail('nolaunch', 'XCLauncher.exe topilmadi');
     $c = p('c'); $n = in_array($c, array('sopen', 'sdel'), true) ? shot_name(p('n')) : vid_name(p('n'));
     if ($c === 'dplay') {                                // oddiy demo: launcher o'yinni yopib, demoni hl.exe da ochadi - faqat launcher yuborgan ro'yxatdagi nom
-        $dn = (string)p('n');
-        $n = preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $dn) && strpos($dn, '..') === false && !empty($o['dmf']) && in_array($dn, (array)$o['dmf'], true) ? $dn : '';
-        if ($n === '') fail('bad', 'Demo topilmadi - X CLIENT ni qayta oching (ro\'yxat yangilanadi)');
+        $dn = (string)p('n');                            // ro'yxatda bo'lmasa ham (shu o'yinda yozilgan) - launcher faylni o'zi tekshiradi
+        if (!dem_ok($dn)) fail('bad', 'Demo nomi noto\'g\'ri');
+        $n = bin2hex($dn);
     }
     /* saytni o'yinchining brauzerida ochish (launcher faqat o'zida yozilgan manzillarni ochadi): usite - cssborka.uz, uapk - telefon ilovasi,
      * utg - Telegram bot (kod + bot nomi) */

@@ -1877,14 +1877,33 @@ static void game_on_connect(int fl)
 /* ---- Oddiy demo (.dem) ko'rish: NextClient (cstrike.exe) ba'zi serverlarda yozilgan demolarda gameui.dll da yiqiladi.
  * Menyu "Ko'rish" -> sayt -> "dplay NOM": o'yin yopiladi, demo klassik hl.exe da ochiladi, u yopilgach X CLIENT o'yini qayta ochiladi
  * (run_game, g_dplay). Server egalari avtomatik yozdirgan demolar cstrike\ (yoki cstrike_downloads\) da turadi. */
-static wchar_t g_dplay[80] = L"";
+static wchar_t g_dplay[130] = L"";
 static BOOL g_demo_cycle = FALSE;
+/* server yozdirgan demolar nomida probel, qavs, nuqta, kirill harflari bo'ladi - faqat yo'l belgilarini taqiqlaymiz (UTF-8) */
 static BOOL dem_name_ok(const char *s)
 {
     size_t n = strlen(s);
-    if (!n || n > 64 || strstr(s, "..")) return FALSE;
-    for (size_t i = 0; i < n; i++) { char c = s[i]; if (!(isalnum((unsigned char)c) || c == '_' || c == '-' || c == '.')) return FALSE; }
+    if (!n || n > 120 || strstr(s, "..")) return FALSE;
+    for (size_t i = 0; i < n; i++) { unsigned char c = (unsigned char)s[i]; if (c < 0x20 || strchr("\\/:*?\"<>|", c)) return FALSE; }
     return TRUE;
+}
+static void hex_enc(const char *s, char *out, size_t cap)
+{
+    static const char H[] = "0123456789abcdef"; size_t j = 0;
+    for (; *s && j + 3 < cap; s++) { out[j++] = H[((unsigned char)*s) >> 4]; out[j++] = H[((unsigned char)*s) & 15]; }
+    out[j] = 0;
+}
+static BOOL hex_dec(const char *h, char *out, size_t cap)
+{
+    size_t n = strlen(h), j = 0;
+    if (!n || n % 2 || n / 2 >= cap) return FALSE;
+    for (size_t i = 0; i < n; i += 2) {
+        int a = isdigit((unsigned char)h[i]) ? h[i] - '0' : (h[i] >= 'a' && h[i] <= 'f') ? h[i] - 'a' + 10 : -1;
+        int b = isdigit((unsigned char)h[i + 1]) ? h[i + 1] - '0' : (h[i + 1] >= 'a' && h[i + 1] <= 'f') ? h[i + 1] - 'a' + 10 : -1;
+        if (a < 0 || b < 0) return FALSE;
+        out[j++] = (char)(a * 16 + b);
+    }
+    out[j] = 0; return TRUE;
 }
 /* demo qaysi papkada: 1 - cstrike, 2 - cstrike_downloads, 0 - yo'q */
 static int dem_where(const wchar_t *nm)
@@ -1895,9 +1914,9 @@ static int dem_where(const wchar_t *nm)
     _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s.dem", g_dir, nm); p[MAX_PATH - 1] = 0;
     return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES ? 2 : 0;
 }
-typedef struct { char n[72]; ULONGLONG t; DWORD kb; } DemF;
+typedef struct { char n[124]; ULONGLONG t; DWORD kb; } DemF;
 static int dem_cmp(const void *a, const void *b) { ULONGLONG x = ((const DemF *)a)->t, y = ((const DemF *)b)->t; return x < y ? 1 : x > y ? -1 : 0; }
-/* hello uchun: &dm=nom~unixvaqt~KB,... (eng yangisi birinchi, 30 tagacha) */
+/* hello uchun: &dm=h<nom hex>~unixvaqt~KB,... (eng yangisi birinchi, 30 tagacha; nom hex - probel, vergul, kirill buzilmasin) */
 static void dem_list(char *out, size_t cap)
 {
     lstrcpynA(out, "&dm=", (int)cap);
@@ -1912,7 +1931,7 @@ static void dem_list(char *out, size_t cap)
             if (n >= 400 || (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
             char nm[MAX_PATH]; WideCharToMultiByte(CP_UTF8, 0, fd.cFileName, -1, nm, sizeof(nm), NULL, NULL);
             size_t ln = strlen(nm); if (ln < 5) continue; nm[ln - 4] = 0;                 /* .dem siz */
-            if (!dem_name_ok(nm)) continue;
+            if (!dem_name_ok(nm) || !_stricmp(nm, "xc_demoplay")) continue;   /* o'zimizning vaqtinchalik nusxa ro'yxatga chiqmasin */
             BOOL dup = FALSE; for (int i = 0; i < n; i++) if (!strcmp(l[i].n, nm)) dup = TRUE;
             if (dup) continue;
             ULONGLONG ft = ((ULONGLONG)fd.ftLastWriteTime.dwHighDateTime << 32) | fd.ftLastWriteTime.dwLowDateTime;
@@ -1923,7 +1942,8 @@ static void dem_list(char *out, size_t cap)
     }
     qsort(l, n, sizeof(DemF), dem_cmp);
     for (int i = 0; i < n && i < 30; i++) {
-        char e[120]; _snprintf(e, sizeof(e), "%s%s~%lu~%lu", i ? "," : "", l[i].n, (unsigned long)l[i].t, (unsigned long)l[i].kb); e[119] = 0;
+        char hx[250], e[300]; hex_enc(l[i].n, hx, sizeof(hx));
+        _snprintf(e, sizeof(e), "%sh%s~%lu~%lu", i ? "," : "", hx, (unsigned long)l[i].t, (unsigned long)l[i].kb); e[299] = 0;
         if (strlen(out) + strlen(e) + 1 >= cap) break;
         strcat(out, e);
     }
@@ -1941,12 +1961,12 @@ static DWORD WINAPI dplay_close_th(LPVOID unused)
 }
 static void vid_exec(const char *line)
 {
-    if (!strncmp(line, "dplay ", 6)) {
-        char nm[80] = ""; sscanf(line + 6, "%79s", nm);
-        if (!dem_name_ok(nm)) return;
-        wchar_t w[80]; MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 80); w[79] = 0;
+    if (!strncmp(line, "dplay ", 6)) {                          /* "dplay <nom hex>" */
+        char hx[260] = "", nm[130] = ""; sscanf(line + 6, "%259s", hx);
+        if (!hex_dec(hx, nm, sizeof(nm)) || !dem_name_ok(nm)) return;
+        wchar_t w[130]; if (!MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 130)) return; w[129] = 0;
         if (!dem_where(w)) return;
-        lstrcpynW(g_dplay, w, 80);
+        lstrcpynW(g_dplay, w, 130);
         HANDLE th = CreateThread(NULL, 0, dplay_close_th, NULL, 0, NULL); if (th) CloseHandle(th);
         return;
     }
