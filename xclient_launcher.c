@@ -2852,6 +2852,53 @@ static void demo_run_hl(void)
     char raw[120]; _snprintf(raw, sizeof(raw), "exe=%s code=%08lx sec=%lu", hl ? "hl" : "cstrike", (unsigned long)code, (unsigned long)((GetTickCount() - t0) / 1000)); raw[119] = 0;
     url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_hl", 0); g_probx[0] = 0;
 }
+/* ---- 4:3 (yoki boshqa format) tiniq va Alt+Tab tez: eksklyuziv to'liq ekran o'rniga chegarasiz oyna monitor balandligida
+ * (masalan 1920x1080 monitorda 1440x1080) - har piksel monitorning o'z pikseli (cho'zilmaydi, xira emas), Alt+Tab bir zumda,
+ * F11 skrinshot qora emas. Yon tomonlarni qora fon oynasi yopadi; o'yin oldinda bo'lganda u va o'yin vazifalar panelidan ustun ---- */
+static int g_lb_w = 0, g_lb_h = 0;
+static LRESULT CALLBACK lb_proc(HWND h, UINT m, WPARAM w, LPARAM l)
+{
+    if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+    if (m == WM_NCHITTEST) return HTTRANSPARENT;
+    return DefWindowProcW(h, m, w, l);
+}
+static DWORD WINAPI lb_thread(LPVOID arg)
+{
+    HANDLE proc = (HANDLE)arg;
+    int mw = GetSystemMetrics(SM_CXSCREEN), mh = GetSystemMetrics(SM_CYSCREEN);
+    WNDCLASSW wc; ZeroMemory(&wc, sizeof(wc));
+    wc.lpfnWndProc = lb_proc; wc.hInstance = GetModuleHandleW(NULL); wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH); wc.lpszClassName = L"XClientLetterbox";
+    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    RegisterClassW(&wc);
+    HWND bd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wc.lpszClassName, L"", WS_POPUP, 0, 0, mw, mh, NULL, NULL, wc.hInstance, NULL);
+    BOOL top = FALSE;
+    for (;;) {
+        if (MsgWaitForMultipleObjects(1, &proc, FALSE, 150, QS_ALLINPUT) == WAIT_OBJECT_0) break;
+        MSG msg; while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
+        HWND g = game_window(); if (!g || !bd) continue;
+        RECT r; GetWindowRect(g, &r);
+        int gw = r.right - r.left, gh = r.bottom - r.top;
+        if (gw < 320 || gh < 240 || gw >= mw) { if (top) { ShowWindow(bd, SW_HIDE); top = FALSE; } continue; }   /* o'yin hali o'lchamini olmagan / to'liq ekran */
+        int x = (mw - gw) / 2, y = (mh - gh) / 2;
+        BOOL fg = GetForegroundWindow() == g && !IsIconic(g);
+        if (fg) {
+            if (r.left != x || r.top != y) SetWindowPos(g, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            if (!top) {
+                SetWindowPos(g, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                SetWindowPos(bd, HWND_TOPMOST, 0, 0, mw, mh, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                SetWindowPos(bd, g, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);   /* qora fon - o'yin ostida */
+                top = TRUE;
+            }
+        } else if (top) {                                /* Alt+Tab: boshqa dastur - qora fon yo'qoladi, o'yin oddiy oyna */
+            ShowWindow(bd, SW_HIDE);
+            SetWindowPos(g, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            top = FALSE;
+        }
+    }
+    if (bd) DestroyWindow(bd);
+    CloseHandle(proc);
+    return 0;
+}
 static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
@@ -2910,7 +2957,23 @@ static BOOL run_game(void)
         { DEVMODEW dq; ZeroMemory(&dq, sizeof(dq)); dq.dmSize = sizeof(dq); int lw = GetSystemMetrics(SM_CXSCREEN);
           if (owin == 2 && lw > 0 && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dq) && dq.dmPelsWidth > (DWORD)lw * 105 / 100) { owin = 0; g_dpi_game = 1; } }
     }
-    if (owin == 2) {   /* oynali to'liq ekran: chegarasiz oyna monitor o'lchamida - Alt+Tab tez, qora ekransiz */
+    g_lb_w = g_lb_h = 0;
+    if (owin == 0 && o_res[0] && !resIsDesk && !o_stretch && !g_dpi_game) {   /* "To'liq" rejim + monitor o'lchamidan boshqa o'lcham */
+        unsigned rw = 0, rh = 0; DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
+        int lw = GetSystemMetrics(SM_CXSCREEN);
+        if (sscanf(o_res, "%ux%u", &rw, &rh) == 2 && rw && rh && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsWidth >= 640
+            && dm.dmPelsWidth <= (DWORD)lw * 105 / 100) {   /* Windows masshtabi 100% (aks holda oyna cho'zilib xira bo'lardi) */
+            unsigned pw = dm.dmPelsWidth, ph = dm.dmPelsHeight;
+            if ((unsigned long long)rw * ph == (unsigned long long)rh * pw) owin = 2;   /* monitor formatida kichik o'lcham - monitor o'lchamida (tiniq) */
+            else {
+                unsigned lh = ph, lwid = (unsigned)((unsigned long long)ph * rw / rh) & ~1u;
+                if (lwid > pw) { lwid = pw; lh = (unsigned)((unsigned long long)pw * rh / rw) & ~1u; }
+                g_lb_w = (int)lwid; g_lb_h = (int)lh;
+            }
+        }
+    }
+    if (g_lb_w) _snwprintf(vid, 96, L" -width %d -height %d -window -noborder", g_lb_w, g_lb_h);
+    else if (owin == 2) {   /* oynali to'liq ekran: chegarasiz oyna monitor o'lchamida - Alt+Tab tez, qora ekransiz */
         DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
         if (EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsWidth >= 640) { w = dm.dmPelsWidth; h = dm.dmPelsHeight; }
         else if (!(o_res[0] && sscanf(o_res, "%ux%u", &w, &h) == 2)) { w = 1024; h = 768; }
@@ -2994,6 +3057,9 @@ static BOOL run_game(void)
               HANDLE it = CreateThread(NULL, 0, game_icon_thread, dup, 0, NULL); if (it) CloseHandle(it); else CloseHandle(dup); } }
         if (g_offline) lan_offline_start(pi.hProcess);   /* oflayn menyu uchun: LAN serverlar ro'yxati platform/xclient/lan.js ga */
         rec_session_begin(pi.dwProcessId);
+        if (g_lb_w) { HANDLE dup = NULL;
+          if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
+              HANDLE lt = CreateThread(NULL, 0, lb_thread, dup, 0, NULL); if (lt) CloseHandle(lt); else CloseHandle(dup); } }
         tune_begin();                                /* quvvat rejimi, sichqoncha, fon dasturlari - o'yin yopilguncha */
         perf_begin(pi.hProcess);                     /* lag sababi: o'yin protsessorni qancha band qilyapti */
         /* o'yin davomida launcher orqada turadi (F10, Windows sozlamalari). Uning ishlatmayotgan xotirasini Windows'ga qaytaramiz -

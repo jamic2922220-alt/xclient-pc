@@ -1598,6 +1598,20 @@ function demoConsole(txt) {
  * menyuni "ko'rsat" deydi - X CLIENT to'liq bosh menyusini demo ustiga chizardi ("main menyuga chiqib qoladi"). Endi demo holatini bilamiz:
  * 'show' kelganda menyu yashirinadi, demo ko'rinib turadi, tepada kichik panel (davom ettirish / to'xtatish / menyu) */
 var DEMO_REDIR_T = 0;
+/* konsolda "viewdemo nom": CS ning o'z pleyeri X CLIENT menyusi ostida qolib ketadi (menyu shaffof bo'la olmaydi - sichqoncha
+ * qimirlasa demo yopilib qolardi). Shu demoni X CLIENT pleyerida ochamiz: strelkalar boshqa sborkalardagidek, konsol yopiladi
+ * (ochiq qolsa strelkalar konsolga ketardi) */
+function demoFromConsole(nm) {
+  nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
+  if (!nm) return;
+  DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('console viewdemo ' + nm);
+  DEMO_RST_T = now();
+  setTimeout(function () {
+    demoPlay(nm);
+    cmd('cancelselect');
+    setTimeout(function () { if (uiShown()) cmd('cancelselect'); }, 700);
+  }, 300);
+}
 function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm) return;
@@ -1833,7 +1847,8 @@ function onConsole(txt) {
    * "Playing demo from" - boshqa yo'l bilan ochilganlar uchun */
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
-  if (pd) demoRedirect(pd[1]);
+  if (pc && /^\]\s*viewdemo/i.test(txt)) demoFromConsole(pc[1]);
+  else if (pd) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
