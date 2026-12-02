@@ -3745,16 +3745,29 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(1));
     RegisterClassW(&wc);
-    int W = 460, H = 130;
+    /* Windows masshtabi 125%/150%: oyna DPI ni bilmasa Windows uni rasm kabi cho'zadi - yozuv xira. Faqat shu oynalarni yaratayotganda
+     * oqimni "DPI ni biladigan" qilamiz (o'lchamlar masshtabga ko'paytiriladi), keyin qaytaramiz - o'yin o'lchamini hisoblash o'zgarmasin */
+    typedef HANDLE (WINAPI *STDAC)(HANDLE); typedef UINT (WINAPI *GDFS)(void);
+    HMODULE u32 = GetModuleHandleW(L"user32.dll");
+    STDAC stdac = u32 ? (STDAC)GetProcAddress(u32, "SetThreadDpiAwarenessContext") : NULL;
+    HANDLE oldCtx = stdac ? stdac((HANDLE)-4) : NULL;                 /* PER_MONITOR_AWARE_V2 (Win10 1703+) */
+    if (stdac && !oldCtx) oldCtx = stdac((HANDLE)-3);                 /* PER_MONITOR_AWARE */
+    UINT dpi = 96;
+    if (oldCtx) { GDFS gdfs = (GDFS)GetProcAddress(u32, "GetDpiForSystem"); if (gdfs) dpi = gdfs(); else { HDC dc = GetDC(NULL); if (dc) { dpi = (UINT)GetDeviceCaps(dc, LOGPIXELSX); ReleaseDC(NULL, dc); } } }
+    if (dpi < 96 || dpi > 480) dpi = 96;
+#define DS(x) MulDiv((x), (int)dpi, 96)
+    int W = DS(460), H = DS(130);
     g_wnd = CreateWindowExW(WS_EX_TOPMOST, wc.lpszClassName, L"X CLIENT", WS_POPUP | WS_BORDER | WS_VISIBLE,
                             (GetSystemMetrics(SM_CXSCREEN) - W) / 2, (GetSystemMetrics(SM_CYSCREEN) - H) / 2, W, H, NULL, NULL, hi, NULL);
-    HFONT big = CreateFontW(26, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Tahoma");
-    HFONT sm  = CreateFontW(15, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Tahoma");
-    HWND t = CreateWindowW(L"STATIC", L"\u2715  X CLIENT", WS_CHILD | WS_VISIBLE, 20, 14, 420, 30, g_wnd, NULL, hi, NULL);
+    HFONT big = CreateFontW(DS(26), 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Tahoma");
+    HFONT sm  = CreateFontW(DS(15), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Tahoma");
+    HWND t = CreateWindowW(L"STATIC", L"\u2715  X CLIENT", WS_CHILD | WS_VISIBLE, DS(20), DS(14), DS(420), DS(30), g_wnd, NULL, hi, NULL);
     SendMessageW(t, WM_SETFONT, (WPARAM)big, TRUE);
-    g_txt = CreateWindowW(L"STATIC", g_status, WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, 20, 52, 420, 20, g_wnd, NULL, hi, NULL);
+    g_txt = CreateWindowW(L"STATIC", g_status, WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, DS(20), DS(52), DS(420), DS(20), g_wnd, NULL, hi, NULL);
     SendMessageW(g_txt, WM_SETFONT, (WPARAM)sm, TRUE);
-    g_bar = CreateWindowW(PROGRESS_CLASSW, NULL, WS_CHILD | WS_VISIBLE, 20, 84, 420, 18, g_wnd, NULL, hi, NULL);
+    g_bar = CreateWindowW(PROGRESS_CLASSW, NULL, WS_CHILD | WS_VISIBLE, DS(20), DS(84), DS(420), DS(18), g_wnd, NULL, hi, NULL);
+#undef DS
+    if (stdac && oldCtx) stdac(oldCtx);
     SendMessageW(g_bar, PBM_SETRANGE, 0, MAKELPARAM(0, 100));
     SendMessageW(g_bar, PBM_SETBARCOLOR, 0, RGB(255, 59, 59));
 

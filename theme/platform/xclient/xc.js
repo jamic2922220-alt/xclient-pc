@@ -571,13 +571,14 @@ function api(a, params, cb) {
   try { x = new XMLHttpRequest(); x.open('POST', 'xc_api.php', true); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded'); }
   catch (e) { if (cb) cb({ ok: false, err: 'net', msg: T('lg_neterr') }); return; }
   var done = false;
-  var tm = setTimeout(function () { if (!done) { done = true; try { x.abort(); } catch (e) {} if (cb) cb({ ok: false, err: 'net', msg: T('lg_neterr') }); } }, 12000);
+  var tm = setTimeout(function () { if (!done) { done = true; try { x.abort(); } catch (e) {} netState(false); if (cb) cb({ ok: false, err: 'net', msg: T('lg_neterr') }); } }, 12000);
   x.onreadystatechange = function () {
     if (x.readyState !== 4 || done) return;
     done = true; clearTimeout(tm);
     var r = null;
     try { r = JSON.parse(x.responseText); } catch (e) {}
     if (!r) r = { ok: false, err: 'net', msg: T('lg_neterr') };
+    netState(r.err !== 'net');
     if (r.err === 'auth') { DB.token = ''; ME = null; persist(); renderAll(); }
     var sx = r.msg && /^(.*?)\. Masalan: (\S+)$/.exec(r.msg);   // "Bu login band. Masalan: Ali_123" - tarjima + taklif
     if (sx && window.SRVMSG && SRVMSG[sx[1]] && CUR_LANG !== 'uz') { var lj = CUR_LANG === 'en' || LFALL[CUR_LANG] === 'en' ? 1 : 0; r.msg = SRVMSG[sx[1]][lj] + (lj ? '. For example: ' : '. Например: ') + sx[2]; }
@@ -589,6 +590,19 @@ function api(a, params, cb) {
   };
   try { x.send(body); } catch (e) { done = true; clearTimeout(tm); if (cb) cb({ ok: false, err: 'net', msg: T('lg_neterr') }); }
 }
+/* internet uzildi: 2 ta so'rov ketma-ket javobsiz - pastda panel "Internet yo'q - botlar bilan o'ynash" (o'yin to'xtamaydi, xato oynalar chiqmaydi).
+ * Internet qaytsa - panel o'zi yo'qoladi */
+var NET_FAIL = 0;
+function netState(ok) {
+  NET_FAIL = ok ? 0 : NET_FAIL + 1;
+  var b = $('xcNetBar');
+  if (NET_FAIL >= 2 && !b) {
+    b = document.createElement('div'); b.id = 'xcNetBar';
+    b.innerHTML = '<b>' + esc(T('nb_t')) + '</b><span>' + esc(T('nb_s')) + '</span><a class="btn red" data-act="bots">' + esc(T('nb_bots')) + '</a>';
+    document.body.appendChild(b);
+  } else if (ok && b) b.parentNode.removeChild(b);
+}
+try { window.addEventListener('offline', function () { netState(false); netState(false); }); window.addEventListener('online', function () { netState(true); }); } catch (e) {}
 function setMe(me) { var was = !!ME; ME = me; renderAll(); if (me && !was) { setTimeout(pollNotif, 3000); setTimeout(statBackfill, 5000); setTimeout(claimDaily, 6000); setTimeout(misCheck, 9000); setTimeout(function () { tgAsk(0); }, 16000); if (S && S.rtag) setTimeout(function () { if (!PW_NAME) cmd('name ' + q(fullName(S))); }, 1500); } }
 /* kunlik kirish mukofoti: har kuni birinchi kirishda o'zi olinadi (ketma-ket kunlar - ko'proq XP, 7-kuni +200) */
 function claimDaily() {
@@ -666,7 +680,7 @@ function scoreTick() {
     if (g.ks > (g.k || 0)) { g.k = g.ks; persist(); if (typeof duelSync === 'function') duelSync(); }
   });
 }
-setInterval(function () { if (CONNECTED && now() - SCORE_T > 85000) { SCORE_T = now(); scoreTick(); } }, 15000);
+setInterval(function () { if (CONNECTED && now() - SCORE_T > (playing() ? 300000 : 85000)) { SCORE_T = now(); scoreTick(); } }, 15000);   // o'yin paytida 5 daqiqada bir (kill'lar asosan konsoldan sanaladi)
 function sendStat(g, done) {
   g = g || CUR;
   if (!ME || !g || !g.t || !g.ip) { if (done) done(); return; }
@@ -1012,8 +1026,8 @@ function pump() {
   while (running < qmax() && queue.length) {
     (function (ip) {
       running++;
-      var s = srv(ip), t0 = now(), done = false;
-      function fin() { if (done) return; done = true; running--; s.q = 0; s.ts = now(); onSrvUpdate(s); renderSoon(); pump(); }
+      var s = srv(ip), t0 = now(), done = false, alone = running === 1 && !queue.length;
+      function fin() { if (done) return; done = true; running--; s.q = 0; s.ts = now(); onSrvUpdate(s); renderSoon(); pump(); if (!running && !queue.length) pingNext(); }
       /* NextClient javob ololmasa - sayt (srvq.php) orqali qayta so'raymiz: ba'zi serverlar so'rovlarni cheklaydi */
       function viaSite() {
         srvq(ip, function (r) {
@@ -1032,7 +1046,7 @@ function pump() {
         NC.matchmaking.getServerInfo(ip).then(function (r) {
           clearTimeout(tm);
           r = r || {};
-          s.prevPl = s.ok ? s.pl : null; s.ok = true; s.fail = false; s.blk = false; s.ping = now() - t0; netStat(s, s.ping);
+          s.prevPl = s.ok ? s.pl : null; s.ok = true; s.fail = false; s.blk = false; pingSample(s, r, now() - t0, alone); netStat(s, s.ping);
           s.name = clean(r.hostname) || ip; s.map = clean(r.map);
           s.pl = r.playersOnline || 0; s.max = r.playersMax || 0; s.bots = r.botsOnline || 0; s.pass = !!r.isPasswordProtected;
           fin();
@@ -1040,6 +1054,37 @@ function pump() {
       } catch (e) { clearTimeout(tm); viaSite(); }
     })(queue.shift());
   }
+}
+/* ---- haqiqiy ping. getServerInfo vaqti = server javobi + navbat (bir vaqtda 12 ta so'rov) + o'yin kadrini kutish.
+ * Shuning uchun ro'yxatda 600/200/50 chiqardi, boshqa sborkalarda esa 4-6. Endi:
+ *  - NextClient javobida ping bo'lsa - o'shani olamiz;
+ *  - aks holda faqat "yolg'iz" (navbatsiz) o'lchovlar hisobga olinadi va eng kichigi ko'rsatiladi (ortiqcha kutish faqat qo'shadi, ayirmaydi);
+ *  - ro'yxat yuklangach serverlar bittalab qayta o'lchanadi (pingNext) - 3 ta toza o'lchov yig'ilguncha ---- */
+function pingSample(s, r, raw, alone) {
+  var rp = +(r && (r.ping || r.latency || r.rtt)) || 0;
+  if (rp > 0 && rp < 2000) { s.pr = (s.pr || []).concat([Math.round(rp)]).slice(-5); s.pnat = 1; }
+  else if (alone && !s.pnat) s.pr = (s.pr || []).concat([raw]).slice(-5);
+  var best = s.pr && s.pr.length ? Math.min.apply(null, s.pr) : 0;
+  s.ping = best || (s.ping ? Math.min(s.ping, raw) : raw);     // toza o'lchov hali yo'q - vaqtinchalik, keyingi aniqlashda kamayadi
+}
+var PINGQ = [], PING_T = 0;
+function pingNext() {
+  if (CONNECTED || localGame() || (typeof playing === 'function' && playing())) { PINGQ = []; return; }
+  if (!PINGQ.length) {
+    if (now() - PING_T < 5000) return;
+    PING_T = now();
+    var l = [];
+    for (var i in SRV) if (SRV.hasOwnProperty(i)) { var o = SRV[i]; if (o.ok && !o.blk && !o.pnat && (!o.pr || o.pr.length < 3)) l.push(o); }
+    l.sort(function (a, b) { return (b.pl || 0) - (a.pl || 0); });
+    PINGQ = l.slice(0, 40).map(function (o) { return o.ip; });
+  }
+  if (!PINGQ.length) return;
+  setTimeout(function () {
+    if (running || queue.length || !PINGQ.length || CONNECTED) return;
+    var ip = PINGQ.shift(), o = srv(ip);
+    if (o.q) return pingNext();
+    o.q = 1; queue.push(ip); pump();
+  }, 120);
 }
 /* server bilan aloqa sifati: so'rovlarning necha foizi javobsiz qoldi (yo'qotish) va ping qanchalik sakraydi (tebranish).
  * Oxirgi 10 ta so'rov hisobga olinadi. Tezkor o'yin va kirishdan oldingi tekshiruv shundan foydalanadi */
@@ -1364,8 +1409,13 @@ function spwSet(ip) {
   if (pw) { cmd('password ' + q(pw)); SPW_ON = true; }
   else if (SPW_ON) { cmd('password ""'); SPW_ON = false; }
 }
+/* parolli server belgisi DB.spwNeed da saqlanadi (ro'yxat yangilanganda srv().pass yo'qolib qolmasin);
+ * DB.spwBad[ip] - saqlangan parol bilan ulanish boshlandi, lekin o'yinga kirilmadi (server parolni rad etdi, konsol xabari kelmasa ham) */
+function spwNeed(ip) { return !!(srv(ip).pass || (DB.spwNeed && DB.spwNeed[ip])); }
+function spwMark(ip) { DB.spwNeed = DB.spwNeed || {}; if (!DB.spwNeed[ip]) { DB.spwNeed[ip] = 1; persist(); } }
 function spwAsk(ip, wrong) {
   if (DB.spw && DB.spw[ip] && wrong) { delete DB.spw[ip]; persist(); }
+  if (DB.spwBad && DB.spwBad[ip]) { delete DB.spwBad[ip]; persist(); }
   ask(T(wrong ? 'spw_bad' : 'spw_ask').replace('{s}', srv(ip).name || ip), function (v) {
     v = String(v || '').replace(/["\\;\n]/g, '').slice(0, 60);
     if (!v) return;
@@ -1390,14 +1440,18 @@ function rejConsole(txt) {
 }
 var REJ_IP = '';
 function spwConsole(txt) {
-  if (!SPW_TRY || now() - SPW_TRY.t > 40000 || !/password/i.test(txt) || !/(invalid|bad|wrong|incorrect|requir|need|enter|неверн|нужен)/i.test(txt)) return;
+  if (!SPW_TRY || now() - SPW_TRY.t > 40000 || !/password|пароль/i.test(txt) || !/(invalid|bad|wrong|incorrect|requir|need|enter|неверн|нужен|невер|требу)/i.test(txt)) return;
   var ip = SPW_TRY.ip, had = !!(DB.spw && DB.spw[ip]); SPW_TRY = null;
-  srv(ip).pass = true;
+  srv(ip).pass = true; spwMark(ip);
   setTimeout(function () { spwAsk(ip, had); }, 600);   // o'yin menyuga qaytib bo'lsin
 }
 function doConnect(ip, pwDone) {
-  if (!pwDone && srv(ip).pass && !(DB.spw && DB.spw[ip])) return spwAsk(ip, false);   // parolli server - avval parol
+  if (!pwDone && spwNeed(ip)) {
+    if (!(DB.spw && DB.spw[ip])) return spwAsk(ip, false);                    // parolli server - avval parol
+    if (DB.spwBad && DB.spwBad[ip]) return spwAsk(ip, true);                  // oldingi urinish shu parol bilan o'tmadi - qayta so'raymiz
+  }
   spwSet(ip); SPW_TRY = { ip: ip, t: now() };
+  if (DB.spw && DB.spw[ip] && spwNeed(ip)) { DB.spwBad = DB.spwBad || {}; DB.spwBad[ip] = now(); persist(); }
   applyPw(ip);
   toast(T('connecting') + (srv(ip).name || ip));
   if (!cmd('connect ' + ip)) toast(T('no_api'));
@@ -1612,6 +1666,7 @@ function joinAbort() {
 }
 function onConnectEvt(addr, inGame) {
   if (inGame) joinDone();
+  if (inGame && DB.spwBad) { var na = normIp(addr); if (na && DB.spwBad[na]) { delete DB.spwBad[na]; persist(); } }   // parol to'g'ri ekan
   if (BOT_PEND) setTimeout(botsApply, 1500);       // botlar bilan mashq: xarita yuklandi - bot sonini qayta yuboramiz
   if (!isLocalAddr(addr)) AIMT = null;            // haqiqiy serverda aim test hisobi va chatga yozish bo'lmaydi
   if (isLocalAddr(addr)) { LOCAL_ON = true; fxClass(); sparks(); return; }   // o'z serveri (botlar) - haqiqiy o'yin funksiyalarisiz
@@ -1999,6 +2054,13 @@ function monRes() { var m = /^(\d{3,5})x(\d{3,5})$/.exec(OPTS && OPTS.scr || '')
 function resSmall() { var mon = monRes(), m = /^(\d+)x(\d+)$/.exec(OPTS && OPTS.res || ''); return !!(mon && m && +m[1] < mon[0] * 0.75 && OPTS.res !== DB.lagres); }
 /* 4:3 "cho'zilgan" o'ynaydiganlar uchun eng tiniq 4:3 o'lcham (ko'rinish o'sha, piksel ko'proq): 800x600 monitorga 2-3 barobar
  * cho'zilib xira bo'lardi. Hamma videokartalarda bor standart rejimlar */
+/* monitor o'lchamidan oshmaydigan eng katta standart 16:9 / 16:10 o'lcham */
+function bestAr(ar) {
+  var mon = monRes(), mw = mon ? mon[0] : 1920, mh = mon ? mon[1] : 1080;
+  var L = ar === '1610' ? ['1920x1200', '1680x1050', '1440x900', '1280x800'] : ['2560x1440', '1920x1080', '1600x900', '1366x768', '1280x720'];
+  for (var i = 0; i < L.length; i++) { var m = L[i].split('x'); if (+m[0] <= mw && +m[1] <= mh) return L[i]; }
+  return L[L.length - 1];
+}
 function best43() { var mon = monRes(), h = mon ? mon[1] : 1080; return h >= 960 ? '1280x960' : h >= 768 ? '1024x768' : '800x600'; }
 function resAr(r) { var m = /^(\d+)x(\d+)$/.exec(r || ''); if (!m) return ''; var k = m[1] / m[2]; return k < 1.45 ? '43' : k < 1.7 ? '1610' : '169'; }
 function scrAr() { return DB.ar || resAr(OPTS.res) || resAr(OPTS.scr) || resAr((screen.width || 1920) + 'x' + (screen.height || 1080)) || '169'; }
@@ -2200,7 +2262,7 @@ function sendStats() {
 /* parolli server (sv_password): server oynasida - kirish paroli holati va "Parol bilan kirish" */
 function spwInline(ip) {
   var s = srv(ip), has = DB.spw && DB.spw[ip];
-  if (!s.pass && !has) return '';
+  if (!spwNeed(ip) && !has) return '';
   return '<div class="spwin">' + ico('key') + ' <b>' + esc(T('spw_t')) + '</b> <span class="mut">' + esc(T(has ? 'spw_saved' : 'spw_need')) + '</span>' +
     '<a class="btn red" data-act="spwgo">' + esc(T(has ? 'spw_go2' : 'spw_go')) + '</a>' + (has ? '<a class="btn" data-act="spwdel">' + esc(T('pw_delb')) + '</a>' : '') + '</div>';
 }
@@ -2384,7 +2446,7 @@ function pollNotif() {
   if (!ME) return;
   if (++NOTIF_N % 4 === 0 && !playing()) loadFriends();             // daqiqada bir: do'stlar qaysi serverga kirdi
   api('notif', {}, function (r) {
-    NOTIF_TM = setTimeout(pollNotif, playing() ? 60000 : 15000);   // o'yin paytida daqiqada bir (har so'rov - o'yinda kichik qotish)
+    NOTIF_TM = setTimeout(pollNotif, playing() ? 180000 : 15000);  // o'yin paytida 3 daqiqada bir (har so'rov - o'yinda kichik qotish; menyu ochilganda darhol yangilanadi)
     if (!r.ok) return;
     NOTIF = { unread: r.unread || [], req: r.req || [] };
     if (r.inv && r.inv.length && !DB.dnd) showInvite(r.inv[r.inv.length - 1]);   // do'st chaqirdi
@@ -2425,7 +2487,7 @@ function openAvatars() {
 
 /* ============================================================ SOZLAMALAR */
 var DEF = {
-  name: '', tag: 'X | ', net: 'fast', aimnet: 1, dl: 1, spray: 1, mp3off: 0, hand: 1, fastsw: 1, aws: 1, buykeys: 0, queue: 1, reconn: 1, rest: 0, demo: 0, dmig: 0, dmig2: 0,
+  name: '', tag: 'X CLIENT | ', net: 'fast', aimnet: 1, dl: 1, spray: 1, mp3off: 0, hand: 1, fastsw: 1, aws: 1, buykeys: 0, queue: 1, reconn: 1, rest: 0, demo: 0, dmig: 0, dmig2: 0,
   sens: 2.5, zoom: 1.2, raw: 1, filter: 0, inv: 0,
   vol: 0.8, mus: 0.4, voice: 1, vscale: 1, mute: 1, micwarm: 1, micfix: 0,
   fps: 100, showfps: 0, uisnd: 1, uics: 0, uimig: 0, ultra: 0, ann: 1, gamma: 2.6, bright: 2, fov: 90, vmfov: 90, hor: 1, vsync: 0, dyn: 1, decals: 1000,
@@ -2464,7 +2526,8 @@ function loadSettings() {
   cmd('host_framerate 0');                         // demo tezligi oldingi ishga tushishdan qolib ketgan bo'lsa
   /* "Avto grafika" (bekor qilindi) grafikani pasaytirib yuborgan o'yinchilarda - to'liq grafikani qaytaramiz */
   /* eski PRO CFG soya va dinamik yorug'likni o'chirgan edi - bir marta qaytaramiz (yangi PRO CFG grafikaga tegmaydi) */
-  if (!S.dmig2) { S.demo = 0; S.dmig = 1; S.dmig2 = 1; DB.set = S; }   // .dem avtomatik yozish o'chirildi: Demo bo'limida endi faqat F10 videolari (demo ko'rish NextClient ni yiqitardi)
+  if (!S.dmig2) { S.demo = 0; S.dmig = 1; S.dmig2 = 1; DB.set = S; }
+  if (S.tag === 'X | ') { S.tag = 'X CLIENT | '; DB.set = S; }   // qisqa "X |" (telefondagi bilan bir xil edi) - to'liq X CLIENT tegi   // .dem avtomatik yozish o'chirildi: Demo bo'limida endi faqat F10 videolari (demo ko'rish NextClient ni yiqitardi)
   if (S.pro && !S.pmig) { S.shadows = 1; S.dyn = 1; S.pmig = 1; S.gfxc = ''; DB.set = S; }
   /* detal teksturalar (devorlarga naqsh) va baland gamma xaritalarni g'alati va og'ir ko'rsatdi - bir marta CS 1.6 holatiga */
   if (!S.gmig) {
@@ -2504,12 +2567,14 @@ function seedFromGame() {
   S.xp = presetOf(S);
   var nm = readCvar('name');
   if (nm && pwIsLogin(nm)) nm = '';                  // VIP/admin login (applyPw qo'ygan) - o'yinchining o'z niki emas
-  if (nm) { MYNAME = nm; var tm = /^(X \| |\[[A-Za-z0-9]{2,5}\] )/.exec(nm); S.tag = tm ? tm[1] : ''; S.name = nm.slice(S.tag.length); }
+  if (nm) { MYNAME = nm; var tm = null; each(NICK_TAGS.concat(['X | ']), function (t) { if (!tm && nm.indexOf(t) === 0) tm = [t, t]; }); if (!tm) tm = /^(\[[A-Za-z0-9]{2,5}\] )/.exec(nm); S.tag = tm ? tm[1] : ''; S.name = nm.slice(S.tag.length); }
 }
 var NETS = { slow: [25000, 60, 60], mid: [50000, 101, 101], fast: [100000, 101, 105] };
 var BUY = [['F1', 'buy m4a1; buy ak47; buyammo1; buyammo1'], ['F2', 'buy awp; buyammo1; buyammo1'], ['F3', 'buy vesthelm; buy defuser'], ['F4', 'buy hegren; buy flash; buy flash; buy sgren']];
 var RTAG = { silver: 'Silver', gold: 'Gold', plat: 'Plat', diamond: 'Diamond', legend: 'Legend' };
 /* o'yindagi nik: [unvon] (ixtiyoriy, Sozlamalar > O'yin) + klan tegi + nik. Bronza unvoni ko'rsatilmaydi */
+/* nik oldidagi teglar (Sozlamalar > O'yin > Teg): to'liq X CLIENT teglari va davlat teglari. Faqat ASCII - serverlar buzmasin */
+var NICK_TAGS = ['X CLIENT | ', '[X CLIENT] ', '<X CLIENT> ', '-=X CLIENT=- ', 'X CLIENT :: ', '{X CLIENT} ', '[UZ] ', '[RU] '];
 function fullName(s) { var r = s && s.rtag && ME && RTAG[ME.rank] ? '[' + RTAG[ME.rank] + ']' : ''; return (r + (s.tag || '') + s.name).slice(0, 31); }
 var ULTRA_WAS = false;  // asl qiymatlar faqat o'yinchi "Ultra yengil" ni o'chirganda yuboriladi (qon va h.k. ni o'zi o'chirganlarga tegmaymiz)
 function sndSet(c, cv, v) { var cur = parseFloat(readCvar(cv)); if (!isNaN(cur) && Math.abs(cur - Number(v)) > 1e-6) c.push(cv + ' ' + v); }
@@ -3349,7 +3414,7 @@ var PANES = {
     });
     return '<div class="pane l"><div class="ph2">' + esc(T('g_player')) + '</div>' +
       '<div class="fr"><div class="lb">' + esc(T('g_name')) + '</div><div class="ct2"><input class="tx" id="fName" maxlength="28" value="' + esc(E.name) + '"></div></div>' +
-      seg('tag', 'g_tag', [['X | ', 'X |'], ['[UZ] ', '[UZ]']].concat(ME && ME.clan ? [['[' + ME.clan.tag + '] ', '[' + ME.clan.tag + ']']] : []).concat([['', 'g_none']])) +
+      seg('tag', 'g_tag', NICK_TAGS.map(function (t) { return [t, t.replace(/\s+$/, '')]; }).concat(ME && ME.clan ? [['[' + ME.clan.tag + '] ', '[' + ME.clan.tag + ']']] : []).concat([['', 'g_none']])) +
       '<div class="ph2 m">' + esc(T('g_net')) + '</div><div class="big">' + nets + '</div>' +
       '<div class="mut" style="margin:10px 0 14px;font-size:12px">' + esc(T('g_net_note')) + '</div>' + tg('aimnet', 'g_aimnet', 'g_aimnet2') + tg('reconn', 'g_reconn') + tg('rtag', 'g_rtag', 'g_rtag2') + tg('rest', 'g_rest', 'g_rest2') + '</div>' +
       '<div class="pane r"><div class="ph2">' + esc(T('g_server')) + '</div>' +
@@ -4202,7 +4267,7 @@ function act(a) {
   if (a === 'trreg') { tourEnd(); lgReg = true; return openLogin(); }
   if (a === 'acctx') { DB.acn = (DB.acn || 0) + 1; DB.acx = now(); persist(); statePush(); renderAll(); return toast(T(DB.acn >= 3 ? 'ac_x' : 'ac_x2'), 5000); }   // yopilsa 5 kundan keyin yana (ko'pi bilan 3 marta)
   if (a === 'rejq') { closeModal(); if (REJ_IP) startQueue(REJ_IP); return; }
-  if (a === 'spwgo') { if (!srvSel) return; return DB.spw && DB.spw[srvSel] ? doConnect(srvSel, true) : spwAsk(srvSel, false); }
+  if (a === 'spwgo') { if (!srvSel) return; return DB.spw && DB.spw[srvSel] && !(DB.spwBad && DB.spwBad[srvSel]) ? doConnect(srvSel, true) : spwAsk(srvSel, !!(DB.spwBad && DB.spwBad[srvSel])); }
   if (a === 'spwdel') { if (DB.spw && srvSel) { delete DB.spw[srvSel]; persist(); } toast(T('pw_del'), 4000); return renderInfo(); }
   if (a === 'usite' || a === 'uapk') return openLink(a);
   if (a === 'coach_aim' || a === 'coach_nade') { DB.bots = DB.bots || {}; DB.bots.m = a === 'coach_aim' ? 'aimt' : 'nade'; var cm = ACT_EL && ACT_EL.getAttribute('data-cmap'); if (cm && BOT_MAPS.indexOf(cm) >= 0) DB.bots.map = cm; persist(); closeModal(); return botsPane(); }
@@ -4641,7 +4706,15 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-ohud'))) { OPTS.hud = Number(el.getAttribute('data-ohud')); saveOpts(T('h_size4')); showSetTab('hud'); return; }
   if ((el = closest(t, 'data-vseg'))) { var vk = el.getAttribute('data-vseg'), vv = el.getAttribute('data-v');
     if (vk === 'chat') { OPTS.chat = +vv; saveOpts(T('ch_next')); showSetTab('hud'); return; }
-    if (vk === 'ar') { DB.ar = vv; persist(); if (OPTS.res && resAr(OPTS.res) !== vv) { OPTS.res = ''; saveOpts(T('v_rs2')); } }
+    if (vk === 'ar') {   /* format tanlandi: o'yin shu formatdagi o'lchamda ochilsin (oldin o'lcham "Avto" = monitorning 16:9 i bo'lib qolardi - 4:3 bilan 16:9 farqsiz edi) */
+      DB.ar = vv; persist();
+      var mon = monRes(), monAr = mon ? resAr(mon[0] + 'x' + mon[1]) : '169';
+      if (resAr(OPTS.res) !== vv || (!OPTS.res && vv !== monAr)) {
+        OPTS.res = vv === monAr ? '' : vv === '43' ? best43() : vv === '1610' ? bestAr('1610') : bestAr('169');
+        if (vv === '43' && OPTS.stretch == null) OPTS.stretch = 1;   // 4:3 odatda cho'zilgan holda o'ynaladi (qora chiziqlarsiz); Video > "Cho'zish" dan o'chirsa bo'ladi
+        saveOpts(T('v_rs2'));
+      }
+    }
     else { OPTS.win = +vv; OPTS.winx = 1; saveOpts(T('v_rs2')); }
     showSetTab('video'); return; }
   if ((el = closest(t, 'data-otg'))) { var ok2 = el.getAttribute('data-otg'); OPTS[ok2] = OPTS[ok2] ? 0 : 1; el.className = 'tg' + (OPTS[ok2] ? ' on' : ''); saveOpts(/^(tune|macc|bgp)$/.test(ok2) ? T('tn_next') : ''); if (ok2 === 'tune') showSetTab('pro'); return; }
