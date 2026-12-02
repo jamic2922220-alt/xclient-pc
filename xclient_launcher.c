@@ -2892,6 +2892,11 @@ static BOOL run_game(void)
         typedef LONG (WINAPI *RGV)(RTL_OSVERSIONINFOEXW *);
         RGV rgv = (RGV)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion");
         if (rgv && rgv(&vi) == 0 && vi.dwMajorVersion >= 10) owin = 2;
+        /* Windows "Масштаб" 125%/150% (noutbuklar): o'yin DPI ni bilmaydi - chegarasiz oynada Windows tasvirni rasm kabi cho'zadi,
+         * yozuvlar xira. Eksklyuziv to'liq ekran monitorning haqiqiy o'lchamida tiniq (HIGHDPIAWARE belgisi Alt+Tab da qoraytirgani uchun ishlatilmaydi).
+         * Launcher DPI ni bilmaydi: SM_CXSCREEN - masshtablangan (mantiqiy) kenglik, EnumDisplaySettings - haqiqiy */
+        { DEVMODEW dq; ZeroMemory(&dq, sizeof(dq)); dq.dmSize = sizeof(dq); int lw = GetSystemMetrics(SM_CXSCREEN);
+          if (owin == 2 && lw > 0 && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dq) && dq.dmPelsWidth > (DWORD)lw * 105 / 100) { owin = 0; g_dpi_game = 1; } }
     }
     if (owin == 2) {   /* oynali to'liq ekran: chegarasiz oyna monitor o'lchamida - Alt+Tab tez, qora ekransiz */
         DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);

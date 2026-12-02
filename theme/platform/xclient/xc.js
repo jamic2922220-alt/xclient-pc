@@ -1973,8 +1973,13 @@ function ddItems(kind) {
     var sw = mon ? mon[0] : screen.width || 1920, sh = mon ? mon[1] : screen.height || 1080, seen = {}, ar = scrAr();
     var RES = { '43': ['1600x1200', '1280x960', '1152x864', '1024x768', '800x600', '640x480'], '169': ['2560x1440', '1920x1080', '1600x900', '1366x768', '1280x720'],
       '1610': ['1920x1200', '1680x1050', '1440x900', '1280x800'] };
+    /* belgi: monitor o'lchami - eng tiniq; monitordan ancha past - xira (monitor kichik rasmni cho'zadi, yozuvlar yoyiladi) */
     each([sw + 'x' + sh].concat(RES[ar] || []), function (r) {
-      if (!seen[r] && (r !== sw + 'x' + sh || resAr(r) === ar)) { seen[r] = 1; out.push([r, r.replace('x', ' \u00d7 ')]); }
+      if (seen[r] || (r === sw + 'x' + sh && resAr(r) !== ar)) return;
+      seen[r] = 1;
+      var m = /^(\d+)x(\d+)$/.exec(r), tag = '';
+      if (m && mon) tag = r === sw + 'x' + sh ? T('sy_res_sharp') : +m[2] === sh ? T('sy_res_sharp2') : +m[2] < sh * 0.8 ? T('sy_res_blur') : '';
+      out.push([r, r.replace('x', ' \u00d7 ') + (tag ? ' \u00b7 ' + tag : '')]);
     });
   }
   return out;
@@ -3858,6 +3863,7 @@ function gpStart(ip) {
   if (!hasMM()) return;
   GP_TM = setInterval(function () {
     if (!GP || CONNECTED !== GP.ip) return;
+    if (playing()) return;                           // o'yin paytida server so'rovi (getServerInfo) o'yinni bir lahzaga qotiradi - faqat menyu ochiq (Esc) paytida o'lchaymiz
     var t0 = now(), done = false, pf = GP;
     var tm = setTimeout(function () { if (!done) { done = true; pf.lost++; } }, 3000);
     try { NC.matchmaking.getServerInfo(pf.ip).then(function () { if (done) return; done = true; clearTimeout(tm); pf.p.push(now() - t0); }, function () { if (!done) { done = true; clearTimeout(tm); pf.lost++; } }); } catch (e) {}
