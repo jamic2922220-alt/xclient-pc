@@ -1469,7 +1469,7 @@ function demoPlay(nm) {
  * Darhol to'xtatamiz va launcherga beramiz - u o'yinni yopib, demoni klassik hl.exe da ochadi */
 var DEMO_REDIR_T = 0;
 function demoRedirect(nm) {
-  nm = String(nm || '').replace(/^.*[\\\/]/, '').trim();
+  nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm || /^xc_demoplay$/i.test(nm) || now() - DEMO_REDIR_T < 15000) return;
   DEMO_REDIR_T = now();
   cmd('stopdemo'); cmd('disconnect');
@@ -1650,7 +1650,10 @@ function onConsole(txt) {
   joinLine(txt);
   var r = /Recording to (\S+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (r && REC && r[1].indexOf(REC) === 0) demoAdd(REC);
-  var pd = /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
+  /* konsolda yozilgan buyruq aks-sadosi "] viewdemo nom" (demo pleyer) yoki "] playdemo nom" - demo yuklanishidan OLDIN ushlaymiz;
+   * "Playing demo from" - boshqa yo'l bilan ochilganlar uchun */
+  var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
+  var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (pd) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
