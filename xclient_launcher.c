@@ -1363,8 +1363,17 @@ static void hw_query(char *out, size_t cap)
     }
     url_escape(ew, sizeof(ew), win);
     url_escape(ek, sizeof(ek), g_key[0] ? g_key : "boost-top.com");
-    _snprintf(out, cap, "&ram=%u&cpu=%u&gpu=%s&res=%dx%d&os=%s&ch=%s&pt=%s&lang=%s", ram, (unsigned)si.dwNumberOfProcessors, eg,
-        GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), ew, g_chan, ek, (g_lang[0] >= 'a' && g_lang[0] <= 'z') ? g_lang : ""); out[cap - 1] = 0;
+    /* monitorning haqiqiy o'lchami (Windows masshtabi 125%+ da SM_CXSCREEN kichraytirilgan bo'ladi - menyu o'lchamni noto'g'ri tanlardi)
+     * va videokarta qo'llaydigan eng katta 4:3 rejim (monitor balandligidan oshmaydi) - 4:3 eng tiniq shu o'lchamda (masalan 1440x1080) */
+    int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN); DWORD b43w = 0, b43h = 0;
+    { DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
+      if (EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsWidth >= 640) { sw = (int)dm.dmPelsWidth; sh = (int)dm.dmPelsHeight; }
+      for (DWORD i = 0; ; i++) { DEVMODEW m; ZeroMemory(&m, sizeof(m)); m.dmSize = sizeof(m);
+          if (!EnumDisplaySettingsW(NULL, i, &m)) break;
+          if (m.dmBitsPerPel < 24 || m.dmPelsWidth * 3 != m.dmPelsHeight * 4 || (int)m.dmPelsHeight > sh) continue;
+          if (m.dmPelsHeight > b43h) { b43w = m.dmPelsWidth; b43h = m.dmPelsHeight; } } }
+    _snprintf(out, cap, "&ram=%u&cpu=%u&gpu=%s&res=%dx%d&m43=%lux%lu&os=%s&ch=%s&pt=%s&lang=%s", ram, (unsigned)si.dwNumberOfProcessors, eg,
+        sw, sh, (unsigned long)b43w, (unsigned long)b43h, ew, g_chan, ek, (g_lang[0] >= 'a' && g_lang[0] <= 'z') ? g_lang : ""); out[cap - 1] = 0;
 }
 static unsigned cache_mb(void);
 static void vid_list(char *out, size_t cap);   /* xc_rec.c */

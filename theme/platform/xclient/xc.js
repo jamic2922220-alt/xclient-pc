@@ -463,6 +463,7 @@ function loadOpts() {
     if (r.o.age != null) setTimeout(function () { launchCheck(r.o.age); }, 3500);
     if (r.o.cachemb != null && !qparam('c')) CACHE_MB = r.o.cachemb;
     if (r.o.scr) OPTS.scr = r.o.scr;                   // monitor o'lchami (launcher)
+    if (r.o.m43) OPTS.m43 = r.o.m43;
     setTimeout(resCheck, 4000);
     if (r.o.safe && !SAFE) { SAFE = 1; fxClass(); sparks(); }
     if (r.o.cpuhi && now() / 1000 - r.o.cpuhi < 3 * 86400 && DB.cpuhi !== r.o.cpuhi && !(S && S.lowgfx)) { var ch = r.o.cpuhi; setTimeout(function () { cpuHiOffer(ch, 0); }, 9000); }   // oxirgi o'yinda kompyuter kuchi yetmadi
@@ -1522,7 +1523,13 @@ function demoPlay(nm) {
 }
 /* demo diagnostikasi: nima bo'lganini (menyu ochilishi, tugmalar, konsol) demo tugaganda admin > Muammolar ga yuboramiz */
 var DEMO_LOG = [], DEMO_LOG_T = 0;
-function demoLog(x) { if (DEMO_LOG.length < 60) DEMO_LOG.push(Math.round((now() - (DEMO_LOG_T || (DEMO_LOG_T = now()))) / 100) / 10 + ':' + String(x).replace(/\s+/g, ' ').slice(0, 40)); }
+function demoFlush(why) {
+  if (!DEMO_LOG.length || !PCID) return;
+  api('prob', { k: 'demo_dbg', d: PCID, x: (why ? why + ' | ' : '') + DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {});
+}
+function demoLog(x) {
+  if (!DEMO_LOG.length) setTimeout(function () { if (DEMO_PLAY) demoFlush('45s'); }, 45000);   // o'yinchi demoni oxirigacha ko'rmasa ham hisobot kelsin
+  if (DEMO_LOG.length < 60) DEMO_LOG.push(Math.round((now() - (DEMO_LOG_T || (DEMO_LOG_T = now()))) / 100) / 10 + ':' + String(x).replace(/\s+/g, ' ').slice(0, 40)); }
 /* demo pulti: F6-F9 tezlik/pauza, END - to'xtatish (menyu ochilmasdan) */
 function demoBinds() {
   var f = 1 / Math.max(30, Math.min(1000, Number(S && S.fps) || 100)), sp = DEMO_SP, vol = S && S.vol != null ? S.vol : 0.8;
@@ -2146,10 +2153,11 @@ function ddItems(kind) {
     var RES = { '43': ['1600x1200', '1280x960', '1152x864', '1024x768', '800x600', '640x480'], '169': ['2560x1440', '1920x1080', '1600x900', '1366x768', '1280x720'],
       '1610': ['1920x1200', '1680x1050', '1440x900', '1280x800'] };
     /* belgi: monitor o'lchami - eng tiniq; monitordan ancha past - xira (monitor kichik rasmni cho'zadi, yozuvlar yoyiladi) */
-    each([sw + 'x' + sh].concat(RES[ar] || []), function (r) {
+    each([sw + 'x' + sh].concat(ar === '43' && OPTS.m43 ? [OPTS.m43] : [], RES[ar] || []), function (r) {
       if (seen[r] || (r === sw + 'x' + sh && resAr(r) !== ar)) return;
       seen[r] = 1;
       var m = /^(\d+)x(\d+)$/.exec(r), tag = '';
+      if (m && mon && (+m[1] > sw || +m[2] > sh)) return;   // monitordan katta - ochilmaydi
       if (m && mon) tag = r === sw + 'x' + sh ? T('sy_res_sharp') : +m[2] === sh ? T('sy_res_sharp2') : +m[2] < sh * 0.8 ? T('sy_res_blur') : '';
       out.push([r, r.replace('x', ' \u00d7 ') + (tag ? ' \u00b7 ' + tag : '')]);
     });
@@ -2184,7 +2192,10 @@ function bestAr(ar) {
   for (var i = 0; i < L.length; i++) { var m = L[i].split('x'); if (+m[0] <= mw && +m[1] <= mh) return L[i]; }
   return L[L.length - 1];
 }
-function best43() { var mon = monRes(), h = mon ? mon[1] : 1080; return h >= 960 ? '1280x960' : h >= 768 ? '1024x768' : '800x600'; }
+function best43() {
+  if (/^\d+x\d+$/.test(OPTS.m43 || '')) return OPTS.m43;          // videokarta qo'llaydigan eng katta 4:3 (launcher, 1.0.190+) - masalan 1440x1080: eng tiniq
+  var mon = monRes(), h = mon ? mon[1] : 1080; return h >= 960 ? '1280x960' : h >= 768 ? '1024x768' : '800x600';
+}
 function resAr(r) { var m = /^(\d+)x(\d+)$/.exec(r || ''); if (!m) return ''; var k = m[1] / m[2]; return k < 1.45 ? '43' : k < 1.7 ? '1610' : '169'; }
 function scrAr() { return DB.ar || resAr(OPTS.res) || resAr(OPTS.scr) || resAr((screen.width || 1920) + 'x' + (screen.height || 1080)) || '169'; }
 function ddValue(kind) { return kind === 'map' ? FMAP : kind === 'mode' ? FMODE : kind === 'xpre' ? E.xp : kind === 'xsz' ? E.xs : OPTS.res || ''; }
@@ -4837,7 +4848,7 @@ document.onclick = function (e) {
     if (vk === 'ar') {   /* format tanlandi: o'yin shu formatdagi o'lchamda ochilsin (oldin o'lcham "Avto" = monitorning 16:9 i bo'lib qolardi - 4:3 bilan 16:9 farqsiz edi) */
       DB.ar = vv; persist();
       var mon = monRes(), monAr = mon ? resAr(mon[0] + 'x' + mon[1]) : '169';
-      if (resAr(OPTS.res) !== vv || (!OPTS.res && vv !== monAr) || (OPTS.stretch && !OPTS.stx)) {   // eski xato: cho'zish menyuda ko'rinmay yoqilib qolgan edi
+      if (resAr(OPTS.res) !== vv || (!OPTS.res && vv !== monAr) || (OPTS.stretch && !OPTS.stx) || (vv === '43' && OPTS.res !== best43())) {   // eski xato: cho'zish menyuda ko'rinmay yoqilib qolgan edi
         OPTS.res = vv === monAr ? '' : vv === '43' ? best43() : vv === '1610' ? bestAr('1610') : bestAr('169');
         if (vv === '43' && !OPTS.stx) OPTS.stretch = 0;   // 4:3 - yon tomonlarda qora chiziqlar (farq aniq ko'rinadi); cho'zilgan 4:3 - Video > "qora polosalarni olib tashlash"
         if (vv !== '43') OPTS.stretch = OPTS.stx ? OPTS.stretch : 0;

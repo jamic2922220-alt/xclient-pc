@@ -2418,6 +2418,7 @@ case 'opts_done':
             if (!isset($o['scr']) && isset($o['res']) && $o['res'] === p('res')) unset($o['res']);
             $o['scr'] = p('res');
         }
+        if (preg_match('/^(\d{3,5})x(\d{3,5})$/', (string)p('m43'), $mm) && (int)$mm[1] >= 640) $o['m43'] = $mm[0];   // 1.0.190+: eng katta 4:3 rejim
         if (p('os') !== '') $o['os'] = clean_str(p('os'), 80);
         if (p('safe') !== '') $o['safe'] = p('safe') === '1' ? 1 : 0;   // launcher xavfsiz rejimda (3 marta ketma-ket yiqilgan) - menyu ham yengil
         if (p('dvr') !== '') { $o['dvr'] = p('dvr') === '1' ? 1 : 0; if (!$o['dvr']) unset($o['dvroff']); }   // Windows Game Bar fon yozuvi (FPS ni tushiradi)
