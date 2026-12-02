@@ -394,7 +394,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $CFG['tg_bot'] = pp('tg_bot') ? 1 : 0;
         if ($CFG['tg_bot'] && $CFG['tg_token']) { $me = json_decode((string)@file_get_contents('https://api.telegram.org/bot' . $CFG['tg_token'] . '/getMe', false, stream_context_create(array('http' => array('timeout' => 5)))), true);
             if (!empty($me['result']['username'])) $CFG['tg_botname'] = $me['result']['username'];
-            @file_get_contents('https://api.telegram.org/bot' . $CFG['tg_token'] . '/deleteWebhook', false, stream_context_create(array('http' => array('timeout' => 5)))); }
+            wr('tgwh', array()); }                         // webhook keyingi API so'rovida yangi token bilan qayta o'rnatiladi (xc_api.php tg_wh_ensure)
         cfg_save(); flash('Telegram sozlamalari saqlandi'); go('?p=tg');
     }
     if ($act === 'tg_bc') {                               // bot orqali hammaga e'lon - navbatga qo'yiladi, xc_api.php 20 tadan yuboradi

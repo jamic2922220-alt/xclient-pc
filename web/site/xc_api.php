@@ -337,15 +337,32 @@ function tg_is_admin($chat) { $c = xc_cfg(); return !empty($c['tg_chat']) && (st
 /* O'yinchilar uchun bot: HTTPS webhook shart emas - getUpdates bilan olamiz.
  *  - har qanday API so'rovida 10 soniyada bir (qisqa so'rov);
  *  - cron (har daqiqa xc_api.php?a=tgtick): ~55 s "uzun kutish" - bot bir zumda javob beradi, kechasi ham. */
+/* Webhook: Telegram xabarni o'zi saytga yuboradi (xc_api.php?a=tghook) - uzoq kutadigan PHP jarayoni kerak emas.
+ * Sayt serverida xotira kam (≈800 MB): cron bilan 55 soniyalik getUpdates jarayoni xotira tugaganda o'ldirilib, boshqa so'rovlar ham uzilardi.
+ * Webhook o'rnatilmasa (masalan Telegram saytga ulana olmasa) - eski getUpdates usuli zaxira bo'lib qoladi. */
+function tg_wh_ok() { $w = rd('tgwh', array()); $c = xc_cfg(); return !empty($w['ok']) && !empty($c['tg_token']) && isset($w['tok']) && $w['tok'] === substr(md5($c['tg_token']), 0, 10); }
+function tg_wh_ensure() {
+    $c = xc_cfg(); if (empty($c['tg_bot']) || empty($c['tg_token'])) return;
+    $w = rd('tgwh', array()); $tok = substr(md5($c['tg_token']), 0, 10);
+    if (!empty($w['ok']) && isset($w['tok']) && $w['tok'] === $tok) return;
+    if (!empty($w['t']) && time() - (int)$w['t'] < 600) return;           // muvaffaqiyatsiz urinishdan keyin 10 daqiqa kutamiz
+    $sec = function_exists('random_bytes') ? bin2hex(random_bytes(16)) : md5(uniqid(mt_rand(), true));
+    wr('tgwh', array('ok' => 0, 't' => time(), 'tok' => $tok, 's' => $sec));
+    $r = tg_api('setWebhook', array('url' => TG_SITE . 'xc_api.php?a=tghook', 'secret_token' => $sec, 'max_connections' => 4,
+        'allowed_updates' => json_encode(array('message', 'callback_query'))), 8);
+    wr('tgwh', array('ok' => !empty($r['ok']) ? 1 : 0, 't' => time(), 'tok' => $tok, 's' => $sec, 'err' => isset($r['description']) ? substr((string)$r['description'], 0, 120) : ''));
+}
 function tg_bot_poll($long = 0) {
     $c = xc_cfg();
     if (empty($c['tg_bot']) || empty($c['tg_token'])) return;
     $f = XC_DIR . '/tgpoll.lock';
-    if (!$long && is_file($f) && time() - filemtime($f) < 10) return;
+    if (is_file($f) && time() - filemtime($f) < 10) return;
     $h = @fopen($f, 'c'); if (!$h || !flock($h, LOCK_EX | LOCK_NB)) return;
     touch($f);
+    tg_wh_ensure();
+    if (tg_wh_ok()) $long = -1;                           // webhook ishlayapti - getUpdates kerak emas (u bilan birga ishlamaydi ham)
     $t0 = time();
-    do {
+    if ($long >= 0) do {
         $st = rd('tgbot', array('off' => 0));
         $w = $long ? max(0, min(25, $long - (time() - $t0) - 3)) : 0;
         $ctx = stream_context_create(array('http' => array('timeout' => $w + 4)));
@@ -1090,9 +1107,22 @@ if ($a === 'clipup' || $a === 'clipdone') {
     exit;
 }
 daily_report();
-if ($a === 'tgtick') {                                     // cron (sayt serverida har daqiqa): bot bir zumda javob bersin - kechasi ham
+if ($a === 'tghook') {                                     // Telegram webhook: yangi xabar / tugma bosildi
+    $w = rd('tgwh', array()); $hdr = isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']) ? (string)$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] : '';
+    if (empty($w['s']) || $hdr === '' || !hash_equals((string)$w['s'], $hdr)) { http_response_code(403); exit; }
+    $up = json_decode((string)file_get_contents('php://input'), true);
+    if (is_array($up) && isset($up['update_id'])) {
+        $st = rd('tgbot', array('off' => 0));
+        if ((int)$up['update_id'] > (int)@$st['wlast']) {     // Telegram qayta yuborsa - ikki marta javob bermaymiz
+            $st['wlast'] = (int)$up['update_id']; wr('tgbot', $st);
+            @set_time_limit(25); tg_update($up);
+        }
+    }
+    out(array('ok' => true));
+}
+if ($a === 'tgtick') {                                     // cron (eski): webhook ishlasa - qisqa (eslatmalar va e'lon navbati), aks holda getUpdates
     @set_time_limit(70); ignore_user_abort(true);
-    tg_bot_poll(55); tg_remind_tick();
+    tg_bot_poll(tg_wh_ok() ? 0 : 25); tg_remind_tick();
     out(array('ok' => true));
 }
 tg_bot_poll();
