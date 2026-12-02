@@ -2824,7 +2824,15 @@ static void demo_run_hl(void)
     wchar_t exe[MAX_PATH], cmd[512]; path_join(exe, g_dir, L"hl.exe");
     BOOL hl = GetFileAttributesW(exe) != INVALID_FILE_ATTRIBUTES;
     if (!hl) path_join(exe, g_dir, L"cstrike.exe");
-    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +viewdemo xc_demoplay", exe)   /* viewdemo - pleyer oynasi bilan (pauza, tezlik, aylantirish) */; cmd[511] = 0;
+    /* hl.exe oldingi ochilishda video rejimni ocholmagan bo'lsa "rendering subsystem error... Reset?" deb so'raydi - belgini tozalaymiz
+     * va demoni chegarasiz oynada, monitor o'lchamida ochamiz (eksklyuziv to'liq ekran ba'zi kompyuterlarda hl.exe da ochilmaydi) */
+    { HKEY k; DWORD z = 0;
+      if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Valve\\Half-Life\\Settings", 0, NULL, 0, KEY_SET_VALUE, NULL, &k, NULL) == ERROR_SUCCESS) {
+          RegSetValueExW(k, L"CrashInitializingVideoMode", 0, REG_DWORD, (const BYTE *)&z, sizeof(z)); RegCloseKey(k); } }
+    DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
+    unsigned dw = 1024, dh = 768;
+    if (EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsWidth >= 640) { dw = dm.dmPelsWidth; dh = dm.dmPelsHeight; }
+    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel -window -noborder -w %u -h %u +viewdemo xc_demoplay", exe, dw, dh)   /* viewdemo - pleyer oynasi bilan (pauza, tezlik, aylantirish) */; cmd[511] = 0;
     STARTUPINFOW si = { sizeof(si) }; PROCESS_INFORMATION pi;
     DWORD t0 = GetTickCount(), code = 0;
     if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) { prob_send("demo_hl", 0); return; }
