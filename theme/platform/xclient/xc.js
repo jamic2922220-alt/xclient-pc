@@ -1465,18 +1465,26 @@ function demoPlay(nm) {
   cmd('mp3 stop'); MUSIC_ON = false;
   cmd('playdemo ' + nm);
 }
-/* demo X CLIENT o'yinida (konsoldan playdemo, eski menyu) ochildi: NextClient demoda sichqoncha qimirlashi bilan yiqiladi (launcher chiqib qolardi).
- * Darhol to'xtatamiz va launcherga beramiz - u o'yinni yopib, demoni klassik hl.exe da ochadi */
+/* demo ochildi (konsolda viewdemo/playdemo, menyudagi "Ko'rish" yoki boshqa yo'l). Demo paytida sichqoncha/klaviatura tegsa NextClient
+ * menyuni "ko'rsat" deydi - X CLIENT to'liq bosh menyusini demo ustiga chizardi ("main menyuga chiqib qoladi"). Endi demo holatini bilamiz:
+ * 'show' kelganda menyu yashirinadi, demo ko'rinib turadi, tepada kichik panel (davom ettirish / to'xtatish / menyu) */
 var DEMO_REDIR_T = 0;
 function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
-  if (!nm || /^xc_demoplay$/i.test(nm) || now() - DEMO_REDIR_T < 15000) return;
-  DEMO_REDIR_T = now();
-  cmd('stopdemo'); cmd('disconnect');
-  DEMO_PLAY = false; DB.dplay = null; persist();
-  if (!PCID) { toast(T('dm_redir_nol'), 9000); return; }
-  toast(T('dm_redir'), 8000);
-  vidCmd('dplay', nm, null, true);
+  if (!nm) return;
+  if (!DEMO_PLAY) { DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; }
+  if (uiShown()) demoMin(true);
+}
+function demoMin(on) {
+  var root = document.documentElement, bar = $('xcDemoBar');
+  if (on && !bar) {
+    bar = document.createElement('div'); bar.id = 'xcDemoBar';
+    bar.innerHTML = '<b>' + ico('play') + ' DEMO</b><span class="dmn"></span>' +
+      '<a class="btn red" data-act="dmres">' + esc(T('dm_res')) + '</a><a class="btn" data-act="dmstop">' + esc(T('dm_stop')) + '</a><a class="btn" data-act="dmmenu">' + esc(T('dm_menu')) + '</a>';
+    document.body.appendChild(bar);
+  }
+  if (bar) { var nmEl = bar.querySelector('.dmn'); if (nmEl) nmEl.textContent = DEMO_CUR || ''; }
+  root.className = root.className.replace(/\s*xc-dmin\b/g, '') + (on ? ' xc-dmin' : '');
 }
 function demoEnd(why) {
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
@@ -1485,6 +1493,7 @@ function demoEnd(why) {
   if (!DEMO_PLAY) return;
   cmd('volume ' + (S && S.vol != null ? S.vol : 0.8));
   DEMO_PLAY = false; DEMO_PAUSE = false; DEMO_END_T = now();
+  demoMin(false);
   if (DB.dplay) { DB.dplay = null; persist(); }
   for (var i = 0; i < DEMO_KEYS.length; i++) cmd('unbind ' + DEMO_KEYS[i]);
   applyBinds();
@@ -4212,7 +4221,10 @@ function act(a) {
   if (a === 'fbsend') return sendFeedback();
   if (a === 'settings') return openSettings();
   if (a === 'quit') { if (GMUTE) { cmd('volume ' + gameVol()); GMUTE = false; } return cmd('quit'); }   // jim holat config.cfg ga saqlanib qolmasin
-  if (a === 'resume') { closeModal(); return cmd('cancelselect'); }   // NextClient'ning o'z "ResumeGame" tugmasi ham shu buyruqni yuboradi
+  if (a === 'resume') { closeModal(); return cmd('cancelselect'); }
+  if (a === 'dmres') { return cmd('cancelselect'); }                       // demo: menyuni yopib, demoga qaytish
+  if (a === 'dmstop') { demoEnd('panel'); cmd('stopdemo'); cmd('disconnect'); return; }
+  if (a === 'dmmenu') { demoMin(false); fit(); return; }                     // demo paytida to'liq menyu kerak bo'lsa   // NextClient'ning o'z "ResumeGame" tugmasi ham shu buyruqni yuboradi
   if (a === 'dconn') { closeModal(); return cmd('disconnect'); }
   if (a === 'plist') { if (!CONNECTED) return; openServers('history'); srvSel = CONNECTED; loadPlayers(CONNECTED); query(CONNECTED, true); return renderServers(); }
   if (a === 'close') return closeModal();
@@ -4669,7 +4681,7 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-vopen'))) { vidCmd('open', el.getAttribute('data-vopen')); return; }
   if ((el = closest(t, 'data-vdel'))) { var vn = el.getAttribute('data-vdel'); ask(T('vd_delq'), function () { vidCmd('del', vn); }, false, false, true); return; }
   if ((el = closest(t, 'data-vfold'))) { vidCmd('folder', ''); return; }
-  if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); ask(T('dm_hl_ask'), function () { vidCmd('dplay', dnm); }, false, false, true); return; }
+  if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); closeModal(); demoRedirect(dnm); cmd('viewdemo "' + dnm.replace(/"/g, '') + '"'); setTimeout(function () { cmd('cancelselect'); }, 400); return; }
   if ((el = closest(t, 'data-sopen'))) { vidCmd('sopen', el.getAttribute('data-sopen')); return; }
   if ((el = closest(t, 'data-sdel'))) { var sn = el.getAttribute('data-sdel'); ask(T('ss_delq'), function () { vidCmd('sdel', sn); }, false, false, true); return; }
   if ((el = closest(t, 'data-sfold'))) { vidCmd('sfold', ''); return; }
@@ -4861,7 +4873,7 @@ if (DB.token) api('me', {}, function (r) { if (r.ok) { setMe(r.me); loadFriends(
 if (NC) {
   // o'yin ekrani ochildi (NextClient'ning o'z ro'yxatidan yoki konsoldan kirilsa ham) - menyu musiqasi o'chsin
   try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('hide', function () { UI_VIS = false; ESC_OPEN = false; clearTimeout(SHOW_TM); musicSync(); }); } catch (e) {}
-  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; ESC_OPEN = !!CONNECTED; fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
+  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoMin(true); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
   try {
     if (NC.addEventListener) {
       NC.addEventListener('connect', function (e) { onConnectEvt(e && e.detail && e.detail.address, false); });

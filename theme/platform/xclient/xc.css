@@ -1143,3 +1143,14 @@ table.mgt td.lnk { cursor: pointer; color: #ff8a7a; }
 .mcode b { display: block; color: #fff; font-size: 15px; }
 .mcode small { display: block; color: #a99fa6; font-size: 12px; margin: 4px 0 10px; }
 .mcode .mcnum { font-size: 40px; font-weight: 700; letter-spacing: 6px; color: #fff; margin: 8px 0 4px; }
+
+/* demo paytida: menyu yashirin (demo ko'rinadi), tepada kichik panel */
+html.xc-dmin, html.xc-dmin body { background: transparent !important; }
+html.xc-dmin body > *:not(#xcDemoBar) { visibility: hidden !important; }
+#xcDemoBar { display: none; }
+html.xc-dmin #xcDemoBar { display: flex; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 99999; align-items: center; gap: 10px;
+  padding: 8px 10px 8px 14px; border-radius: 12px; background: rgba(12, 10, 14, .88); border: 1px solid rgba(255, 255, 255, .14); color: #fff; font-size: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
+html.xc-dmin #xcDemoBar b { display: flex; align-items: center; gap: 6px; color: #ff4a55; letter-spacing: 1px; }
+html.xc-dmin #xcDemoBar b svg { width: 14px; height: 14px; }
+html.xc-dmin #xcDemoBar .dmn { color: #bbb; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.xc-dmin #xcDemoBar .btn { margin: 0; padding: 6px 12px; }
