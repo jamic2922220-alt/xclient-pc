@@ -559,8 +559,16 @@ function nativeFix() {
 }
 function saveOpts(msg) {
   if (!PCID) { toast(T('sy_nolaunch'), 4000); return; }
-  api('opts_set', { d: PCID, o: JSON.stringify(OPTS) }, function (r) { toast(r.ok ? (msg || T('sy_next')) : (r.msg || 'Xato'), 3500); });
+  api('opts_set', { d: PCID, o: JSON.stringify(OPTS) }, function (r) {
+    toast(r.ok ? (msg || T('sy_next')) : (r.msg || 'Xato'), 3500);
+    if (r.ok && msg === T('v_rs2') && canRelaunch()) { VID_DIRTY = true; if (curModal === 'mdSettings' && setTab === 'video') showSetTab('video'); }
+  });
 }
+/* ekran o'lchami/rejimi o'yin ochilishida beriladi: o'yinchi "qayta ochildi" deb o'ylamay farqni ko'rmasdi ("4:3 ishlamadi").
+ * Endi Video bo'limida "Hozir qayta ochish" - launcher o'yinni yopib, yangi o'lcham bilan darhol qayta ochadi (1.0.187+) */
+var VID_DIRTY = false;
+function verNum(v) { var m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return m ? +m[1] * 1e6 + +m[2] * 1e3 + +m[3] : 0; }
+function canRelaunch() { return !!PCID && verNum(VERSION) >= verNum('1.0.187'); }
 
 /* ============================================================ akkaunt API (xc_api.php) */
 var ME = null, FRIENDS = [], WEEK = [];
@@ -1495,11 +1503,22 @@ function voiceWarm() {
 /* Demo ko'rish boshqaruvi: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik. Tezlik host_framerate bilan
  * (har kadr demo vaqtini belgilangan miqdorda suradi; 1/fps_max = oddiy tezlik). Tugmalar faqat demo paytida bog'lanadi,
  * tugagach (yoki serverga ulanganda) host_framerate 0 va o'yinchining tugmalari qaytariladi - onlayn o'yinga ta'sir qilmasin. */
-var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
+var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
 var DEMO_SP = [0.25, 0.5, 1, 2, 4, 8];
 function demoPlay(nm) {
   nm = String(nm || '').replace(/[^\w\-]/g, '');
   if (!nm) return;
+  demoBinds();
+  if (QUEUE_IP) stopQueue();                         // navbat demo paytida serverga ulab yubormasin
+  cmd('cl_filterstuffcmd 1');                        // demo ichiga yozilgan server buyruqlari (connect/retry/disconnect) demoni yopmasin
+  DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
+  DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
+  cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
+  cmd('mp3 stop'); MUSIC_ON = false;
+  cmd('playdemo ' + nm);
+}
+/* demo pulti: F6-F9 tezlik/pauza, END - to'xtatish (menyu ochilmasdan) */
+function demoBinds() {
   var f = 1 / Math.max(30, Math.min(1000, Number(S && S.fps) || 100)), sp = DEMO_SP, vol = S && S.vol != null ? S.vol : 0.8;
   for (var i = 0; i < sp.length; i++) {
     var hf = sp[i] === 1 ? 0 : Math.round(f * sp[i] * 1e6) / 1e6;
@@ -1511,13 +1530,7 @@ function demoPlay(nm) {
   cmd('alias xcd_pz "host_framerate 0.000001; volume 0; stopsound; alias xcd_p xcd_back; echo X CLIENT demo: pauza (F6 - davom)"');
   cmd('xcd_2');
   cmd('bind F6 xcd_p'); cmd('bind F7 xcd_dn'); cmd('bind F8 xcd_up'); cmd('bind F9 xcd_2');
-  if (QUEUE_IP) stopQueue();                         // navbat demo paytida serverga ulab yubormasin
-  cmd('cl_filterstuffcmd 1');                        // demo ichiga yozilgan server buyruqlari (connect/retry/disconnect) demoni yopmasin
-  DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
-  DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
-  cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, F10 video yozish');
-  cmd('mp3 stop'); MUSIC_ON = false;
-  cmd('playdemo ' + nm);
+  cmd('alias xcd_stop "echo [X CLIENT] demo stop; stopdemo; disconnect"'); cmd('bind END xcd_stop');
 }
 /* demo ochildi (konsolda viewdemo/playdemo, menyudagi "Ko'rish" yoki boshqa yo'l). Demo paytida sichqoncha/klaviatura tegsa NextClient
  * menyuni "ko'rsat" deydi - X CLIENT to'liq bosh menyusini demo ustiga chizardi ("main menyuga chiqib qoladi"). Endi demo holatini bilamiz:
@@ -1526,15 +1539,27 @@ var DEMO_REDIR_T = 0;
 function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm) return;
-  if (!DEMO_PLAY) { DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; }
-  if (uiShown()) demoMin(true);
+  if (!DEMO_PLAY) { DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
+  if (uiShown()) demoShow();
+}
+/* demo paytida menyu "ko'rsat" dedi (sichqoncha qimirladi / tugma bosildi). NextClient menyusi shaffof emas - demo ustida oq/qora
+ * ekran bo'lib qolardi. Endi menyu darhol yopiladi va demo davom etadi. Qisqa vaqtda yana ochilsa (ESC ikki marta) - o'yinchi
+ * ataylab ochmoqda: kichik demo paneli (davom ettirish / to'xtatish / menyu) */
+var DEMO_SH = [];
+function demoShow() {
+  var t = now();
+  DEMO_SH = DEMO_SH.filter(function (x) { return t - x < 1500; }); DEMO_SH.push(t);
+  demoMin(true);                                     // qora fon + panel (oq ekran o'rniga)
+  if (DEMO_SH.length >= 2) return;                   // ketma-ket ikkinchi marta - o'yinchi menyuni ataylab ochdi: panel qoladi
+  cmd('cancelselect');                               // tasodifiy (sichqoncha) - menyu yopiladi, demo ko'rinadi
+  setTimeout(function () { if (DEMO_PLAY && uiShown() && DEMO_SH.length < 2) cmd('cancelselect'); }, 250);
 }
 function demoMin(on) {
   var root = document.documentElement, bar = $('xcDemoBar');
   if (on && !bar) {
     bar = document.createElement('div'); bar.id = 'xcDemoBar';
     bar.innerHTML = '<b>' + ico('play') + ' DEMO</b><span class="dmn"></span>' +
-      '<a class="btn red" data-act="dmres">' + esc(T('dm_res')) + '</a><a class="btn" data-act="dmstop">' + esc(T('dm_stop')) + '</a><a class="btn" data-act="dmmenu">' + esc(T('dm_menu')) + '</a>';
+      '<span class="mut">' + esc(T('dm_keys')) + '</span><a class="btn red" data-act="dmres">' + esc(T('dm_res')) + '</a><a class="btn" data-act="dmstop">' + esc(T('dm_stop')) + '</a><a class="btn" data-act="dmmenu">' + esc(T('dm_menu')) + '</a>';
     document.body.appendChild(bar);
   }
   if (bar) { var nmEl = bar.querySelector('.dmn'); if (nmEl) nmEl.textContent = DEMO_CUR || ''; }
@@ -1721,7 +1746,7 @@ function onConsole(txt) {
   if (pd) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
-  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to/i.exec(txt); if (dm) demoEnd(dm[0]); }
+  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm) demoEnd(dm[0]); }
   if (/\b(wrote|writing|saved)\b.*\.(bmp|tga|jpg|png)\b/i.test(txt)) toast(T('sh_saved'), 2500);   // F5: skrinshot saqlandi
   /* kill qatorlari bo'laklab keladi: "Ism" + " killed " + "Ism2" + " with ak47" + "\n" (har biri alohida hodisa) -
    * shuning uchun qatorni yig'ib, "\n" kelganda tekshiramiz (avval har bo'lak alohida tekshirilib, kill hech qachon tanilmasdi) */
@@ -3454,8 +3479,10 @@ var PANES = {
       sl('bright', 'v_brt', 0, 2, 0.1) + sl('gamma', 'v_gam', 1, 3, 0.1) + sl('fov', 'v_fov', 70, 100, 1, 'v_fov2') + sl('vmfov', 'v_vm', 70, 100, 1) + sl('decals', 'v_dec', 300, 4000, 100) +
       tg('showfps', 'v_showfps') + tg('dyn', 'v_dyn') + tg('lowgfx', 'v_low', 'v_rs') + '</div>' +
       '<div class="pane r"><div class="ph2">' + esc(T('v_scr')) + '</div>' +
+      (VID_DIRTY ? '<div class="chk" style="margin:0 0 10px">' + esc(T('v_rl_t')) + ' <a class="btn red" data-act="relaunch" style="margin-left:6px">' + esc(T('v_rl')) + '</a></div>' : '') +
       '<div class="fr"><div class="lb">' + esc(T('v_ar')) + '</div><div class="ct2 seg">' + vseg('ar', scrAr(), [['43', 'v_ar43'], ['169', 'v_ar169'], ['1610', 'v_ar1610']]) + '</div></div>' +
       '<div class="fr"><div class="lb">' + esc(T('sy_screen')) + '</div><div class="ct2"><a class="dd wide" data-dd="res"><span>' + esc(ddLabel('res')) + '</span><i>\u25be</i></a></div></div>' +
+      '<div class="mut small" style="margin:-4px 0 10px">' + esc(T('v_now').replace('{r}', (window.innerWidth || 0) + '\u00d7' + (window.innerHeight || 0))) + '</div>' +
       (resSmall() ? '<div class="chk bad" style="margin:4px 0 8px">' + esc(T('v_small').replace('{m}', monRes().join('\u00d7')).replace('{r}', OPTS.res.replace('x', '\u00d7'))) + ' <a class="btn red" data-act="resauto" style="margin-left:6px">' + esc(T('v_small_go')) + '</a>' +
         (resAr(OPTS.res) === '43' && best43() !== OPTS.res ? ' <a class="btn" data-act="res43" style="margin-left:6px">' + esc(T('v_small43').replace('{r}', best43().replace('x', '\u00d7'))) + '</a><div class="mut small" style="margin-top:6px">' + esc(T('v_small43h')) + '</div>' : '') + '</div>' : '') +
       '<div class="fr"><div class="lb">' + esc(T('v_mode')) + '</div><div class="ct2 seg">' + vseg('win', String(winEff()), [['0', 'v_m_full'], ['1', 'v_m_win'], ['2', 'v_m_bl']]) + '</div></div>' +
@@ -4287,6 +4314,7 @@ function act(a) {
   if (a === 'settings') return openSettings();
   if (a === 'quit') { if (GMUTE) { cmd('volume ' + gameVol()); GMUTE = false; } return cmd('quit'); }   // jim holat config.cfg ga saqlanib qolmasin
   if (a === 'resume') { closeModal(); return cmd('cancelselect'); }
+  if (a === 'relaunch') { VID_DIRTY = false; vidCmd('relaunch', '', null, true); toast(T('v_rl_w'), 9000); return; }
   if (a === 'dmres') { return cmd('cancelselect'); }                       // demo: menyuni yopib, demoga qaytish
   if (a === 'dmstop') { demoEnd('panel'); cmd('stopdemo'); cmd('disconnect'); return; }
   if (a === 'dmmenu') { demoMin(false); fit(); return; }                     // demo paytida to'liq menyu kerak bo'lsa   // NextClient'ning o'z "ResumeGame" tugmasi ham shu buyruqni yuboradi
@@ -4946,7 +4974,7 @@ if (DB.token) api('me', {}, function (r) { if (r.ok) { setMe(r.me); loadFriends(
 if (NC) {
   // o'yin ekrani ochildi (NextClient'ning o'z ro'yxatidan yoki konsoldan kirilsa ham) - menyu musiqasi o'chsin
   try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('hide', function () { UI_VIS = false; ESC_OPEN = false; clearTimeout(SHOW_TM); musicSync(); }); } catch (e) {}
-  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoMin(true); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
+  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoShow(); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
   try {
     if (NC.addEventListener) {
       NC.addEventListener('connect', function (e) { onConnectEvt(e && e.detail && e.detail.address, false); });

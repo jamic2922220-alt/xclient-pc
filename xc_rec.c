@@ -1879,6 +1879,7 @@ static void game_on_connect(int fl)
  * (run_game, g_dplay). Server egalari avtomatik yozdirgan demolar cstrike\ (yoki cstrike_downloads\) da turadi. */
 static wchar_t g_dplay[130] = L"";
 static BOOL g_demo_cycle = FALSE;
+static volatile LONG g_game_relaunch = 0;   /* menyu: "o'yinni qayta ochish" (ekran o'lchami darhol kuchga kirsin) */
 /* server yozdirgan demolar nomida probel, qavs, nuqta, kirill harflari bo'ladi - faqat yo'l belgilarini taqiqlaymiz (UTF-8) */
 static BOOL dem_name_ok(const char *s)
 {
@@ -1988,6 +1989,7 @@ static void vid_exec(const char *line)
     if (!strcmp(c, "clip")) { if (g_buf_run) InterlockedExchange(&g_clip_req, 1); return; }
     if (!strcmp(c, "conn")) { game_on_connect(fa); return; }
     if (!strcmp(c, "lan")) { lan_scan(); return; }
+    if (!strcmp(c, "relaunch")) { HWND g = game_window(); if (g) { InterlockedExchange(&g_game_relaunch, 1); PostMessageW(g, WM_CLOSE, 0, 0); } return; }   /* o'yin o'zi yopiladi (sozlamalar saqlanadi), launcher yangi sozlama bilan qayta ochadi */
     if (!strcmp(c, "fw")) { fw_fix(); return; }      /* menyu: LAN server ochilyapti - firewall ruxsati */   /* menyu: LAN bo'limi ochildi */   /* menyu: serverga to'liq ulandi (1 - oynani tepaga, 2 - ikonka miltillasin) */   /* menyu: avtomatik klip (3+ kill) */
     if (!strcmp(c, "opt")) {                           /* menyuda bufer/mikrofon o'zgardi */
         rec_quality(); g_rb = 0; g_buf_want = 0;

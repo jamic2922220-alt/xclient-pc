@@ -3002,6 +3002,12 @@ static BOOL run_game(void)
             g_demo_cycle = TRUE;
             return TRUE;
         }
+        if (InterlockedExchange(&g_game_relaunch, 0)) {   /* menyuda "Hozir qayta ochish" (ekran o'lchami / rejim) - yiqilish emas */
+            CloseHandle(pi.hProcess);
+            fetch_opts();
+            g_demo_cycle = TRUE;
+            return TRUE;
+        }
         if (InterlockedExchange(&g_shot_black, 0) && day_now() - ini_int(L"sbhint") >= 7) {   /* F11 to'liq ekranda qora oldi - sababi va yechimi (haftasiga ko'pi bilan 1 marta) */
             ini_set_int(L"sbhint", day_now()); prob_send("shot_black", 0);
             BOOL ru = !strncmp(g_lang, "ru", 2);

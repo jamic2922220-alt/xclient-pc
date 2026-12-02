@@ -1145,7 +1145,7 @@ table.mgt td.lnk { cursor: pointer; color: #ff8a7a; }
 .mcode .mcnum { font-size: 40px; font-weight: 700; letter-spacing: 6px; color: #fff; margin: 8px 0 4px; }
 
 /* demo paytida: menyu yashirin (demo ko'rinadi), tepada kichik panel */
-html.xc-dmin, html.xc-dmin body { background: transparent !important; }
+html.xc-dmin, html.xc-dmin body { background: #000 !important; }   /* menyu shaffof emas (CEF): transparent oq ko'rinardi */
 html.xc-dmin body > *:not(#xcDemoBar) { visibility: hidden !important; }
 #xcDemoBar { display: none; }
 html.xc-dmin #xcDemoBar { display: flex; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 99999; align-items: center; gap: 10px;
