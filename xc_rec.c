@@ -1915,7 +1915,25 @@ static int dem_where(const wchar_t *nm)
     _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s.dem", g_dir, nm); p[MAX_PATH - 1] = 0;
     return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES ? 2 : 0;
 }
-typedef struct { char n[124]; ULONGLONG t; DWORD kb; } DemF;
+typedef struct { char n[124]; ULONGLONG t; DWORD kb, sec; } DemF;
+/* .dem uzunligi (soniya): sarlavha 544 bayt, 540-baytda katalog manzili; katalogda bo'limlar (har biri 92 bayt, 76-baytda vaqt).
+ * Yozilayotgan (tugallanmagan) demoda katalog yo'q - 0 */
+static DWORD dem_secs(const wchar_t *path)
+{
+    HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    unsigned char hd[544]; DWORD rd = 0, sz = GetFileSize(h, NULL), secs = 0;
+    if (ReadFile(h, hd, sizeof(hd), &rd, NULL) && rd == sizeof(hd) && !memcmp(hd, "HLDEMO", 6)) {
+        LONG off = *(LONG *)(hd + 540); int cnt = 0;
+        if (off > 544 && (DWORD)off + 4 <= sz && SetFilePointer(h, off, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER && ReadFile(h, &cnt, 4, &rd, NULL) && rd == 4 && cnt > 0 && cnt < 64) {
+            float tot = 0;
+            for (int i = 0; i < cnt; i++) { unsigned char e[92]; if (!ReadFile(h, e, 92, &rd, NULL) || rd != 92) break; float t = *(float *)(e + 76); if (t > 0 && t < 86400) tot += t; }
+            secs = (DWORD)(tot + 0.5f);
+        }
+    }
+    CloseHandle(h);
+    return secs;
+}
 static int dem_cmp(const void *a, const void *b) { ULONGLONG x = ((const DemF *)a)->t, y = ((const DemF *)b)->t; return x < y ? 1 : x > y ? -1 : 0; }
 /* hello uchun: &dm=h<nom hex>~unixvaqt~KB,... (eng yangisi birinchi, 30 tagacha; nom hex - probel, vergul, kirill buzilmasin) */
 static void dem_list(char *out, size_t cap)
@@ -1937,14 +1955,16 @@ static void dem_list(char *out, size_t cap)
             if (dup) continue;
             ULONGLONG ft = ((ULONGLONG)fd.ftLastWriteTime.dwHighDateTime << 32) | fd.ftLastWriteTime.dwLowDateTime;
             lstrcpynA(l[n].n, nm, sizeof(l[n].n)); l[n].t = ft / 10000000ULL - 11644473600ULL;
-            l[n].kb = (DWORD)((((ULONGLONG)fd.nFileSizeHigh << 32) | fd.nFileSizeLow) >> 10); n++;
+            l[n].kb = (DWORD)((((ULONGLONG)fd.nFileSizeHigh << 32) | fd.nFileSizeLow) >> 10);
+            { wchar_t fp[MAX_PATH]; _snwprintf(fp, MAX_PATH, L"%s\\%s\\%s", g_dir, dirs[d], fd.cFileName); fp[MAX_PATH - 1] = 0; l[n].sec = dem_secs(fp); }
+            n++;
         } while (FindNextFileW(h, &fd));
         FindClose(h);
     }
     qsort(l, n, sizeof(DemF), dem_cmp);
     for (int i = 0; i < n && i < 30; i++) {
         char hx[250], e[300]; hex_enc(l[i].n, hx, sizeof(hx));
-        _snprintf(e, sizeof(e), "%sh%s~%lu~%lu", i ? "," : "", hx, (unsigned long)l[i].t, (unsigned long)l[i].kb); e[299] = 0;
+        _snprintf(e, sizeof(e), "%sh%s~%lu~%lu~%lu", i ? "," : "", hx, (unsigned long)l[i].t, (unsigned long)l[i].kb, (unsigned long)l[i].sec); e[299] = 0;
         if (strlen(out) + strlen(e) + 1 >= cap) break;
         strcat(out, e);
     }
