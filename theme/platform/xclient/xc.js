@@ -1507,7 +1507,8 @@ function voiceWarm() {
 var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
 var DEMO_SP = [0.25, 0.5, 1, 2, 4, 8];
 function demoPlay(nm) {
-  nm = String(nm || '').replace(/[^\w\-]/g, '');
+  nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
+  DEMO_LOG = []; demoLog('play ' + nm);
   if (!nm) return;
   demoBinds();
   if (QUEUE_IP) stopQueue();                         // navbat demo paytida serverga ulab yubormasin
@@ -1516,8 +1517,12 @@ function demoPlay(nm) {
   DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
-  cmd('playdemo ' + nm);
+  cmd('playdemo "' + nm + '"');
+  setTimeout(function () { if (DEMO_PLAY && uiShown()) cmd('cancelselect'); }, 500);
 }
+/* demo diagnostikasi: nima bo'lganini (menyu ochilishi, tugmalar, konsol) demo tugaganda admin > Muammolar ga yuboramiz */
+var DEMO_LOG = [], DEMO_LOG_T = 0;
+function demoLog(x) { if (DEMO_LOG.length < 60) DEMO_LOG.push(Math.round((now() - (DEMO_LOG_T || (DEMO_LOG_T = now()))) / 100) / 10 + ':' + String(x).replace(/\s+/g, ' ').slice(0, 40)); }
 /* demo pulti: F6-F9 tezlik/pauza, END - to'xtatish (menyu ochilmasdan) */
 function demoBinds() {
   var f = 1 / Math.max(30, Math.min(1000, Number(S && S.fps) || 100)), sp = DEMO_SP, vol = S && S.vol != null ? S.vol : 0.8;
@@ -1571,6 +1576,7 @@ function demoSeek(target) {
 }
 function demoConsole(txt) {
   if (!DEMO_PLAY) return;
+  if (/X CLIENT|demo|Playing|Completed|\]/i.test(txt)) demoLog(txt);
   var m = /^\s*X CLIENT demo: (?:([\d.]+)x|pauza)/.exec(txt);
   if (m) {
     if (DEMO_PZ_PANEL) return;
@@ -1588,7 +1594,7 @@ var DEMO_REDIR_T = 0;
 function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm) return;
-  if (!DEMO_PLAY) { DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
+  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
   if (uiShown()) demoShow();
 }
 /* demo paytida menyu "ko'rsat" dedi (sichqoncha qimirladi / tugma bosildi). NextClient menyusi shaffof emas - demo ustida oq/qora
@@ -1596,7 +1602,7 @@ function demoRedirect(nm) {
  * ataylab ochmoqda: kichik demo paneli (davom ettirish / to'xtatish / menyu) */
 var DEMO_SH = [];
 function demoShow() {
-  var t = now();
+  var t = now(); demoLog('show');
   DEMO_SH = DEMO_SH.filter(function (x) { return t - x < 1500; }); DEMO_SH.push(t);
   demoMin(true);                                     // qora fon + panel (oq ekran o'rniga)
   if (DEMO_SH.length >= 2) { demoPanelPause(); return; }   // ketma-ket ikkinchi marta - o'yinchi menyuni ataylab ochdi: panel qoladi, demo pauzada
@@ -1640,6 +1646,7 @@ function demoMin(on) {
   if (on) demoBarTick(); else clearTimeout(DEMO_BAR_TM);
 }
 function demoEnd(why) {
+  if (DEMO_PLAY && DEMO_LOG.length && PCID) { demoLog('end ' + why); api('prob', { k: 'demo_dbg', d: PCID, x: DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {}); DEMO_LOG = []; DEMO_LOG_T = 0; }
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
   cmd('host_framerate 0');
   cmd('cl_filterstuffcmd 0');                        // demo uchun yoqilgan edi - qolib ketsa serverlar menyusining bandlari ishlamaydi
@@ -2160,6 +2167,11 @@ function resCheck() {
   var ok = Math.abs(w - +m[1]) < 4 && Math.abs(h - +m[2]) < 4;
   api('prob', { k: ok ? 'res_ok' : 'res_mm', d: PCID, x: 'want=' + OPTS.res + ' got=' + w + 'x' + h + ' scr=' + (OPTS.scr || '?') + ' win=' + (OPTS.win || 0) + ' st=' + (OPTS.stretch || 0) + ' ver=' + VERSION }, function () {});
 }
+/* chegarasiz oyna faqat monitor o'lchamida bo'ladi: boshqa o'lcham (4:3, 1280x720...) tanlansa - "To'liq" rejimga o'tamiz (aks holda o'lcham e'tiborsiz qolardi) */
+function resWinFix() {
+  var mr = monRes();
+  if (OPTS.res && (OPTS.win | 0) === 2 && !(mr && OPTS.res === mr[0] + 'x' + mr[1])) { OPTS.win = 0; OPTS.winx = 1; }
+}
 function monRes() { var m = /^(\d{3,5})x(\d{3,5})$/.exec(OPTS && OPTS.scr || ''); return m ? [+m[1], +m[2]] : null; }
 /* tanlangan o'lcham monitordan ancha kichik (eski tanlov qolib ketgan) - rasm xira. Lagni tuzatish ataylab kichraytirgan bo'lsa - aytmaymiz */
 function resSmall() { var mon = monRes(), m = /^(\d+)x(\d+)$/.exec(OPTS && OPTS.res || ''); return !!(mon && m && +m[1] < mon[0] * 0.75 && OPTS.res !== DB.lagres); }
@@ -2198,7 +2210,7 @@ function ddPick(v) {
   var kind = DD; ddClose();
   if (kind === 'map') { FMAP = v; renderServers(); }
   else if (kind === 'mode') { FMODE = v; renderServers(); }
-  else if (kind === 'res') { OPTS.res = v; saveOpts(); showSetTab(setTab); }
+  else if (kind === 'res') { OPTS.res = v; resWinFix(); saveOpts(T('v_rs2')); showSetTab(setTab); }
   else if (kind === 'xpre') { each(XPRE, function (p) { if (p[0] === v) { E.xp = v; E.xt = p[2]; E.xs = p[3]; } }); showSetTab('hud'); }
   else if (kind === 'xsz') { E.xs = v; E.xp = presetOf(E); showSetTab('hud'); }
 }
@@ -4829,10 +4841,10 @@ document.onclick = function (e) {
         OPTS.res = vv === monAr ? '' : vv === '43' ? best43() : vv === '1610' ? bestAr('1610') : bestAr('169');
         if (vv === '43' && !OPTS.stx) OPTS.stretch = 0;   // 4:3 - yon tomonlarda qora chiziqlar (farq aniq ko'rinadi); cho'zilgan 4:3 - Video > "qora polosalarni olib tashlash"
         if (vv !== '43') OPTS.stretch = OPTS.stx ? OPTS.stretch : 0;
-        saveOpts(T('v_rs2'));
+        resWinFix(); saveOpts(T('v_rs2'));
       }
     }
-    else { OPTS.win = +vv; OPTS.winx = 1; saveOpts(T('v_rs2')); }
+    else { OPTS.win = +vv; OPTS.winx = 1; if (+vv === 2) { var mr = monRes(); if (OPTS.res && mr && OPTS.res !== mr[0] + 'x' + mr[1]) OPTS.res = ''; } saveOpts(T('v_rs2')); }   // chegarasiz - doim monitor o'lchamida
     showSetTab('video'); return; }
   if ((el = closest(t, 'data-otg'))) { var ok2 = el.getAttribute('data-otg'); OPTS[ok2] = OPTS[ok2] ? 0 : 1; if (ok2 === 'stretch') OPTS.stx = 1; el.className = 'tg' + (OPTS[ok2] ? ' on' : ''); saveOpts(/^(tune|macc|bgp)$/.test(ok2) ? T('tn_next') : ''); if (ok2 === 'tune') showSetTab('pro'); return; }
   if ((el = closest(t, 'data-tg'))) { var k = el.getAttribute('data-tg'); E[k] = E[k] ? 0 : 1; if (k === 'hdm') E.hdmx = 1; el.className = 'tg' + (E[k] ? ' on' : ''); if (setTab === 'hud') { drawXhair(); var cd = $('xCode'); if (cd) cd.value = xcode(E); } return; }
@@ -4871,7 +4883,7 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-vopen'))) { vidCmd('open', el.getAttribute('data-vopen')); return; }
   if ((el = closest(t, 'data-vdel'))) { var vn = el.getAttribute('data-vdel'); ask(T('vd_delq'), function () { vidCmd('del', vn); }, false, false, true); return; }
   if ((el = closest(t, 'data-vfold'))) { vidCmd('folder', ''); return; }
-  if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); closeModal(); demoRedirect(dnm); cmd('viewdemo "' + dnm.replace(/"/g, '') + '"'); setTimeout(function () { cmd('cancelselect'); }, 400); return; }
+  if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); closeModal(); DEMO_LOG_T = 0; demoPlay(dnm); return; }   // X CLIENT pleyeri (playdemo + strelkalar); CS ning o'z pleyeri - konsolda viewdemo
   if ((el = closest(t, 'data-sopen'))) { vidCmd('sopen', el.getAttribute('data-sopen')); return; }
   if ((el = closest(t, 'data-sdel'))) { var sn = el.getAttribute('data-sdel'); ask(T('ss_delq'), function () { vidCmd('sdel', sn); }, false, false, true); return; }
   if ((el = closest(t, 'data-sfold'))) { vidCmd('sfold', ''); return; }

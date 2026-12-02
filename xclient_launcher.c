@@ -2887,6 +2887,9 @@ static BOOL run_game(void)
          * eksklyuziv to'liq ekran ochilib, Alt+Tab da qorayish va qora skrinshot bo'lardi) */
         unsigned pw0 = 0, ph0 = 0;
         (void)pw0; (void)ph0; (void)resPhys; }   /* jismoniy o'lcham bo'yicha moslash (1.0.160-161) o'chirilgan - Alt+Tab da qorayib, o'yin chiqib ketardi */
+    /* "Chegarasiz" oyna doim monitor o'lchamida - o'yinchi 4:3 yoki kichik o'lcham tanlasa, u e'tiborsiz qolardi (1.0.188 hisoboti:
+     * want=800x600 got=1920x1080 win=2). Monitor o'lchamidan boshqa o'lcham tanlangan bo'lsa - to'liq ekran shu o'lchamda */
+    if (owin == 2 && o_res[0] && !resIsDesk) owin = 0;
     if (owin == 0 && !o_winx && (!o_res[0] || resIsDesk)) {
         RTL_OSVERSIONINFOEXW vi; ZeroMemory(&vi, sizeof(vi)); vi.dwOSVersionInfoSize = sizeof(vi);
         typedef LONG (WINAPI *RGV)(RTL_OSVERSIONINFOEXW *);
