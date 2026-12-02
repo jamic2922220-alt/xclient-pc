@@ -2824,7 +2824,7 @@ static void demo_run_hl(void)
     wchar_t exe[MAX_PATH], cmd[512]; path_join(exe, g_dir, L"hl.exe");
     BOOL hl = GetFileAttributesW(exe) != INVALID_FILE_ATTRIBUTES;
     if (!hl) path_join(exe, g_dir, L"cstrike.exe");
-    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +playdemo xc_demoplay", exe); cmd[511] = 0;
+    _snwprintf(cmd, 512, L"\"%s\" -game cstrike -noforcemparms -noforcemaccel +viewdemo xc_demoplay", exe)   /* viewdemo - pleyer oynasi bilan (pauza, tezlik, aylantirish) */; cmd[511] = 0;
     STARTUPINFOW si = { sizeof(si) }; PROCESS_INFORMATION pi;
     DWORD t0 = GetTickCount(), code = 0;
     if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) { prob_send("demo_hl", 0); return; }
