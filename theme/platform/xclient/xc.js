@@ -1594,17 +1594,26 @@ function demoSeek(target) {
   DC.el = 0; DC.rt = 0; DC.rate = 0;
   DEMO_SEEK_TM = setTimeout(function () { if (!DEMO_PLAY) return; dcReset(); ff(target); }, 2500);   // xarita yuklanishi
 }
+/* konsol matni so'zma-so'z bo'laklab keladi ("[X " + "CLIENT] " + "demo " + "fwd" - 10211900 hisoboti), shuning uchun to'liq
+ * qatorni yig'ib tekshiramiz. Avval bo'lak tekshirilib, strelka (10 s) va tezlik aks-sadosi hech qachon tanilmasdi */
+var DCL = '';
 function demoConsole(txt) {
+  if (!DEMO_PLAY) { DCL = ''; return; }
+  DCL += txt; if (DCL.length > 2000) DCL = DCL.slice(-2000);
+  var nl;
+  while ((nl = DCL.indexOf('\n')) >= 0) { var ln = DCL.slice(0, nl); DCL = DCL.slice(nl + 1); demoConLine(ln); }
+}
+function demoConLine(txt) {
   if (!DEMO_PLAY) return;
   if (/X CLIENT|demo|Playing|Completed|\]/i.test(txt)) demoLog(txt);
   var m = /^\s*X CLIENT demo: (?:([\d.]+)x|pauza)/.exec(txt);
   if (m) {
     if (DEMO_PZ_PANEL) return;
-    if (m[1]) { var sp = +m[1], i = DEMO_SP.indexOf(sp); if (i >= 0) DEMO_SPD = i; DEMO_PAUSE = false; if (!DEMO_SEEK_TM || DC.rate !== 16) dcRate(sp); else dcRate(sp); }
+    if (m[1]) { var sp = +m[1], i = DEMO_SP.indexOf(sp); if (i >= 0) DEMO_SPD = i; DEMO_PAUSE = false; dcRate(sp); }
     else { DEMO_PAUSE = true; dcRate(0); }
     return;
   }
-  var sk = /^\s*\[X CLIENT\] demo (fwd|back)/.exec(txt);
+  var sk = /^\s*\[X CLIENT\] demo (fwd|back)\s*$/.exec(txt);
   if (sk) demoSeek(dcNow() + (sk[1] === 'fwd' ? 10 : -10));
 }
 /* demo ochildi (konsolda viewdemo/playdemo, menyudagi "Ko'rish" yoki boshqa yo'l). Demo paytida sichqoncha/klaviatura tegsa NextClient
