@@ -1286,7 +1286,8 @@ static char *read_all(const wchar_t *path, long *len)
 /* ---------------------------------------------------------------- Tizim sozlamalari (menyudan) */
 /* O'yin ichidagi X CLIENT menyusi (Sozlamalar > Tizim) ularni xc_api.php ga shu kompyuter id'si (g_id)
  * bilan yozadi; XClient.exe har ishga tushganda o'qiydi va bajaradi. */
-static int  o_resx = 0;   /* o'lchamni o'yinchi o'zi menyuda tanlagan (1.0.193+ menyu belgilaydi) */
+static int  o_resx = 0, o_resl = 0;   /* o_resl: o'lchamni "lagni tuzatish" kichraytirgan (FPS uchun - kattalashtirilmaydi) */
+static int  o_resx_unused_ = 0;   /* o'lchamni o'yinchi o'zi menyuda tanlagan (1.0.193+ menyu belgilaydi) */
 static int  o_beta = -1, o_auto = 1, o_start = -1, o_win = 0, o_winx = 0, o_clean = 0, o_verify = 0, o_stretch = 0;   /* o_winx: rejimni o'yinchi o'zi tanlagan */   /* o_win: 0 to'liq ekran, 1 oyna, 2 chegarasiz oyna */
 static int  o_rsk = 3;                          /* klassik radar foni: 0 asl, 1 qora kontrast, 2 qora + halqalar, 3 taktik to'r (standart), 4 neon, 5 minimal, 6 kontrast kvadrat */
 static void radar_skin(int style);              /* xc_radar.c */
@@ -1398,7 +1399,7 @@ static void fetch_opts(void)
     char *r = http_get(url, NULL);
     if (!r || !strstr(r, "\"ok\":true")) { free(r); return; }
     o_beta = jint(r, "beta", -1); o_auto = jint(r, "auto", 1); o_start = jint(r, "start", -1);
-    o_win = jint(r, "win", 0); o_winx = jint(r, "winx", 0); o_stretch = jint(r, "stretch", 0); o_resx = jint(r, "resx", 0); o_clean = jint(r, "clean", 0); o_verify = jint(r, "verify", 0);
+    o_win = jint(r, "win", 0); o_winx = jint(r, "winx", 0); o_stretch = jint(r, "stretch", 0); o_resx = jint(r, "resx", 0); o_resl = jint(r, "resl", 0); o_clean = jint(r, "clean", 0); o_verify = jint(r, "verify", 0);
     o_rsk = jint(r, "rsk", 3); ini_set_int(L"rsk", o_rsk + 1);   /* +1: 0 - "hali yo'q" */
     o_tune = jint(r, "tune", 1); o_macc = jint(r, "macc", 1); o_bgp = jint(r, "bgp", 1); o_dvroff = jint(r, "dvroff", 0);
     if (cr[0]) ini_str(L"t_cr", NULL);
@@ -2964,6 +2965,19 @@ static BOOL run_game(void)
     /* menyuda o'yinchi o'zi tanlamagan eski o'lcham (avtomatik "FPS qaytarish" qo'ygan 1280x720 va h.k.) - e'tiborsiz: monitor
      * o'lchamida, tiniq. O'lcham faqat o'yinchi o'zi tanlasa o'zgaradi (resx - menyu 10210500+) */
     if (o_res[0] && !o_resx) o_res[0] = 0;
+    /* "Har qanday o'lchamda tiniq": tanlangan o'lcham (800x600 va h.k.) faqat KO'RINISHni belgilaydi - format (4:3, 16:10, 16:9) va
+     * cho'zish o'sha. O'yin esa shu formatdagi monitor qo'llaydigan eng katta o'lchamda chiziladi (800x600 -> 1440x1080):
+     * rasm bir xil, faqat 2 barobar ko'p nuqta - xira emas. Oynali rejimda (oyna o'lchami muhim) va "lagni tuzatish" qo'ygan
+     * o'lchamda (FPS uchun) tegmaymiz. O'chirish: launcher.ini da crisp=0 */
+    if (o_res[0] && o_win != 1 && !o_resl && ini_int(L"crisp") != 0) {
+        unsigned rw = 0, rh = 0, bw = 0, bh = 0; DEVMODEW cur, m; ZeroMemory(&cur, sizeof(cur)); cur.dmSize = sizeof(cur); ZeroMemory(&m, sizeof(m)); m.dmSize = sizeof(m);
+        if (sscanf(o_res, "%ux%u", &rw, &rh) == 2 && rw && rh && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &cur) && cur.dmPelsHeight) {
+            for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &m); i++)
+                if (m.dmBitsPerPel >= 32 && m.dmPelsHeight <= cur.dmPelsHeight && m.dmPelsWidth <= cur.dmPelsWidth && m.dmPelsHeight > bh
+                    && (unsigned long long)m.dmPelsWidth * rh == (unsigned long long)m.dmPelsHeight * rw) { bw = m.dmPelsWidth; bh = m.dmPelsHeight; }
+            if (bh > rh) { _snprintf(o_res, sizeof(o_res), "%ux%u", bw, bh); o_res[sizeof(o_res) - 1] = 0; }
+        }
+    }
     /* o'yinchi o'lchamni qo'lda tanlagan, lekin u monitor o'lchamining o'zi bo'lsa - chegarasiz oyna ko'rinishi farq qilmaydi,
      * Alt+Tab da esa qora ekran bo'lmaydi (o'lcham monitordan kichik bo'lsa - cho'zish uchun eskicha to'liq ekran qoladi) */
     BOOL resIsDesk = FALSE, resPhys = FALSE;
