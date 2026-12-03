@@ -383,7 +383,7 @@ function fxLoop() {
  * xc_api.php ga yoziladi va XClient.exe ularni keyingi ishga tushishda bajaradi. */
 function qparam(k) { var m = new RegExp('[?&]' + k + '=([^&]*)').exec(location.search || ''); return m ? decodeURIComponent(m[1]) : ''; }
 var PCID = /^[a-z0-9]{8,40}$/.test(qparam('xc')) ? qparam('xc') : '';   // kompyuter id (DB.pcid) va uning maxfiy kaliti (DB.pck) load() dan keyin olinadi
-var HW = null, OPTS = { beta: 0, auto: 1, start: 0, res: '', win: 0, winx: 0, clean: 0, verify: 0, prio: 0, shots: 0, packs: '', hud: 100, chat: 1, tele: 1, vq: 'mid', dmf: null, vids: null, mic: 0, rb: 1, rbx: 0, rsk: 3, rskx: 0, tune: 1, macc: 1, bgp: 1, dvr: 0, dvroff: 0, stretch: 0, stx: 0, ontop: 0, flash: 0 }, CACHE_MB = parseInt(qparam('c'), 10) || 0;
+var HW = null, OPTS = { beta: 0, auto: 1, start: 0, res: '', win: 0, winx: 0, clean: 0, verify: 0, prio: 0, shots: 0, packs: '', hud: 100, chat: 1, tele: 1, vq: 'mid', dmf: null, vids: null, mic: 0, rb: 1, rbx: 0, rsk: 3, rskx: 0, tune: 1, macc: 1, bgp: 1, dvr: 0, dvroff: 0, stretch: 0, stx: 0, resx: 0, ontop: 0, flash: 0 }, CACHE_MB = parseInt(qparam('c'), 10) || 0;
 var OPTS_TRY = 0;
 /* To'liq X CLIENT menyusi faqat XCLauncher.exe orqali ochilganda. Menyu saytda turadi va boshqa boost-top sborkalari ham
  * uni ochadi - ularda "sodda rejim": tezkor o'yin, serverlar, sozlamalar + X CLIENT ni yuklab olish kartasi.
@@ -2262,7 +2262,7 @@ function ddPick(v) {
   var kind = DD; ddClose();
   if (kind === 'map') { FMAP = v; renderServers(); }
   else if (kind === 'mode') { FMODE = v; renderServers(); }
-  else if (kind === 'res') { OPTS.res = v; resWinFix(); saveOpts(T('v_rs2')); showSetTab(setTab); }
+  else if (kind === 'res') { OPTS.res = v; OPTS.resx = v ? 1 : 0; resWinFix(); saveOpts(T('v_rs2')); showSetTab(setTab); }
   else if (kind === 'xpre') { each(XPRE, function (p) { if (p[0] === v) { E.xp = v; E.xt = p[2]; E.xs = p[3]; } }); showSetTab('hud'); }
   else if (kind === 'xsz') { E.xs = v; E.xp = presetOf(E); showSetTab('hud'); }
 }
@@ -4428,8 +4428,8 @@ function act(a) {
   if (a === 'botgo') return botsGo();
   if (a === 'lagfix') return lagFix();
   if (a === 'lagfix2') return lagFix(true);
-  if (a === 'res43') { OPTS.res = best43(); saveOpts(T('v_rs2')); return showSetTab('video'); }   // 4:3 saqlanadi, rasm tiniqroq
-  if (a === 'resauto') { OPTS.res = ''; saveOpts(T('v_rs2')); return showSetTab('video'); }   // o'yin monitor o'lchamida (tiniq)
+  if (a === 'res43') { OPTS.res = best43(); OPTS.resx = 1; resWinFix(); saveOpts(T('v_rs2')); return showSetTab('video'); }   // 4:3 saqlanadi, rasm tiniqroq
+  if (a === 'resauto') { OPTS.res = ''; OPTS.resx = 0; saveOpts(T('v_rs2')); return showSetTab('video'); }   // o'yin monitor o'lchamida (tiniq)
   if (a === 'servers') return openServers('internet');
   if (a === 'friends') return openFriends();
   if (a === 'missions') return openMissions();
@@ -4893,7 +4893,7 @@ document.onclick = function (e) {
         OPTS.res = vv === monAr ? '' : vv === '43' ? best43() : vv === '1610' ? bestAr('1610') : bestAr('169');
         if (vv === '43' && !OPTS.stx) OPTS.stretch = 1;   // boshqa sborkalardagidek: 4:3 to'liq ekranga cho'zilgan ("Убрать полосы по бокам"); qora chiziqlar kerak bo'lsa - Video da o'chiriladi
         if (vv !== '43') OPTS.stretch = OPTS.stx ? OPTS.stretch : 0;
-        resWinFix(); saveOpts(T('v_rs2'));
+        OPTS.resx = OPTS.res ? 1 : 0; resWinFix(); saveOpts(T('v_rs2'));
       }
     }
     else { OPTS.win = +vv; OPTS.winx = 1; if (+vv === 2) { var mr = monRes(); if (OPTS.res && mr && OPTS.res !== mr[0] + 'x' + mr[1]) OPTS.res = ''; } saveOpts(T('v_rs2')); }   // chegarasiz - doim monitor o'lchamida

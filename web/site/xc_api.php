@@ -2486,7 +2486,7 @@ case 'opts_done':
     if ($a === 'opts_set') {
         $in = json_decode(p('o'), true);
         if (!is_array($in)) fail('bad', 'bad');
-        foreach (array('beta', 'auto', 'start', 'clean', 'verify', 'prio', 'shots', 'stretch', 'stx', 'ontop', 'flash') as $k) if (isset($in[$k])) $o[$k] = $in[$k] ? 1 : 0;   // stretch: yon polosalarsiz (-stretchaspect); ontop/flash: serverga ulanganda oyna tepaga / ikonka miltillaydi
+        foreach (array('beta', 'auto', 'start', 'clean', 'verify', 'prio', 'shots', 'stretch', 'stx', 'resx', 'ontop', 'flash') as $k) if (isset($in[$k])) $o[$k] = $in[$k] ? 1 : 0;   // stretch: yon polosalarsiz (-stretchaspect); ontop/flash: serverga ulanganda oyna tepaga / ikonka miltillaydi
         if (isset($in['win'])) $o['win'] = in_array((int)$in['win'], array(0, 1, 2), true) ? (int)$in['win'] : 0;   // 0 to'liq ekran, 1 oyna, 2 oynali to'liq ekran (chegarasiz)
         if (isset($in['packs'])) $o['packs'] = preg_match('/^[a-z0-9_,\-]{0,200}$/', $in['packs']) ? $in['packs'] : '';
         foreach (array('tune', 'macc', 'bgp', 'winx') as $k) if (isset($in[$k])) $o[$k] = $in[$k] ? 1 : 0;   // winx: ko'rinish rejimini o'yinchi o'zi tanlagan (bo'lmasa Win10+ da chegarasiz)   // o'yin paytida Windows'ni moslash (quvvat, sichqoncha, fon dasturlari)

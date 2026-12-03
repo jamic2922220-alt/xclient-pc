@@ -1286,6 +1286,7 @@ static char *read_all(const wchar_t *path, long *len)
 /* ---------------------------------------------------------------- Tizim sozlamalari (menyudan) */
 /* O'yin ichidagi X CLIENT menyusi (Sozlamalar > Tizim) ularni xc_api.php ga shu kompyuter id'si (g_id)
  * bilan yozadi; XClient.exe har ishga tushganda o'qiydi va bajaradi. */
+static int  o_resx = 0;   /* o'lchamni o'yinchi o'zi menyuda tanlagan (1.0.193+ menyu belgilaydi) */
 static int  o_beta = -1, o_auto = 1, o_start = -1, o_win = 0, o_winx = 0, o_clean = 0, o_verify = 0, o_stretch = 0;   /* o_winx: rejimni o'yinchi o'zi tanlagan */   /* o_win: 0 to'liq ekran, 1 oyna, 2 chegarasiz oyna */
 static int  o_rsk = 3;                          /* klassik radar foni: 0 asl, 1 qora kontrast, 2 qora + halqalar, 3 taktik to'r (standart), 4 neon, 5 minimal, 6 kontrast kvadrat */
 static void radar_skin(int style);              /* xc_radar.c */
@@ -1397,7 +1398,7 @@ static void fetch_opts(void)
     char *r = http_get(url, NULL);
     if (!r || !strstr(r, "\"ok\":true")) { free(r); return; }
     o_beta = jint(r, "beta", -1); o_auto = jint(r, "auto", 1); o_start = jint(r, "start", -1);
-    o_win = jint(r, "win", 0); o_winx = jint(r, "winx", 0); o_stretch = jint(r, "stretch", 0); o_clean = jint(r, "clean", 0); o_verify = jint(r, "verify", 0);
+    o_win = jint(r, "win", 0); o_winx = jint(r, "winx", 0); o_stretch = jint(r, "stretch", 0); o_resx = jint(r, "resx", 0); o_clean = jint(r, "clean", 0); o_verify = jint(r, "verify", 0);
     o_rsk = jint(r, "rsk", 3); ini_set_int(L"rsk", o_rsk + 1);   /* +1: 0 - "hali yo'q" */
     o_tune = jint(r, "tune", 1); o_macc = jint(r, "macc", 1); o_bgp = jint(r, "bgp", 1); o_dvroff = jint(r, "dvroff", 0);
     if (cr[0]) ini_str(L"t_cr", NULL);
@@ -2945,7 +2946,9 @@ static BOOL run_game(void)
         (void)pw0; (void)ph0; (void)resPhys; }   /* jismoniy o'lcham bo'yicha moslash (1.0.160-161) o'chirilgan - Alt+Tab da qorayib, o'yin chiqib ketardi */
     /* "Chegarasiz" oyna doim monitor o'lchamida - o'yinchi 4:3 yoki kichik o'lcham tanlasa, u e'tiborsiz qolardi (1.0.188 hisoboti:
      * want=800x600 got=1920x1080 win=2). Monitor o'lchamidan boshqa o'lcham tanlangan bo'lsa - to'liq ekran shu o'lchamda */
-    if (owin == 2 && o_res[0] && !resIsDesk) owin = 0;
+    /* 1.0.189-192 xatosi: eski saqlangan o'lcham (o'yinchi tanlamagan, masalan lag tuzatish yoki eski versiya qo'ygan 1280x720)
+     * ham ishlatilib, ko'pchilikning o'yini xiralashdi. Endi faqat o'yinchi menyuda o'zi tanlagan o'lcham (resx) */
+    if (owin == 2 && o_res[0] && !resIsDesk && o_resx) owin = 0;
     if (owin == 0 && !o_winx && (!o_res[0] || resIsDesk)) {
         RTL_OSVERSIONINFOEXW vi; ZeroMemory(&vi, sizeof(vi)); vi.dwOSVersionInfoSize = sizeof(vi);
         typedef LONG (WINAPI *RGV)(RTL_OSVERSIONINFOEXW *);
