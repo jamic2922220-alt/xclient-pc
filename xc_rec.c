@@ -2122,7 +2122,7 @@ static void db_line(char *ln)
     if ((p = strstr(ln, "[X CLIENT] demo seek "))) { g_db.el = (float)atof(p + 21); g_db.rt = t; g_db.seek_t = t; return; }
     if ((p = strstr(ln, "[X CLIENT] demo ui "))) { g_db.ui = p[19] == '1'; return; }
     if (strstr(ln, "[X CLIENT] demo tugadi") || strstr(ln, "[X CLIENT] demo stop")) { g_db.on = FALSE; return; }
-    if (t - g_db.seek_t < 5000 || t - g_db.start_t < 1500) return;
+    if (t - g_db.seek_t < 5000 || t - g_db.start_t < 8000) return;   /* CS pleyeri ochishda "Disconnected. Demo playback stopped." yozadi */
     if (strstr(ln, "Completed demo") || strstr(ln, "Demo playback stopped") || !strncmp(ln, "Connecting to", 13)) g_db.on = FALSE;
 }
 static void db_fmt(wchar_t *o, float x) { unsigned v = (unsigned)(x + 0.5f); _snwprintf(o, 16, L"%u:%02u", v / 60, v % 60); o[15] = 0; }

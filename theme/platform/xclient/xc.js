@@ -1674,6 +1674,7 @@ function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm) return;
   cmd('hideconsole');
+  if (!DEMO_PLAY) DEMO_RST_T = now();               // CS pleyeri demoni ochishda "Disconnected. Demo playback stopped." yozadi - demo davom etadi, tugash emas
   if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
   if (uiShown()) demoShow();
 }
@@ -1928,7 +1929,7 @@ function onConsole(txt) {
   if (VDLOG && !DB.vdlog) { if (VDLOG.a.length < 60 && !/^#Spec_PlayerItem/.test(txt)) VDLOG.a.push(txt.replace(/\s+/g, ' ').slice(0, 80)); if (now() - VDLOG.t > 90000 || VDLOG.a.length >= 60) { DB.vdlog = 1; persist(); if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD play=' + (DEMO_PLAY ? 1 : 0) + ' | ' + VDLOG.a.join('|')).slice(0, 1400) + ' ver=' + VERSION }, function () {}); VDLOG = null; } }
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
-  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
+  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 8000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
   if (/\b(wrote|writing|saved)\b.*\.(bmp|tga|jpg|png)\b/i.test(txt)) toast(T('sh_saved'), 2500);   // F5: skrinshot saqlandi
   /* kill qatorlari bo'laklab keladi: "Ism" + " killed " + "Ism2" + " with ak47" + "\n" (har biri alohida hodisa) -
    * shuning uchun qatorni yig'ib, "\n" kelganda tekshiramiz (avval har bo'lak alohida tekshirilib, kill hech qachon tanilmasdi) */
