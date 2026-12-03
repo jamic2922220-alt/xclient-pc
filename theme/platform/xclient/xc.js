@@ -1681,13 +1681,14 @@ function demoRedirect(nm) {
  * ataylab ochmoqda: kichik demo paneli (davom ettirish / to'xtatish / menyu) */
 var DEMO_SH = [];
 function demoShow() {
-  var t = now(); demoLog('show');
-  if (DEMO_NATIVE) { demoMin(true); document.documentElement.className += ' xc-dnat'; return; }   // CS pleyeri: faqat qora fon, hech qanday buyruq
-  DEMO_SH = DEMO_SH.filter(function (x) { return t - x < 1500; }); DEMO_SH.push(t);
-  demoMin(true);                                     // qora fon + panel (oq ekran o'rniga)
-  if (DEMO_SH.length >= 2) { demoPanelPause(); return; }   // ketma-ket ikkinchi marta - o'yinchi menyuni ataylab ochdi: panel qoladi, demo pauzada
-  cmd('cancelselect');                               // tasodifiy (sichqoncha) - menyu yopiladi, demo ko'rinadi
-  setTimeout(function () { if (DEMO_PLAY && uiShown() && DEMO_SH.length < 2) cmd('cancelselect'); }, 250);
+  /* 10211400: menyu demo ustida hech qachon qolmaydi va demoni pauzaga qo'ymaydi (CS pleyeri oynasi ochiq qolganda menyu buni
+   * "ESC ikki marta" deb pauza qilardi - 999999 fps, qora ekran). Konsol, CS pleyeri oynasi va menyu darhol yopiladi, demo davom etadi.
+   * Boshqarish - tugmalar (probel, strelkalar, END), pastdagi panelni launcher chizadi */
+  demoLog('show');
+  demoMin(true);
+  cmd('hideconsole'); cmd('cancelselect');
+  setTimeout(function () { if (DEMO_PLAY && uiShown()) { cmd('hideconsole'); cmd('cancelselect'); } }, 250);
+  setTimeout(function () { if (DEMO_PLAY && uiShown()) { cmd('hideconsole'); cmd('cancelselect'); } }, 900);
 }
 /* panel ochiq - demo ko'rinmaydi (menyu shaffof emas), shuning uchun pauza; yopilganda avvalgi tezlik qaytadi */
 function demoPanelPause() {
