@@ -1516,6 +1516,7 @@ function demoPlay(nm) {
   cmd('cl_filterstuffcmd 1');                        // demo ichiga yozilgan server buyruqlari (connect/retry/disconnect) demoni yopmasin
   DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
   DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
+  DEM_LAST = { n: nm, t: now(), nat: false };
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
   cmd('playdemo "' + nm + '"');
@@ -1598,6 +1599,29 @@ function demoConsole(txt) {
  * menyuni "ko'rsat" deydi - X CLIENT to'liq bosh menyusini demo ustiga chizardi ("main menyuga chiqib qoladi"). Endi demo holatini bilamiz:
  * 'show' kelganda menyu yashirinadi, demo ko'rinib turadi, tepada kichik panel (davom ettirish / to'xtatish / menyu) */
 var DEMO_REDIR_T = 0, DEMO_NATIVE = false;
+/* demo boshqa serverda yozilgan: "Cannot continue without model models/rt/v_kit_sp.mdl, disconnecting" - CS demoni to'xtatadi.
+ * Launcher demodagi yo'q modellar o'rniga vaqtinchalik oddiy model qo'yadi ("dfix"), so'ng demoni qayta ochamiz (2 martagacha).
+ * Demo tugagach / serverga ulanishda nusxalar o'chiriladi ("dclean") - serverda haqiqiy model yuklanishiga xalaqit bermasin */
+var DEM_LAST = { n: '', t: 0, nat: false }, DFIX = { n: '', k: 0, t: 0, on: false };
+function demoFix(model) {
+  var nm = DEM_LAST.n && now() - DEM_LAST.t < 3600000 ? DEM_LAST.n : '', key = nm || '*', nat = DEM_LAST.nat;
+  if (now() - DFIX.t < 8000) return;                 // bitta xato bir necha qatorda keladi
+  if (DFIX.n !== key) { DFIX.n = key; DFIX.k = 0; }
+  if (DFIX.k >= 2) { toast(T('dm_fixfail'), 7000); return; }
+  DFIX.k++; DFIX.t = now(); DFIX.on = true;
+  demoLog('dfix ' + DFIX.k + ' ' + model);
+  cmd('disconnect');                                 // "Automatic connection retry" - serverga ulanib ketmasin
+  vidCmd('dfix', nm, null, true);
+  toast(T(nm ? 'dm_fix' : 'dm_fixagain'), 9000);
+  if (nm) setTimeout(function () {
+    DFIX.t = now();
+    if (nat) { demoNative(nm); cmd('viewdemo "' + nm + '"'); } else { DEMO_PLAY = false; demoPlay(nm); }
+  }, 10000);
+}
+function demoClean() {
+  if (!DFIX.on || now() - DFIX.t < 25000) return;
+  DFIX.on = false; vidCmd('dclean', '', null, true);
+}
 /* konsolda "viewdemo nom" - CS ning o'z pleyeri. X CLIENT unga umuman aralashmaydi: pauza, tugmalar, cancelselect yo'q
  * (1.0.191 da menyu pleyerni pauzaga qo'yib muzlatib qo'yardi - "1000000 fps"). Faqat demo holatini bilamiz (musiqa, statistika) */
 /* NextClient API ro'yxati (bir marta): CS pleyeri ustida menyuni yashirish/shaffof qilish usulini topish uchun */
@@ -1618,6 +1642,7 @@ function demoNative(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').trim();
   DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('native ' + nm);
   DEMO_NATIVE = true; DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now(), nat: 1 }; persist();
+  if (nm) DEM_LAST = { n: nm, t: now(), nat: true };
   cmd('mp3 stop'); MUSIC_ON = false;
   ncApiReport();
 }
@@ -1691,6 +1716,7 @@ function demoMin(on) {
   if (on) demoBarTick(); else clearTimeout(DEMO_BAR_TM);
 }
 function demoEnd(why) {
+  setTimeout(demoClean, 26000);
   var wasNat = DEMO_NATIVE; DEMO_NATIVE = false; document.documentElement.className = document.documentElement.className.replace(/\s*xc-dnat\b/g, '');
   if (DEMO_PLAY && DEMO_LOG.length && PCID) { demoLog('end ' + why); api('prob', { k: 'demo_dbg', d: PCID, x: DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {}); DEMO_LOG = []; DEMO_LOG_T = 0; }
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
@@ -1873,6 +1899,10 @@ function onConsole(txt) {
    * "Playing demo from" - boshqa yo'l bilan ochilganlar uchun */
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
+  if (pd) DEM_LAST = { n: String(pd[1]).replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(), t: now(), nat: !!(pc && /^\]\s*viewdemo/i.test(txt)) || (DEMO_NATIVE && !pc) };
+  var mf = /Cannot continue without model\s+(\S+?),?\s+disconnecting/i.exec(txt);
+  if (mf && DEMO_PLAY) demoFix(mf[1]);   // faqat demo paytida (serverga kirishdagi xuddi shu xato - serverniki)
+  if (DFIX.on && /^\s*Connecting to/i.test(txt)) demoClean();
   if (pc && /^\]\s*viewdemo/i.test(txt)) demoNative(pc[1]);
   else if (pd && !DEMO_NATIVE) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta

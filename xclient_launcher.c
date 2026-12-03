@@ -2904,6 +2904,7 @@ static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
     remove_old_ui();
+    dfix_clean();                                  /* demo uchun qo'yilgan vaqtinchalik modellar qolib ketmasin */
     clear_menu_cache();
     apply_theme_dir(L"");
     fix_override_bg();

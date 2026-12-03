@@ -1970,6 +1970,114 @@ static void dem_list(char *out, size_t cap)
     }
     free(l);
 }
+/* Demo boshqa serverda yozilgan bo'lsa, unda o'sha serverning modellari (masalan models/rt/v_kit_sp.mdl) bor. Kompyuterda yo'q bo'lsa
+ * CS "Cannot continue without model ..., disconnecting" deb demoni to'xtatadi. Menyu shuni ko'rsa "dfix" yuboradi: demodagi
+ * barcha .mdl nomlarini topamiz (ro'yxat bit-bit yozilgan - 8 xil siljishda qidiramiz), yo'qlari o'rniga oddiy CS modelidan
+ * vaqtinchalik nusxa qo'yamiz (cstrike_downloads). Demo tugagach / serverga ulanishda / launcher ochilganda o'chiriladi
+ * (serverga kirganda haqiqiy model yuklanishiga xalaqit bermasin). Ro'yxat: cstrike_downloads\xc_dfix.txt */
+static BOOL dfix_exists(const char *rel)
+{
+    static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads", L"valve" };
+    wchar_t w[200]; if (!MultiByteToWideChar(CP_UTF8, 0, rel, -1, w, 200)) return TRUE;
+    for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
+    for (int i = 0; i < 3; i++) {
+        wchar_t p[MAX_PATH]; _snwprintf(p, MAX_PATH, L"%s\\%s\\%s", g_dir, dirs[i], w); p[MAX_PATH - 1] = 0;
+        if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) return TRUE;
+    }
+    return FALSE;
+}
+static void dfix_clean(void)
+{
+    wchar_t lst[MAX_PATH]; _snwprintf(lst, MAX_PATH, L"%s\\cstrike_downloads\\xc_dfix.txt", g_dir); lst[MAX_PATH - 1] = 0;
+    HANDLE h = CreateFileW(lst, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) return;
+    char buf[16384]; DWORD rd = 0; ReadFile(h, buf, sizeof(buf) - 1, &rd, NULL); CloseHandle(h); buf[rd] = 0;
+    for (char *ctx = NULL, *ln = strtok_s(buf, "\r\n", &ctx); ln; ln = strtok_s(NULL, "\r\n", &ctx)) {
+        unsigned long sz = 0; char rel[160] = "";
+        if (sscanf(ln, "%lu %159s", &sz, rel) != 2 || strstr(rel, "..") || strncmp(rel, "models/", 7)) continue;
+        wchar_t w[200], p[MAX_PATH]; if (!MultiByteToWideChar(CP_UTF8, 0, rel, -1, w, 200)) continue;
+        for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
+        _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s", g_dir, w); p[MAX_PATH - 1] = 0;
+        WIN32_FILE_ATTRIBUTE_DATA fa;
+        if (GetFileAttributesExW(p, GetFileExInfoStandard, &fa) && fa.nFileSizeLow == sz && !fa.nFileSizeHigh) DeleteFileW(p);   /* faqat o'zimiz qo'ygan nusxa (o'lchami mos) */
+    }
+    DeleteFileW(lst);
+}
+static int dfix_scan(const wchar_t *path, char names[][100], int nn, int cap)
+{
+    HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) return nn;
+    DWORD sz = GetFileSize(h, NULL); if (sz > (3u << 20)) sz = 3u << 20;   /* model ro'yxati demo boshida */
+    unsigned char *d = (unsigned char *)malloc(sz + 1), *b = (unsigned char *)malloc(sz + 1); DWORD rd = 0;
+    if (!d || !b || !ReadFile(h, d, sz, &rd, NULL)) rd = 0;
+    CloseHandle(h);
+    for (int sh = 0; sh < 8 && rd > 8; sh++) {
+        for (DWORD i = 0; i + 1 < rd; i++) b[i] = (unsigned char)((d[i] >> sh) | (d[i + 1] << (8 - sh)));
+        DWORD L = rd - 1;
+        for (DWORD i = 0; i + 7 < L; i++) {
+            if (memcmp(b + i, "models/", 7)) continue;
+            DWORD j = i; char nm[100]; int k = 0;
+            while (j < L && k < 98) { unsigned char c = b[j]; if (c >= 'A' && c <= 'Z') c += 32; if (!(isalnum(c) || strchr("_/.-", c))) break; nm[k++] = (char)c; j++; }
+            nm[k] = 0;
+            if (k < 12 || strcmp(nm + k - 4, ".mdl") || strstr(nm, "..") || strstr(nm, "//")) continue;
+            if (k > 5 && nm[k - 5] == 't' && strncmp(nm, "models/player/", 14) == 0) {   /* tashqi tekstura fayli (xxxT.mdl) - shart emas */
+                const char *sl = strrchr(nm, '/'); size_t bl = strlen(sl + 1); char dn[100]; lstrcpynA(dn, nm + 14, (int)sizeof(dn)); char *q = strchr(dn, '/');
+                if (q && (size_t)(q - dn) + 5 == bl) continue;
+            }
+            BOOL dup = FALSE; for (int x = 0; x < nn; x++) if (!strcmp(names[x], nm)) { dup = TRUE; break; }
+            if (!dup && nn < cap) lstrcpynA(names[nn++], nm, 100);
+            i = j;
+        }
+    }
+    free(d); free(b);
+    return nn;
+}
+static DWORD WINAPI dfix_thread(LPVOID arg)
+{
+    wchar_t *one = (wchar_t *)arg;                     /* demo nomi yoki NULL - oxirgi demolar */
+    char (*names)[100] = (char (*)[100])calloc(400, 100); int nn = 0;
+    if (!names) { free(one); return 0; }
+    static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads" };
+    if (one) {
+        for (int d = 0; d < 2; d++) { wchar_t p[MAX_PATH]; _snwprintf(p, MAX_PATH, L"%s\\%s\\%s.dem", g_dir, dirs[d], one); p[MAX_PATH - 1] = 0;
+            if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) { nn = dfix_scan(p, names, nn, 400); break; } }
+    } else {
+        for (int d = 0; d < 2; d++) {                  /* nom noma'lum (CS pleyerida tanlangan) - 24 soat ichida o'zgargan demolar */
+            wchar_t pat[MAX_PATH]; _snwprintf(pat, MAX_PATH, L"%s\\%s\\*.dem", g_dir, dirs[d]); pat[MAX_PATH - 1] = 0;
+            WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd); int cnt = 0;
+            if (h == INVALID_HANDLE_VALUE) continue;
+            do { wchar_t p[MAX_PATH]; _snwprintf(p, MAX_PATH, L"%s\\%s\\%s", g_dir, dirs[d], fd.cFileName); p[MAX_PATH - 1] = 0;
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && cnt++ < 40) nn = dfix_scan(p, names, nn, 400); } while (FindNextFileW(h, &fd));
+            FindClose(h);
+        }
+    }
+    free(one);
+    wchar_t dl[MAX_PATH], lst[MAX_PATH]; _snwprintf(dl, MAX_PATH, L"%s\\cstrike_downloads", g_dir); dl[MAX_PATH - 1] = 0;
+    CreateDirectoryW(dl, NULL);
+    _snwprintf(lst, MAX_PATH, L"%s\\xc_dfix.txt", dl); lst[MAX_PATH - 1] = 0;
+    HANDLE lf = CreateFileW(lst, FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_ALWAYS, 0, NULL);
+    for (int i = 0; i < nn; i++) {
+        const char *nm = names[i], *src;
+        if (dfix_exists(nm)) continue;
+        const char *base = strrchr(nm, '/') + 1;
+        if (!strncmp(nm, "models/player/", 14)) src = "models\\player\\gign\\gign.mdl";
+        else if (!strncmp(base, "v_", 2)) src = "models\\v_knife.mdl";
+        else if (!strncmp(base, "p_", 2)) src = "models\\p_knife.mdl";
+        else src = "models\\w_backpack.mdl";
+        wchar_t sp[MAX_PATH], w[200], dp[MAX_PATH];
+        _snwprintf(sp, MAX_PATH, L"%s\\cstrike\\%S", g_dir, src); sp[MAX_PATH - 1] = 0;
+        if (!MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 200)) continue;
+        for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
+        _snwprintf(dp, MAX_PATH, L"%s\\%s", dl, w); dp[MAX_PATH - 1] = 0;
+        for (wchar_t *q = dp + wcslen(dl) + 1; *q; q++) if (*q == '\\') { *q = 0; CreateDirectoryW(dp, NULL); *q = '\\'; }
+        if (!CopyFileW(sp, dp, TRUE)) continue;
+        WIN32_FILE_ATTRIBUTE_DATA fa; if (!GetFileAttributesExW(dp, GetFileExInfoStandard, &fa)) continue;
+        if (lf != INVALID_HANDLE_VALUE) { char e[200]; int L = _snprintf(e, sizeof(e), "%lu %s\r\n", (unsigned long)fa.nFileSizeLow, nm); DWORD wr; if (L > 0) WriteFile(lf, e, (DWORD)L, &wr, NULL); }
+    }
+    if (lf != INVALID_HANDLE_VALUE) CloseHandle(lf);
+    free(names);
+    return 0;
+}
 static DWORD WINAPI dplay_close_th(LPVOID unused)
 {
     (void)unused;
@@ -1991,6 +2099,13 @@ static void vid_exec(const char *line)
         HANDLE th = CreateThread(NULL, 0, dplay_close_th, NULL, 0, NULL); if (th) CloseHandle(th);
         return;
     }
+    if (!strncmp(line, "dfix ", 5)) {                           /* "dfix <nom hex>" yoki "dfix -" */
+        char hx[260] = "", nm[130] = ""; wchar_t *w = NULL; sscanf(line + 5, "%259s", hx);
+        if (strcmp(hx, "-") && hex_dec(hx, nm, sizeof(nm)) && dem_name_ok(nm) && (w = (wchar_t *)calloc(130, sizeof(wchar_t))) && !MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 129)) { free(w); w = NULL; }
+        HANDLE th = CreateThread(NULL, 0, dfix_thread, w, 0, NULL); if (th) CloseHandle(th); else free(w);
+        return;
+    }
+    if (!strncmp(line, "dclean", 6)) { dfix_clean(); return; }
     char c[8] = "", n[24] = "", tk[40] = ""; int fa = 0, fb = 0;
     if (sscanf(line, "%7s %23s %d %d", c, n, &fa, &fb) < 1) return;
     if (!strcmp(c, "share") || !strcmp(c, "utg")) sscanf(line, "%*s %*s %39s", tk);
