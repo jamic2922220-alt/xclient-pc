@@ -177,7 +177,20 @@ function load() {
   if (!DB.hist || !DB.hist.length) DB.hist = [];
   if (!DB.device) { DB.device = ''; for (var i = 0; i < 16; i++) DB.device += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); }
 }
-function persist() { try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {} if (typeof statePush === 'function') statePush(); }
+/* o'yin paytida (menyu yopiq, serverda) har kill/o'limda butun DB ni yozish va saytga dstate yuborish o'yinni qotirardi
+ * (menyu o'yin kadrlari bilan bir oqimda). O'yin paytida: 60 s da bir faqat mahalliy yozuv; saytga - menyu ochilganda / serverdan chiqqanda */
+var P_TM = 0, P_SITE = false;
+function persistNow(local) {
+  clearTimeout(P_TM); P_TM = 0;
+  try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {}
+  if (local) { P_SITE = true; return; }
+  P_SITE = false; if (typeof statePush === 'function') statePush();
+}
+function persist() {
+  if (typeof playing === 'function' && playing()) { P_SITE = true; if (!P_TM) P_TM = setTimeout(function () { persistNow(playing()); }, 60000); return; }
+  persistNow();
+}
+function persistFlush() { if (P_TM || P_SITE) persistNow(); }
 
 /* ============================================================ ekranga moslash (1600x900 dizayn) */
 function fit() {
@@ -575,6 +588,7 @@ function canRelaunch() { return !!PCID && verNum(VERSION) >= verNum('1.0.187'); 
 /* ============================================================ akkaunt API (xc_api.php) */
 var ME = null, FRIENDS = [], WEEK = [];
 function api(a, params, cb) {
+  HITCH_API = { a: a, t: now() };
   var body = 'a=' + encodeURIComponent(a) + '&device=' + DB.device + (DB.token ? '&token=' + DB.token : '') + (params && params.d && params.d === PCID && DB.pck ? '&k=' + DB.pck : '');
   for (var k in params) if (params.hasOwnProperty(k)) body += '&' + k + '=' + encodeURIComponent(params[k]);
   var x;
@@ -690,7 +704,7 @@ function scoreTick() {
     if (g.ks > (g.k || 0)) { g.k = g.ks; persist(); if (typeof duelSync === 'function') duelSync(); }
   });
 }
-setInterval(function () { if (CONNECTED && now() - SCORE_T > (playing() ? 300000 : 85000)) { SCORE_T = now(); scoreTick(); } }, 15000);   // o'yin paytida 5 daqiqada bir (kill'lar asosan konsoldan sanaladi)
+setInterval(function () { if (CONNECTED && now() - SCORE_T > (playing() ? 600000 : 85000)) { SCORE_T = now(); scoreTick(); } }, 15000);   // o'yin paytida 5 daqiqada bir (kill'lar asosan konsoldan sanaladi)
 function sendStat(g, done) {
   g = g || CUR;
   if (!ME || !g || !g.t || !g.ip) { if (done) done(); return; }
@@ -1950,6 +1964,7 @@ function onDisconnectEvt() {
   if (fin && !DEMO_PLAY) setTimeout(function () { if (!CONNECTED && !DEMO_PLAY) gameSummary(fin); }, 5000);   // qayta ulanish bo'lmasa - xulosa
   if (fin && !DEMO_PLAY && !ME) setTimeout(function () { if (!CONNECTED && !DEMO_PLAY && !ME && !curModal && regOfferDue()) { regOfferMark(); openSide('rgo', T('ro_btn'), '<div class="ydc">' + regOfferHtml(1) + '</div>'); } }, 6500);
   if (fin && !DEMO_PLAY && !DB.fq && fin.d >= 60) { DB.fq = 1; persist(); setTimeout(function () { firstAskLater(0); }, 1000); }   // birinchi o'yin: "qanday bo'ldi?" (bir marta)
+  persistFlush();
   CUR = null;                                        // demo ko'rganda konsoldagi kill'lar oxirgi o'yinga qo'shilmasin
   CONNECTED = ''; renderAll(); pingPresence(); sparks();
   // o'yinchi o'zi menyudan chiqmagan bo'lsa (menyu yopiq) - qayta ulanamiz
@@ -2493,6 +2508,7 @@ function srvq(ip, cb) {                          // sayt orqali server so'rovi (
   try {
     var x = new XMLHttpRequest(), done = false;
     x.open('GET', 'srvq.php?ip=' + encodeURIComponent(ip), true);
+    HITCH_API = { a: 'srvq', t: now() };
     x.onreadystatechange = function () { if (x.readyState !== 4 || done) return; done = true; var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(r); };
     setTimeout(function () { if (!done) { done = true; try { x.abort(); } catch (e) {} cb(null); } }, 9000);
     x.send(null);
@@ -3572,19 +3588,19 @@ function diagText() {
 }
 /* ---- o'yin paytidagi qotishlar: menyu (CEF) o'yin kadrlari bilan birga ishlaydi - 250 ms li taymer kechiksa, o'yin ham qotgan.
  * Har qotish (0.5 s+): serverga kirgandan necha soniya o'tib, necha ms, oldin konsolda nima bo'lgan. Serverdan chiqqanda - admin > Muammolar */
-var HITCH = null, HITCH_N = 0, HITCH_LAST = '';
+var HITCH = null, HITCH_N = 0, HITCH_LAST = '', HITCH_API = null;
 setInterval(function () {
   var t = now();
   if (!CONNECTED || DEMO_PLAY || !playing()) { HITCH_LAST = ''; if (HITCH) HITCH.lt = t; return; }
   if (!HITCH || HITCH.ip !== CONNECTED) HITCH = { ip: CONNECTED, t0: t, lt: t, a: [], max: 0 };
   var gap = t - HITCH.lt - 250; HITCH.lt = t;
-  if (gap >= 500) { HITCH.max = Math.max(HITCH.max, gap); if (HITCH.a.length < 12) HITCH.a.push(Math.round((t - HITCH.t0) / 1000) + 's:' + gap + 'ms' + (HITCH_LAST ? '(' + HITCH_LAST.replace(/\s+/g, ' ').slice(0, 40) + ')' : '')); }
+  if (gap >= 500) { HITCH.max = Math.max(HITCH.max, gap); if (HITCH.a.length < 12) HITCH.a.push(Math.round((t - HITCH.t0) / 1000) + 's:' + gap + 'ms' + (HITCH_API && t - gap - HITCH_API.t < 2000 ? '[api:' + HITCH_API.a + ']' : '') + (HITCH_LAST ? '(' + HITCH_LAST.replace(/\s+/g, ' ').slice(0, 40) + ')' : '')); }
 }, 250);
 function hitchSend() {
   var h = HITCH; HITCH = null;
   if (!h || !h.a.length || h.max < 700 || HITCH_N >= 3 || !PCID) return;
   HITCH_N++;
-  api('prob', { k: 'hitch', d: PCID, x: ('max=' + h.max + ' dur=' + Math.round((now() - h.t0) / 1000) + 's mic=' + (S && S.micwarm2 ? 1 : 0) + ' | ' + h.a.join(' ')).slice(0, 900) }, function () {});
+  api('prob', { k: 'hitch', d: PCID, x: ('max=' + h.max + ' dur=' + Math.round((now() - h.t0) / 1000) + 's mic=' + (S && S.micwarm2 ? 1 : 0) + (HW ? ' ram=' + HW.ram + ' cpu=' + HW.cpu + ' gpu=' + String(HW.gpu || '').slice(0, 30) : '') + ' fps=' + (S && S.fps || '') + ' | ' + h.a.join(' ')).slice(0, 900) }, function () {});
 }
 /* ---- menyu tezligi: ochilish vaqti, eng katta qotish, menyu FPS - sessiyada bir marta (admin panel > Tezlik) ---- */
 var PERF = { t0: 0, load: 0, lag: 0, fps: 0, sent: false };
@@ -3594,7 +3610,7 @@ function perfStart() {
   var iv = setInterval(function () { var t = now(); if (uiShown() && !document.webkitHidden) PERF.lag = Math.max(PERF.lag, t - last - 250); last = t; }, 250);
   var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
   if (raf) setTimeout(function () { var n = 0, t1 = now(); var f = function () { n++; if (now() - t1 < 3000) raf(f); else PERF.fps = Math.round(n * 1000 / (now() - t1)); }; raf(f); }, 8000);
-  setTimeout(function () { clearInterval(iv); perfSend(); }, 120000);
+  setTimeout(function () { clearInterval(iv); (function ps() { if (playing()) return setTimeout(ps, 60000); perfSend(); })(); }, 120000);   // o'yin paytida - menyu ochilguncha kutadi
 }
 function perfSend() {
   if (PERF.sent) return; PERF.sent = true;
@@ -5265,7 +5281,7 @@ if (DB.token) api('me', {}, function (r) { if (r.ok) { setMe(r.me); loadFriends(
 if (NC) {
   // o'yin ekrani ochildi (NextClient'ning o'z ro'yxatidan yoki konsoldan kirilsa ham) - menyu musiqasi o'chsin
   try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('hide', function () { UI_VIS = false; if (DEMO_PZ_PANEL) demoPanelResume(); ESC_OPEN = false; clearTimeout(SHOW_TM); musicSync(); }); } catch (e) {}
-  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoShow(); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
+  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; persistFlush(); ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoShow(); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
   try {
     if (NC.addEventListener) {
       NC.addEventListener('connect', function (e) { onConnectEvt(e && e.detail && e.detail.address, false); });
@@ -5301,7 +5317,7 @@ setInterval(function () {                          // "Serverlar" oynasi ochiq v
   each(tabIps(), function (ip) { query(ip, true); });
   if (srvSel) loadPlayers(srvSel);
 }, 15000);
-var PP_N = 0; setInterval(function () { if (!playing() || ++PP_N % 3 === 0) pingPresence(); }, 60000);   // o'yin paytida 3 daqiqada bir
+var PP_N = 0; setInterval(function () { if (!playing() || ++PP_N % 6 === 0) pingPresence(); }, 60000);   // o'yin paytida 6 daqiqada bir (har so'rov - o'yinda kichik qotish)   // o'yin paytida 3 daqiqada bir
 var SS_N = 0; setInterval(function () { if (CONNECTED && (!playing() || ++SS_N % 3 === 0)) sendStat(); }, 120000);
 /* duel davom etyapti - kill'lar saytga tez-tez (30 s) yetib borsin: 6 daqiqada bir yuborilsa 5 daqiqalik duel 0:0 bo'lardi.
  * Kill o'zgarmagan bo'lsa sendStat so'rov yubormaydi (STAT_LAST) */
@@ -5309,7 +5325,7 @@ setInterval(function () { if (CONNECTED && DUEL && DUEL.st === 'on') sendStat();
 setInterval(function () { if (!playing()) { loadFriends(); loadWeek(); } }, 60000);   // o'yinda xabarlar pollNotif orqali keladi
 setInterval(function () { if (!playing()) loadTop(); }, 10 * 60 * 1000);
 setInterval(function () { if (!playing()) loadAnn(); }, 5 * 60 * 1000);
-setTimeout(sendStats, 90000); setInterval(function () { if (!playing()) sendStats(); }, 10 * 60 * 1000);
+setTimeout(function ss0() { if (playing()) return setTimeout(ss0, 60000); sendStats(); }, 90000); setInterval(function () { if (!playing()) sendStats(); }, 10 * 60 * 1000);
 /* menyu to'liq ishga tushdi - index.html dagi qo'riqchi sahifani qayta yuklamaydi, hisoblagich tozalanadi */
 window.XC_UP = 1; try { if (window.XC_NM) window.XC_NM(/^xcwd\d$/, ''); } catch (e) {}
 if (window.XC_WDN > 0) setTimeout(function () { api('prob', { k: 'menu_wd', d: PCID || '' }, function () {}); }, 5000);
