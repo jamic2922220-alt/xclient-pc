@@ -1915,6 +1915,11 @@ function onConsole(txt) {
    * Yo'q modellar o'rniga nusxa qo'yish (10210600-10211100) qaytarilmadi */
   if (pc && /^\]\s*viewdemo/i.test(txt)) demoFromConsole(pc[1]);
   else if (pd && !DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pd[1]);
+  /* konsol qatorlari bo'laklab keladi ("Playing demo from " + nom + ".") - CS pleyeri oynasidan tanlangan demo shu sababli
+   * tanilmay, menyu demo ustida qolardi (10211400 skrinshoti). Oxirgi matnni yig'ib qidiramiz */
+  DEMO_TAIL = (DEMO_TAIL + txt).slice(-600);
+  var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
+  if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pdt[1]); }
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
