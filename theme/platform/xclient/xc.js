@@ -1568,6 +1568,7 @@ function demoRestore() { cmd(DEMO_PAUSE ? 'xcd_pz' : 'xcd_' + DEMO_SPD); }
 function demoSeek(target) {
   if (!DEMO_PLAY) return;
   var len = demoLen(), cur = dcNow();
+  if (DEMO_CUR === '?' && target < cur) return;      // nomi noma'lum demo - boshidan qayta ochib bo'lmaydi
   if (len) target = Math.min(target, len - 1);
   target = Math.max(0, target);
   clearTimeout(DEMO_SEEK_TM);
@@ -1604,7 +1605,7 @@ var DEMO_REDIR_T = 0, DEMO_NATIVE = false;
  * Launcher demodagi yo'q modellar o'rniga vaqtinchalik oddiy model qo'yadi ("dfix"), so'ng demoni qayta ochamiz (2 martagacha).
  * Demo tugagach / serverga ulanishda nusxalar o'chiriladi ("dclean") - serverda haqiqiy model yuklanishiga xalaqit bermasin */
 var DEM_LAST = { n: '', t: 0, nat: false }, DFIX = { n: '', k: 0, t: 0, on: false };
-var DEMO_TAIL = '', DFIX_PRE = {};
+var DEMO_TAIL = '', DFIX_PRE = {}, VDLOG = null;
 /* demo ochilishi bilan launcher yo'q fayllarni oldindan qo'yib qo'ysin (birinchi ochilishda ulgurmasa ham, qayta ochishda tayyor) */
 function dfixPre(nm) {
   if (!nm || (DFIX_PRE[nm] && now() - DFIX_PRE[nm] < 600000)) return;
@@ -1920,6 +1921,11 @@ function onConsole(txt) {
   DEMO_TAIL = (DEMO_TAIL + txt).slice(-600);
   var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
   if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pdt[1]); }
+  /* zaxira: "Playing demo from" kelmasa ham - demo yuklandi (nomi noma'lum: orqaga o'tkazish ishlamaydi, oldinga - ha) */
+  if (/Demo file completely loaded/i.test(DEMO_TAIL)) { DEMO_TAIL = ''; if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect('?'); }
+  /* tashxis: viewdemo dan keyingi 90 soniyadagi konsol (demo qanday boshlanganini ko'rish uchun) - bir marta */
+  if (/^\]\s*viewdemo/i.test(txt) && !DB.vdlog) { VDLOG = { t: now(), a: [] }; }
+  if (VDLOG && !DB.vdlog) { if (VDLOG.a.length < 60 && !/^#Spec_PlayerItem/.test(txt)) VDLOG.a.push(txt.replace(/\s+/g, ' ').slice(0, 80)); if (now() - VDLOG.t > 90000 || VDLOG.a.length >= 60) { DB.vdlog = 1; persist(); if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD play=' + (DEMO_PLAY ? 1 : 0) + ' | ' + VDLOG.a.join('|')).slice(0, 1400) + ' ver=' + VERSION }, function () {}); VDLOG = null; } }
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }

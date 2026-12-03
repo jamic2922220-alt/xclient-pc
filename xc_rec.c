@@ -2091,6 +2091,7 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
 typedef struct { BOOL on, pause, ui; float el, rate; DWORD rt, len, seek_t, start_t; } DBar;
 static DBar g_db;
 static HWND g_db_w = NULL;
+static int g_db_log = 0, g_db_n = 0, g_db_shown = 0;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
 static float db_now(void) { float e = g_db.el; if (!g_db.pause && g_db.rt) e += (GetTickCount() - g_db.rt) / 1000.0f * g_db.rate; if (g_db.len && e > g_db.len) e = (float)g_db.len; return e < 0 ? 0 : e; }
 static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
 static void db_line(char *ln)
@@ -2101,12 +2102,15 @@ static void db_line(char *ln)
         char nm[200]; lstrcpynA(nm, p + 18, sizeof(nm));
         size_t L = strlen(nm); while (L && (nm[L - 1] == '.' || nm[L - 1] == ' ' || nm[L - 1] == '\r')) nm[--L] = 0;
         char *b = nm + L; while (b > nm && b[-1] != '/' && b[-1] != '\\') b--;
-        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t;
+        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++;
         wchar_t w[200]; if (MultiByteToWideChar(CP_ACP, 0, b, -1, w, 200)) {
             static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads" };
             for (int i = 0; i < 2 && !g_db.len; i++) { wchar_t fp[MAX_PATH]; _snwprintf(fp, MAX_PATH, L"%s\\%s\\%s%s", g_dir, dirs[i], w, wcsstr(w, L".dem") ? L"" : L".dem"); fp[MAX_PATH - 1] = 0; g_db.len = dem_secs(fp); }
         }
         return;
+    }
+    if (!g_db.on && strstr(ln, "Demo file completely loaded") && t - g_db.start_t > 5000) {   /* zaxira: "Playing demo from" bo'lmasa */
+        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; return;
     }
     if (!g_db.on) return;
     if ((p = strstr(ln, "X CLIENT demo: "))) {
@@ -2170,6 +2174,7 @@ static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 }
 static DWORD WINAPI dbar_thread(LPVOID arg)
 {
+    g_db_log = g_db_n = g_db_shown = 0;
     HANDLE proc = (HANDLE)arg; ULONGLONG off = 0; char part[600] = ""; BOOL vis = FALSE; DWORD paint_t = 0;
     wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0;
     ZeroMemory(&g_db, sizeof(g_db));
@@ -2186,6 +2191,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         MSG msg; while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
         HANDLE f = CreateFileW(lg, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
         if (f != INVALID_HANDLE_VALUE) {
+            g_db_log = 1;
             LARGE_INTEGER sz; if (GetFileSizeEx(f, &sz)) {
                 if ((ULONGLONG)sz.QuadPart < off) { off = 0; part[0] = 0; }
                 if (off == 0 && sz.QuadPart > 65536) off = sz.QuadPart - 65536;
@@ -2210,11 +2216,12 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
             int W = (int)(620 * k), H = (int)(64 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
             SetWindowRgn(g_db_w, CreateRoundRectRgn(0, 0, W + 1, H + 1, (int)(14 * k), (int)(14 * k)), FALSE);
             SetWindowPos(g_db_w, HWND_TOPMOST, x, y, W, H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            vis = TRUE;
+            vis = TRUE; g_db_shown++;
         } else if (!want && vis) { ShowWindow(g_db_w, SW_HIDE); vis = FALSE; }
         if (vis && GetTickCount() - paint_t > 250) { paint_t = GetTickCount(); InvalidateRect(g_db_w, NULL, FALSE); }
     }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
+    if (g_db_n || !g_db_log) { _snprintf(g_probx, sizeof(g_probx), "bar_log=%d_demos=%d_shown=%d", g_db_log, g_db_n, g_db_shown); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
     CloseHandle(proc);
     return 0;
 }
