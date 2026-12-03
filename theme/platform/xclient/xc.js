@@ -178,19 +178,21 @@ function load() {
   if (!DB.device) { DB.device = ''; for (var i = 0; i < 16; i++) DB.device += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); }
 }
 /* o'yin paytida (menyu yopiq, serverda) har kill/o'limda butun DB ni yozish va saytga dstate yuborish o'yinni qotirardi
- * (menyu o'yin kadrlari bilan bir oqimda). O'yin paytida: 60 s da bir faqat mahalliy yozuv; saytga - menyu ochilganda / serverdan chiqqanda */
+ * (menyu o'yin kadrlari bilan bir oqimda). O'yin paytida: mahalliy yozuv faqat o'yinchi o'lganda yoki 10 daqiqada bir (a15b31e0 hisoboti: qotishlar kill qatoridan keyin); saytga - menyu ochilganda / serverdan chiqqanda */
 var P_TM = 0, P_SITE = false;
 function persistNow(local) {
   clearTimeout(P_TM); P_TM = 0;
   try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {}
+  if (typeof playing === 'function' && playing()) HITCH_API = { a: 'save', t: now() };
   if (local) { P_SITE = true; return; }
   P_SITE = false; if (typeof statePush === 'function') statePush();
 }
 function persist() {
-  if (typeof playing === 'function' && playing()) { P_SITE = true; if (!P_TM) P_TM = setTimeout(function () { persistNow(playing()); }, 60000); return; }
+  if (typeof playing === 'function' && playing()) { P_SITE = true; if (!P_TM) P_TM = setTimeout(function () { persistNow(playing()); }, 600000); return; }
   persistNow();
 }
 function persistFlush() { if (P_TM || P_SITE) persistNow(); }
+function persistDead() { if (P_TM) setTimeout(function () { if (P_TM) persistNow(playing()); }, 1200); }   // o'yinchi o'ldi (kuzatuvchi) - mahalliy yozuv shu paytda sezilmaydi
 
 /* ============================================================ ekranga moslash (1600x900 dizayn) */
 function fit() {
@@ -2037,7 +2039,7 @@ function killLine(txt) {
     CUR.k = (CUR.k || 0) + 1; CUR.w = CUR.w || {}; CUR.w[m[4]] = (CUR.w[m[4]] || 0) + 1;
     if (m[3]) { CUR.h = (CUR.h || 0) + 1; CUR.wh = CUR.wh || {}; CUR.wh[m[4]] = (CUR.wh[m[4]] || 0) + 1; }
     CUR.s = (CUR.s || 0) + 1; if (CUR.s > (CUR.bs || 0)) CUR.bs = CUR.s; persist(); annKill(m[4], !!m[3], CUR.s); }
-  else if (m[2] === MYNAME) { CUR.x = (CUR.x || 0) + 1; CUR.s = 0; persist(); }
+  else if (m[2] === MYNAME) { CUR.x = (CUR.x || 0) + 1; CUR.s = 0; persist(); persistDead(); }
   else if (kp.length === 2 && kp[1] === MYNAME) { CUR.a = (CUR.a || 0) + 1; persist(); }
 }
 /* ---- kill ovozlari (faqat o'yinchining o'ziga eshitiladi): ketma-ket kill (5 soniya ichida), seriya (o'lmasdan), headshot, pichoq, granata.
@@ -3600,7 +3602,7 @@ function hitchSend() {
   var h = HITCH; HITCH = null;
   if (!h || !h.a.length || h.max < 700 || HITCH_N >= 3 || !PCID) return;
   HITCH_N++;
-  api('prob', { k: 'hitch', d: PCID, x: ('max=' + h.max + ' dur=' + Math.round((now() - h.t0) / 1000) + 's mic=' + (S && S.micwarm2 ? 1 : 0) + (HW ? ' ram=' + HW.ram + ' cpu=' + HW.cpu + ' gpu=' + String(HW.gpu || '').slice(0, 30) : '') + ' fps=' + (S && S.fps || '') + ' | ' + h.a.join(' ')).slice(0, 900) }, function () {});
+  api('prob', { k: 'hitch', d: PCID, x: ('max=' + h.max + ' dur=' + Math.round((now() - h.t0) / 1000) + 's mic=' + (S && S.micwarm2 ? 1 : 0) + (HW ? ' ram=' + HW.ram + ' cpu=' + HW.cpu + ' gpu=' + String(HW.gpu || '').slice(0, 30) : '') + ' fps=' + (S && S.fps || '') + ' v=' + VERSION + '/' + (window.XC_V || '') + ' | ' + h.a.join(' ')).slice(0, 900) }, function () {});
 }
 /* ---- menyu tezligi: ochilish vaqti, eng katta qotish, menyu FPS - sessiyada bir marta (admin panel > Tezlik) ---- */
 var PERF = { t0: 0, load: 0, lag: 0, fps: 0, sent: false };
