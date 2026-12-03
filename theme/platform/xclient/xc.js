@@ -1517,7 +1517,6 @@ function demoPlay(nm) {
   DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
   DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
   DEM_LAST = { n: nm, t: now(), nat: false };
-  dfixPre(nm);
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
   cmd('playdemo "' + nm + '"');
@@ -1651,7 +1650,6 @@ function demoNative(nm) {
   DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('native ' + nm);
   DEMO_NATIVE = true; DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now(), nat: 1 }; persist();
   if (nm) DEM_LAST = { n: nm, t: now(), nat: true };
-  dfixPre(nm);
   cmd('mp3 stop'); MUSIC_ON = false;
   ncApiReport();
 }
@@ -1904,23 +1902,12 @@ function onConsole(txt) {
   joinLine(txt);
   var r = /Recording to (\S+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (r && REC && r[1].indexOf(REC) === 0) demoAdd(REC);
-  /* konsolda yozilgan buyruq aks-sadosi "] viewdemo nom" (demo pleyer) yoki "] playdemo nom" - demo yuklanishidan OLDIN ushlaymiz;
-   * "Playing demo from" - boshqa yo'l bilan ochilganlar uchun */
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (pd) DEM_LAST = { n: String(pd[1]).replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(), t: now(), nat: !!(pc && /^\]\s*viewdemo/i.test(txt)) || (DEMO_NATIVE && !pc) };
-  /* konsol qatorlari bo'laklab keladi ("Cannot continue without model " + nom + ", disconnecting.") - oxirgi matnni yig'ib qidiramiz
-   * (10210600-10210900 da bitta bo'lakda qidirilib, xato hech qachon tanilmasdi - "tuzalmadi") */
-  DEMO_TAIL = (DEMO_TAIL + txt).slice(-700);
-  var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
-  if (pdt) { var pdn = pdt[1].replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(); DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length);
-    if (pdn && (pdn !== DEM_LAST.n || now() - DEM_LAST.t > 60000)) { DEM_LAST = { n: pdn, t: now(), nat: DEMO_NATIVE || DEM_LAST.nat }; dfixPre(pdn); } }
-  var mf = /Cannot continue without model\s+(\S+?),\s*disconnecting/i.exec(DEMO_TAIL);
-  if (mf) { DEMO_TAIL = ''; if (DEMO_PLAY || now() - DEMO_END_T < 8000 || now() - DEM_LAST.t < 120000) demoFix(mf[1]); }   // faqat demo paytida (serverga kirishdagi xuddi shu xato - serverniki)
-  if (DFIX.on && /^\s*Connecting to/i.test(txt)) demoClean();
-  if (pc && /^\]\s*viewdemo/i.test(txt)) demoNative(pc[1]);
-  else if (pd && !DEMO_NATIVE) demoRedirect(pd[1]);
-  else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
+  /* konsoldagi viewdemo/playdemo - NextClient ning o'z pleyeri, X CLIENT umuman aralashmaydi (o'yinchi so'rovi: 10209500-10211100
+   * dagi ushlash, qayta ochish, yo'q modellar o'rniga nusxa - hammasi olib tashlandi, asl holatga qaytarildi) */
+  if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
   if (/\b(wrote|writing|saved)\b.*\.(bmp|tga|jpg|png)\b/i.test(txt)) toast(T('sh_saved'), 2500);   // F5: skrinshot saqlandi
@@ -5132,7 +5119,7 @@ step('loadSettings();', function () { loadSettings(); });
 step('loadBinds();', function () { loadBinds(); binAliases(); repairBinds(); });
 step('seedFromGame();', function () { seedFromGame(); });
 // saqlangan sozlamalar har ochilishda qayta qo'yiladi: sborkaning userconfig.cfg / eski xclient_launcher.cfg ularni o'zgartirib yuboradi
-step('demo', function () { if (DB.dplay && now() - DB.dplay.t < 600000) { DEMO_PLAY = true; DEMO_CUR = DB.dplay.n; } });   // demo paytida menyu qayta yuklandi
+step('demo', function () { if (DB.dplay && DB.dplay.nat) { DB.dplay = null; persist(); } if (DB.dplay && now() - DB.dplay.t < 600000) { DEMO_PLAY = true; DEMO_CUR = DB.dplay.n; } });   // demo paytida menyu qayta yuklandi
 step('f10', function () {                          // F10 (video) va F9 (oxirgi 30 soniya) - launcher ushlaydi; o'yinda zararsiz bo'lsin
   each(['F10', 'F11'], function (key) {
     var used = false; for (var a in BINDS) if (BINDS.hasOwnProperty(a) && (BINDS[a] === key || BINDS2[a] === key)) used = true;
