@@ -1975,7 +1975,7 @@ static void dem_list(char *out, size_t cap)
  * CS "Cannot continue without model ..., disconnecting" deb demoni to'xtatadi. Menyu shuni ko'rsa "dfix" yuboradi: demodagi
  * barcha .mdl nomlarini topamiz (ro'yxat bit-bit yozilgan - 8 xil siljishda qidiramiz), yo'qlari o'rniga oddiy CS modelidan
  * vaqtinchalik nusxa qo'yamiz (cstrike_downloads). Demo tugagach / serverga ulanishda / launcher ochilganda o'chiriladi
- * (serverga kirganda haqiqiy model yuklanishiga xalaqit bermasin). Ro'yxat: cstrike_downloads\xc_dfix.txt */
+ * (serverga kirganda haqiqiy model yuklanishiga xalaqit bermasin). Nusxalar cstrike\ ga (1.0.197), ro'yxat: cstrike\xc_dfix.txt */
 static BOOL dfix_exists(const char *rel)
 {
     static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads", L"valve" };
@@ -1987,9 +1987,9 @@ static BOOL dfix_exists(const char *rel)
     }
     return FALSE;
 }
-static void dfix_clean(void)
+static void dfix_clean_in(const wchar_t *sub)
 {
-    wchar_t lst[MAX_PATH]; _snwprintf(lst, MAX_PATH, L"%s\\cstrike_downloads\\xc_dfix.txt", g_dir); lst[MAX_PATH - 1] = 0;
+    wchar_t lst[MAX_PATH]; _snwprintf(lst, MAX_PATH, L"%s\\%s\\xc_dfix.txt", g_dir, sub); lst[MAX_PATH - 1] = 0;
     HANDLE h = CreateFileW(lst, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (h == INVALID_HANDLE_VALUE) return;
     char buf[16384]; DWORD rd = 0; ReadFile(h, buf, sizeof(buf) - 1, &rd, NULL); CloseHandle(h); buf[rd] = 0;
@@ -1998,12 +1998,13 @@ static void dfix_clean(void)
         if (sscanf(ln, "%lu %159s", &sz, rel) != 2 || strstr(rel, "..") || (strncmp(rel, "models/", 7) && strncmp(rel, "sprites/", 8))) continue;
         wchar_t w[200], p[MAX_PATH]; if (!MultiByteToWideChar(CP_UTF8, 0, rel, -1, w, 200)) continue;
         for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
-        _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s", g_dir, w); p[MAX_PATH - 1] = 0;
+        _snwprintf(p, MAX_PATH, L"%s\\%s\\%s", g_dir, sub, w); p[MAX_PATH - 1] = 0;
         WIN32_FILE_ATTRIBUTE_DATA fa;
         if (GetFileAttributesExW(p, GetFileExInfoStandard, &fa) && fa.nFileSizeLow == sz && !fa.nFileSizeHigh) DeleteFileW(p);   /* faqat o'zimiz qo'ygan nusxa (o'lchami mos) */
     }
     DeleteFileW(lst);
 }
+static void dfix_clean(void) { dfix_clean_in(L"cstrike_downloads"); dfix_clean_in(L"cstrike"); }
 static int dfix_scan(const wchar_t *path, char names[][100], int nn, int cap)
 {
     HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
@@ -2054,7 +2055,7 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
         }
     }
     free(one);
-    wchar_t dl[MAX_PATH], lst[MAX_PATH]; _snwprintf(dl, MAX_PATH, L"%s\\cstrike_downloads", g_dir); dl[MAX_PATH - 1] = 0;
+    wchar_t dl[MAX_PATH], lst[MAX_PATH]; _snwprintf(dl, MAX_PATH, L"%s\\cstrike", g_dir); dl[MAX_PATH - 1] = 0;   /* cstrike_downloads ni har qanday o'yin ham qidiravermaydi */
     CreateDirectoryW(dl, NULL);
     _snwprintf(lst, MAX_PATH, L"%s\\xc_dfix.txt", dl); lst[MAX_PATH - 1] = 0;
     HANDLE lf = CreateFileW(lst, FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_ALWAYS, 0, NULL);

@@ -1517,6 +1517,7 @@ function demoPlay(nm) {
   DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
   DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
   DEM_LAST = { n: nm, t: now(), nat: false };
+  dfixPre(nm);
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
   cmd('playdemo "' + nm + '"');
@@ -1603,12 +1604,19 @@ var DEMO_REDIR_T = 0, DEMO_NATIVE = false;
  * Launcher demodagi yo'q modellar o'rniga vaqtinchalik oddiy model qo'yadi ("dfix"), so'ng demoni qayta ochamiz (2 martagacha).
  * Demo tugagach / serverga ulanishda nusxalar o'chiriladi ("dclean") - serverda haqiqiy model yuklanishiga xalaqit bermasin */
 var DEM_LAST = { n: '', t: 0, nat: false }, DFIX = { n: '', k: 0, t: 0, on: false };
+var DEMO_TAIL = '', DFIX_PRE = {};
+/* demo ochilishi bilan launcher yo'q fayllarni oldindan qo'yib qo'ysin (birinchi ochilishda ulgurmasa ham, qayta ochishda tayyor) */
+function dfixPre(nm) {
+  if (!nm || (DFIX_PRE[nm] && now() - DFIX_PRE[nm] < 600000)) return;
+  DFIX_PRE[nm] = now(); DFIX.on = true; DFIX.t = now();
+  vidCmd('dfix', nm, null, true);
+}
 function demoFix(model) {
   var nm = DEM_LAST.n && now() - DEM_LAST.t < 3600000 ? DEM_LAST.n : '', key = nm || '*', nat = DEM_LAST.nat;
-  if (now() - DFIX.t < 8000) return;                 // bitta xato bir necha qatorda keladi
+  if (now() - (DFIX.ft || 0) < 8000) return;                 // bitta xato bir necha qatorda keladi
   if (DFIX.n !== key) { DFIX.n = key; DFIX.k = 0; }
   if (DFIX.k >= 2) { toast(T('dm_fixfail'), 7000); return; }   // launcher hamma yo'q fayllarni birdaniga qo'yadi - bitta qayta urinish yetadi (ko'p urinish "demodan chiqib bo'lmayapti" bo'lib ko'rinardi)
-  DFIX.k++; DFIX.t = now(); DFIX.on = true;
+  DFIX.k++; DFIX.t = DFIX.ft = now(); DFIX.on = true;
   demoLog('dfix ' + DFIX.k + ' ' + model);
   cmd('disconnect');                                 // "Automatic connection retry" - serverga ulanib ketmasin
   vidCmd('dfix', nm, null, true);
@@ -1643,6 +1651,7 @@ function demoNative(nm) {
   DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('native ' + nm);
   DEMO_NATIVE = true; DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now(), nat: 1 }; persist();
   if (nm) DEM_LAST = { n: nm, t: now(), nat: true };
+  dfixPre(nm);
   cmd('mp3 stop'); MUSIC_ON = false;
   ncApiReport();
 }
@@ -1900,8 +1909,14 @@ function onConsole(txt) {
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (pd) DEM_LAST = { n: String(pd[1]).replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(), t: now(), nat: !!(pc && /^\]\s*viewdemo/i.test(txt)) || (DEMO_NATIVE && !pc) };
-  var mf = /Cannot continue without model\s+(\S+?),?\s+disconnecting/i.exec(txt);
-  if (mf && DEMO_PLAY) demoFix(mf[1]);   // faqat demo paytida (serverga kirishdagi xuddi shu xato - serverniki)
+  /* konsol qatorlari bo'laklab keladi ("Cannot continue without model " + nom + ", disconnecting.") - oxirgi matnni yig'ib qidiramiz
+   * (10210600-10210900 da bitta bo'lakda qidirilib, xato hech qachon tanilmasdi - "tuzalmadi") */
+  DEMO_TAIL = (DEMO_TAIL + txt).slice(-700);
+  var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
+  if (pdt) { var pdn = pdt[1].replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(); DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length);
+    if (pdn && (pdn !== DEM_LAST.n || now() - DEM_LAST.t > 60000)) { DEM_LAST = { n: pdn, t: now(), nat: DEMO_NATIVE || DEM_LAST.nat }; dfixPre(pdn); } }
+  var mf = /Cannot continue without model\s+(\S+?),\s*disconnecting/i.exec(DEMO_TAIL);
+  if (mf) { DEMO_TAIL = ''; if (DEMO_PLAY || now() - DEMO_END_T < 8000 || now() - DEM_LAST.t < 120000) demoFix(mf[1]); }   // faqat demo paytida (serverga kirishdagi xuddi shu xato - serverniki)
   if (DFIX.on && /^\s*Connecting to/i.test(txt)) demoClean();
   if (pc && /^\]\s*viewdemo/i.test(txt)) demoNative(pc[1]);
   else if (pd && !DEMO_NATIVE) demoRedirect(pd[1]);
