@@ -4182,7 +4182,7 @@ function lagFix(strong) {
   if (strong) {
     S.ultra = 1; S.detail = 0; S.shadows = 0; S.hdm = 0; S.hdmx = 1; S.lowgfx = 1; S.fps = 100;
     var m = /^(\d+)x(\d+)$/.exec(OPTS.res || OPTS.scr || '');
-    if (m && +m[1] > 1280) { resTo = +m[1] / +m[2] > 1.5 ? '1280x720' : '1024x768'; OPTS.res = resTo; DB.lagres = resTo; }
+    if (m && +m[1] > 1280) { resTo = +m[1] / +m[2] > 1.5 ? '1280x720' : '1024x768'; OPTS.res = resTo; OPTS.resx = 1; DB.lagres = resTo; }
   }
   DB.set = S; persist(); applySettings(S); cloudSave();
   if (PCID) { OPTS.tune = 1; OPTS.bgp = 1; OPTS.macc = 1; api('opts_set', { d: PCID, o: JSON.stringify(OPTS) }, function () {}); }

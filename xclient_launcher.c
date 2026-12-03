@@ -2856,6 +2856,31 @@ static void demo_run_hl(void)
 /* ---- 4:3 (yoki boshqa format) tiniq va Alt+Tab tez: eksklyuziv to'liq ekran o'rniga chegarasiz oyna monitor balandligida
  * (masalan 1920x1080 monitorda 1440x1080) - har piksel monitorning o'z pikseli (cho'zilmaydi, xira emas), Alt+Tab bir zumda,
  * F11 skrinshot qora emas. Yon tomonlarni qora fon oynasi yopadi; o'yin oldinda bo'lganda u va o'yin vazifalar panelidan ustun ---- */
+/* "Yon qora chiziqlarni olib tashlash" (cho'zish): 4:3 to'liq ekranda -stretchaspect ko'p kompyuterda ishlamaydi - videokarta
+ * o'zi formatni saqlab yon tomonga qora chiziq qo'yadi (o'yinchi skrinshoti: 800x600, ikki chetda qora). O'yin ekran rejimini
+ * o'zgartirgach (va Alt+Tab dan qaytganda) shu rejimni "cho'zib ko'rsatish" (DMDFO_STRETCH) belgisi bilan qayta o'rnatamiz.
+ * O'chirish: launcher.ini da stx=0 */
+static unsigned g_stx_w = 0, g_stx_h = 0;
+static DWORD WINAPI stx_thread(LPVOID arg)
+{
+    HANDLE proc = (HANDLE)arg; BOOL was = FALSE; int done = 0;
+    while (WaitForSingleObject(proc, 700) == WAIT_TIMEOUT) {
+        DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
+        if (!EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm)) continue;
+        BOOL is = dm.dmPelsWidth == g_stx_w && dm.dmPelsHeight == g_stx_h;
+        if (is && !was && done < 20) {
+            Sleep(400);                                  /* o'yin rejimni o'rnatib bo'lsin */
+            dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL | DM_DISPLAYFREQUENCY | DM_DISPLAYFIXEDOUTPUT;
+            dm.dmDisplayFixedOutput = DMDFO_STRETCH;
+            LONG r = ChangeDisplaySettingsExW(NULL, &dm, NULL, CDS_FULLSCREEN, NULL);
+            if (!done) { _snprintf(g_probx, sizeof(g_probx), "%ux%u_r%ld", g_stx_w, g_stx_h, r); g_probx[sizeof(g_probx) - 1] = 0; prob_send("res_stx", 0); }
+            done++;
+        }
+        was = is;
+    }
+    CloseHandle(proc);
+    return 0;
+}
 static int g_lb_w = 0, g_lb_h = 0;
 static LRESULT CALLBACK lb_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
@@ -2936,6 +2961,9 @@ static BOOL run_game(void)
      * (Windows ekran nusxasi eksklyuziv OpenGL ni ko'rmaydi). Past o'lcham (cho'zilgan 1024x768 va h.k.) va Windows 7/8 - eskicha to'liq ekran */
     int owin = o_win;
     g_dpi_game = 0;
+    /* menyuda o'yinchi o'zi tanlamagan eski o'lcham (avtomatik "FPS qaytarish" qo'ygan 1280x720 va h.k.) - e'tiborsiz: monitor
+     * o'lchamida, tiniq. O'lcham faqat o'yinchi o'zi tanlasa o'zgaradi (resx - menyu 10210500+) */
+    if (o_res[0] && !o_resx) o_res[0] = 0;
     /* o'yinchi o'lchamni qo'lda tanlagan, lekin u monitor o'lchamining o'zi bo'lsa - chegarasiz oyna ko'rinishi farq qilmaydi,
      * Alt+Tab da esa qora ekran bo'lmaydi (o'lcham monitordan kichik bo'lsa - cho'zish uchun eskicha to'liq ekran qoladi) */
     BOOL resIsDesk = FALSE, resPhys = FALSE;
@@ -2977,6 +3005,12 @@ static BOOL run_game(void)
                 g_lb_w = (int)lwid; g_lb_h = (int)lh;
             }
         }
+    }
+    g_stx_w = g_stx_h = 0;
+    if (owin == 0 && o_stretch && o_res[0] && !resIsDesk && ini_int(L"stx") != 0) {   /* cho'zilgan 4:3 (yoki boshqa format) to'liq ekranda */
+        unsigned rw = 0, rh = 0; DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
+        if (sscanf(o_res, "%ux%u", &rw, &rh) == 2 && rw && rh && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsHeight
+            && (unsigned long long)rw * dm.dmPelsHeight != (unsigned long long)rh * dm.dmPelsWidth) { g_stx_w = rw; g_stx_h = rh; }
     }
     if (g_lb_w) _snwprintf(vid, 96, L" -width %d -height %d -window -noborder", g_lb_w, g_lb_h);
     else if (owin == 2) {   /* oynali to'liq ekran: chegarasiz oyna monitor o'lchamida - Alt+Tab tez, qora ekransiz */
@@ -3063,6 +3097,9 @@ static BOOL run_game(void)
               HANDLE it = CreateThread(NULL, 0, game_icon_thread, dup, 0, NULL); if (it) CloseHandle(it); else CloseHandle(dup); } }
         if (g_offline) lan_offline_start(pi.hProcess);   /* oflayn menyu uchun: LAN serverlar ro'yxati platform/xclient/lan.js ga */
         rec_session_begin(pi.dwProcessId);
+        if (g_stx_w) { HANDLE dup = NULL;
+          if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
+              HANDLE st = CreateThread(NULL, 0, stx_thread, dup, 0, NULL); if (st) CloseHandle(st); else CloseHandle(dup); } }
         if (g_lb_w) { HANDLE dup = NULL;
           if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
               HANDLE lt = CreateThread(NULL, 0, lb_thread, dup, 0, NULL); if (lt) CloseHandle(lt); else CloseHandle(dup); } }
