@@ -2125,6 +2125,27 @@ static void db_line(char *ln)
     if (t - g_db.seek_t < 5000 || t - g_db.start_t < 8000) return;   /* CS pleyeri ochishda "Disconnected. Demo playback stopped." yozadi */
     if (strstr(ln, "Completed demo") || strstr(ln, "Demo playback stopped") || !strncmp(ln, "Connecting to", 13)) g_db.on = FALSE;
 }
+/* CS demo paytida "yozuv" tugmalari (probel, strelkalar) bog'lamaga yetib bormaydi - har biri o'yin menyusini ochadi
+ * (Quake/GoldSrc qoidasi; 10211700 tashxisi: har bosishda "show"). F-tugmalar esa bog'lamaga boradi. Shuning uchun demo
+ * paytida (o'yin oynasi oldinda) launcher bu tugmalarni ushlab, o'rniga menyu bog'lagan F-tugmani yuboradi:
+ * probel - F6 (pauza), tepa - F8, past - F7 (tezlik), o'ng - F4, chap - F3 (10 s), END - F2 (chiqish) */
+static HHOOK g_db_hk = NULL; static volatile LONG g_db_hk_on = 0;
+static LRESULT CALLBACK db_kbd(int code, WPARAM w, LPARAM l)
+{
+    if (code == HC_ACTION && g_db_hk_on) {
+        KBDLLHOOKSTRUCT *k = (KBDLLHOOKSTRUCT *)l;
+        if (!(k->flags & LLKHF_INJECTED)) {
+            WORD to = k->vkCode == VK_SPACE ? VK_F6 : k->vkCode == VK_UP ? VK_F8 : k->vkCode == VK_DOWN ? VK_F7 : k->vkCode == VK_RIGHT ? VK_F4 : k->vkCode == VK_LEFT ? VK_F3 : k->vkCode == VK_END ? VK_F2 : 0;
+            if (to) {
+                INPUT in; ZeroMemory(&in, sizeof(in)); in.type = INPUT_KEYBOARD;
+                in.ki.wScan = (WORD)MapVirtualKeyW(to, 0 /* MAPVK_VK_TO_VSC */); in.ki.dwFlags = KEYEVENTF_SCANCODE | ((w == WM_KEYUP || w == WM_SYSKEYUP) ? KEYEVENTF_KEYUP : 0);
+                SendInput(1, &in, sizeof(in));
+                return 1;                                   /* asl tugma o'yinga bormaydi (menyu ochilmaydi) */
+            }
+        }
+    }
+    return CallNextHookEx(g_db_hk, code, w, l);
+}
 static void db_fmt(wchar_t *o, float x) { unsigned v = (unsigned)(x + 0.5f); _snwprintf(o, 16, L"%u:%02u", v / 60, v % 60); o[15] = 0; }
 static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
@@ -2176,8 +2197,11 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
 {
     g_db_log = g_db_n = g_db_shown = 0;
     HANDLE proc = (HANDLE)arg; ULONGLONG off = 0; char part[600] = ""; BOOL vis = FALSE; DWORD paint_t = 0;
-    wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0;
+    /* -condebug: qconsole.log o'yin papkasining o'zida (hl.exe yonida) - 1.0.200 hisobotida cstrike\ da topilmadi (bar_log=0) */
+    wchar_t lg[MAX_PATH], lg2[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0;
+    _snwprintf(lg2, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg2[MAX_PATH - 1] = 0;
     ZeroMemory(&g_db, sizeof(g_db));
+    g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
     WNDCLASSW wc = { 0 }; wc.lpfnWndProc = db_proc; wc.hInstance = GetModuleHandleW(NULL); wc.lpszClassName = L"XCDemoBar"; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassW(&wc);
     g_db_w = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT, wc.lpszClassName, L"", WS_POPUP, 0, 0, 10, 10, NULL, NULL, wc.hInstance, NULL);
@@ -2190,6 +2214,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
     while (g_db_w && MsgWaitForMultipleObjects(1, &proc, FALSE, 150, QS_ALLINPUT) != WAIT_OBJECT_0) {
         MSG msg; while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
         HANDLE f = CreateFileW(lg, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+        if (f == INVALID_HANDLE_VALUE) f = CreateFileW(lg2, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
         if (f != INVALID_HANDLE_VALUE) {
             g_db_log = 1;
             LARGE_INTEGER sz; if (GetFileSizeEx(f, &sz)) {
@@ -2210,6 +2235,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         }
         HWND g = game_window();
         BOOL want = g_db.on && !g_db.ui && g && GetForegroundWindow() == g && !IsIconic(g);
+        InterlockedExchange(&g_db_hk_on, want ? 1 : 0);
         if (want && !vis) {
             MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
             int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 0.75f) k = 0.75f;
@@ -2220,6 +2246,8 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         } else if (!want && vis) { ShowWindow(g_db_w, SW_HIDE); vis = FALSE; }
         if (vis && GetTickCount() - paint_t > 250) { paint_t = GetTickCount(); InvalidateRect(g_db_w, NULL, FALSE); }
     }
+    InterlockedExchange(&g_db_hk_on, 0);
+    if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
     if (g_db_n || !g_db_log) { _snprintf(g_probx, sizeof(g_probx), "bar_log=%d_demos=%d_shown=%d", g_db_log, g_db_n, g_db_shown); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
     CloseHandle(proc);

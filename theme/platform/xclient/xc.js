@@ -1505,7 +1505,7 @@ function voiceWarm() {
 /* Demo ko'rish boshqaruvi: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik. Tezlik host_framerate bilan
  * (har kadr demo vaqtini belgilangan miqdorda suradi; 1/fps_max = oddiy tezlik). Tugmalar faqat demo paytida bog'lanadi,
  * tugagach (yoki serverga ulanganda) host_framerate 0 va o'yinchining tugmalari qaytariladi - onlayn o'yinga ta'sir qilmasin. */
-var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
+var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END', 'F2', 'F3', 'F4'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
 var DEMO_SP = [0.25, 0.5, 1, 2, 4, 8];
 function demoPlay(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
@@ -1548,6 +1548,8 @@ function demoBinds() {
   /* boshqa sborkalardagidek: tepaga/pastga - tezroq/sekinroq, o'ngga/chapga - 10 soniya oldinga/orqaga, probel - pauza */
   cmd('bind UPARROW xcd_up'); cmd('bind DOWNARROW xcd_dn'); cmd('bind SPACE xcd_p');
   cmd('bind RIGHTARROW "echo [X CLIENT] demo fwd"'); cmd('bind LEFTARROW "echo [X CLIENT] demo back"');
+  /* demo paytida probel/strelkalar o'yin menyusini ochadi (GoldSrc) - launcher (1.0.202+) ularni F-tugmalarga aylantiradi */
+  cmd('bind F4 "echo [X CLIENT] demo fwd"'); cmd('bind F3 "echo [X CLIENT] demo back"'); cmd('bind F2 xcd_stop');
   dcReset();
 }
 /* ---- demo soati: qancha ko'rildi / qancha qoldi. Uzunligini launcher .dem katalogidan o'qiydi (1.0.188+), o'tgan vaqt -
@@ -1675,7 +1677,7 @@ function demoRedirect(nm) {
   if (!nm) return;
   cmd('hideconsole');
   if (!DEMO_PLAY) DEMO_RST_T = now();               // CS pleyeri demoni ochishda "Disconnected. Demo playback stopped." yozadi - demo davom etadi, tugash emas
-  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
+  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; cmd('cl_filterstuffcmd 1'); demoBinds(); }
   if (uiShown()) demoShow();
 }
 /* demo paytida menyu "ko'rsat" dedi (sichqoncha qimirladi / tugma bosildi). NextClient menyusi shaffof emas - demo ustida oq/qora

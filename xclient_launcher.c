@@ -2931,7 +2931,8 @@ static BOOL run_game(void)
     wchar_t exe[MAX_PATH], cmd[1024];
     remove_old_ui();
     dfix_clean();                                  /* demo uchun qo'yilgan vaqtinchalik modellar qolib ketmasin */
-    { wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg); }   /* -condebug har ochilishda yangidan (o'sib ketmasin) */
+    { wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg);
+      _snwprintf(lg, MAX_PATH, L"%s\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg); }   /* -condebug har ochilishda yangidan (o'sib ketmasin) */
     clear_menu_cache();
     apply_theme_dir(L"");
     fix_override_bg();
