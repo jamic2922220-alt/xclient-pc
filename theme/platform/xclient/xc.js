@@ -383,7 +383,7 @@ function fxLoop() {
  * xc_api.php ga yoziladi va XClient.exe ularni keyingi ishga tushishda bajaradi. */
 function qparam(k) { var m = new RegExp('[?&]' + k + '=([^&]*)').exec(location.search || ''); return m ? decodeURIComponent(m[1]) : ''; }
 var PCID = /^[a-z0-9]{8,40}$/.test(qparam('xc')) ? qparam('xc') : '';   // kompyuter id (DB.pcid) va uning maxfiy kaliti (DB.pck) load() dan keyin olinadi
-var HW = null, OPTS = { beta: 0, auto: 1, start: 0, res: '', win: 0, winx: 0, clean: 0, verify: 0, prio: 0, shots: 0, packs: '', hud: 100, chat: 1, tele: 1, vq: 'mid', dmf: null, vids: null, mic: 0, rb: 1, rbx: 0, rsk: 3, rskx: 0, tune: 1, macc: 1, bgp: 1, dvr: 0, dvroff: 0, stretch: 0, stx: 0, resx: 0, resl: 0, ontop: 0, flash: 0 }, CACHE_MB = parseInt(qparam('c'), 10) || 0;
+var HW = null, OPTS = { beta: 0, auto: 1, start: 0, res: '', win: 0, winx: 0, clean: 0, verify: 0, prio: 0, shots: 0, packs: '', hud: 100, chat: 1, tele: 1, vq: 'mid', dmf: null, vids: null, mic: 0, rb: 1, rbx: 0, rsk: 3, rskx: 0, tune: 1, macc: 1, bgp: 1, dvr: 0, dvroff: 0, stretch: 0, stx: 0, resx: 0, resl: 0, ontop: 0, flash: 0, vd: '' }, CACHE_MB = parseInt(qparam('c'), 10) || 0;
 var OPTS_TRY = 0;
 /* To'liq X CLIENT menyusi faqat XCLauncher.exe orqali ochilganda. Menyu saytda turadi va boshqa boost-top sborkalari ham
  * uni ochadi - ularda "sodda rejim": tezkor o'yin, serverlar, sozlamalar + X CLIENT ni yuklab olish kartasi.
@@ -1781,6 +1781,26 @@ function vidsRefresh() {
     OPTS.f11 = r.o.f11 || null;
     if (curModal === 'mdSettings' && setTab === 'demo') $('setBody').innerHTML = PANES.demo();
   });
+}
+/* MP4 papkasi: launcher yo'lni yuboradi (OPTS.vd, 1.0.205+). Tanlash - kompyuterda Windows papka oynasi (launcher ochadi) */
+var VDIR_T = 0;
+function vdirBox(vq) {
+  var vd = OPTS && typeof OPTS.vd === 'string' ? OPTS.vd : '';
+  return '<div class="ph2 m">' + esc(T('vd_dir_t')) + '</div>' +
+    '<div class="vdir"><div class="vdp" title="' + esc(vd) + '">' + ico('folder') + ' <span>' + esc(vd || T('vd_dir_unk')) + '</span></div>' +
+    '<div class="mut" style="font-size:12px;margin:4px 0 8px">' + esc(T('vd_dir_q')) + ': ' + esc(T('vq_' + (vq || 'mid'))) + ' · ' + esc(T('vd_dir_note')) + '</div>' +
+    '<a class="btn red" data-vdir="1">' + ico('folder') + ' ' + esc(T('vd_dir_pick')) + '</a> <a class="btn" data-vdrst="1">' + esc(T('vd_dir_def')) + '</a> ' +
+    '<a class="btn" data-vfold="1">' + esc(T('vd_folder')) + '</a></div>';
+}
+function vdirPicked() {                          // launcher tanlovni saytga yozguncha bir necha marta yangilaymiz
+  each([3000, 8000, 15000, 30000, 60000], function (ms) { setTimeout(function () {
+    if (!PCID) return;
+    api('opts', { d: PCID }, function (r) {
+      if (!r.ok || !r.o) return;
+      OPTS.vd = r.o.vd; OPTS.vids = r.o.vids || [];
+      if (curModal === 'mdSettings' && setTab === 'demo') $('setBody').innerHTML = PANES.demo();
+    });
+  }, ms); });
 }
 /* F11 skrinshotlar: launcher ro'yxat va 320px kichik rasmni yuboradi; bosilsa - launcher rasmni ochadi */
 function shotsBox() {
@@ -3780,7 +3800,7 @@ var PANES = {
     return '<div class="pane l"><div class="f10box big2"><b>' + esc(T('f10_t')) + '</b>' + esc(T('f10_1')) + '<br>' + esc(T('f10_2')) + '<br>' + esc(T('f10_3')) + '<br>' + esc(T('f10_4')) + '</div>' +
       '<div class="ph2 m">' + esc(T('vq_title')) + '</div><div class="big vqb">' + vqs + '</div>' +
       '<div class="ph2 m">' + esc(T('vf_title')) + '</div><div class="vfb">' + vfs + '</div><div class="mut" style="font-size:12px;margin:-2px 0 8px">' + esc(T('vf_note')) + '</div>' +
-      vtg('mic', OPTS && OPTS.mic, 'vb_mic', 'vb_mic2') + vtg('gsum', DB.gsum !== 0, 'gs_tg', 'gs_tg2') + '</div>' +
+      vtg('mic', OPTS && OPTS.mic, 'vb_mic', 'vb_mic2') + vtg('gsum', DB.gsum !== 0, 'gs_tg', 'gs_tg2') + vdirBox(vq) + '</div>' +
       '<div class="pane r">' + dbox + '<div class="ph2">' + esc(T('vd_title')) + ' <a class="btn vfold" data-vfold="1">' + ico('folder') + ' ' + esc(T('vd_folder')) + '</a></div>' +
       '<div class="dml dml2' + (OPTS && OPTS.f11 && OPTS.f11.length ? ' sm' : '') + '">' + (rows || '<div class="empty">' + esc(T(PCID ? 'vd_none' : 'sy_nolaunch')) + '</div>') + '</div>' +
       '<div class="mut" style="font-size:12px;margin-top:8px">' + esc(T('vd_note')) + '</div>' + shotsBox() + '</div>';
@@ -4863,7 +4883,7 @@ setInterval(function () { if (!CLK_N || !feat('clicks') || playing()) return; va
 
 /* ---- menyu ovozlari: o'yin sound/xclient/*.wav ni chaladi (XCLauncher.exe ularni o'yin papkasiga qo'yadi) ---- */
 var SFX_ATTR = ['data-act', 'data-tab', 'data-hsub', 'data-seg', 'data-tg', 'data-otg', 'data-ohud', 'data-dd', 'data-ddv', 'data-xchk', 'data-pack',
-  'data-sort', 'data-flt', 'data-theme', 'data-daymode', 'data-lang', 'data-prload', 'data-prsave', 'data-style', 'data-calc', 'data-avc', 'data-demo', 'data-dctl', 'data-ovq', 'data-ovf', 'data-vseg', 'data-dsel', 'data-vopen', 'data-vdel', 'data-vfold', 'data-dplay', 'data-vopt', 'data-vtrim', 'data-vshare', 'data-vlink', 'data-orsk', 'data-copyip', 'data-chat', 'data-fradd2', 'data-fracc', 'data-frdec', 'data-avpre'];
+  'data-sort', 'data-flt', 'data-theme', 'data-daymode', 'data-lang', 'data-prload', 'data-prsave', 'data-style', 'data-calc', 'data-avc', 'data-demo', 'data-dctl', 'data-ovq', 'data-ovf', 'data-vseg', 'data-dsel', 'data-vopen', 'data-vdel', 'data-vfold', 'data-vdir', 'data-vdrst', 'data-dplay', 'data-vopt', 'data-vtrim', 'data-vshare', 'data-vlink', 'data-orsk', 'data-copyip', 'data-chat', 'data-fradd2', 'data-fracc', 'data-frdec', 'data-avpre'];
 var SFX_QUIET = false, sfxLast = null, sfxT = 0;
 /* CS 1.6 ning asl menyu ovozlari (o'yinning o'z fayllari: valve/sound/UI) - standart. Sozlamalarda X CLIENT ovozlariga almashtirsa bo'ladi */
 var SFX_CS = { hover: 'ui/buttonrollover.wav', click: 'ui/buttonclick.wav', tab: 'ui/buttonclick.wav', on: 'ui/buttonclick.wav', off: 'ui/buttonclickrelease.wav',
@@ -5011,6 +5031,13 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-vopen'))) { vidCmd('open', el.getAttribute('data-vopen')); return; }
   if ((el = closest(t, 'data-vdel'))) { var vn = el.getAttribute('data-vdel'); ask(T('vd_delq'), function () { vidCmd('del', vn); }, false, false, true); return; }
   if ((el = closest(t, 'data-vfold'))) { vidCmd('folder', ''); return; }
+  if ((el = closest(t, 'data-vdir')) || (el = closest(t, 'data-vdrst'))) {
+    if (now() - VDIR_T < 3000) return; VDIR_T = now();
+    var rst = el.hasAttribute('data-vdrst');
+    vidCmd(rst ? 'vdrst' : 'vdir', '', null, true);
+    if (PCID) toast(T(rst ? 'saved' : 'vd_dir_wait'), 6000); else toast(T('sy_nolaunch'), 4000);
+    vdirPicked(); return;
+  }
   if ((el = closest(t, 'data-dplay'))) { var dnm = el.getAttribute('data-dplay'); closeModal(); DEMO_LOG_T = 0; demoPlay(dnm); return; }   // X CLIENT pleyeri (playdemo + strelkalar); CS ning o'z pleyeri - konsolda viewdemo
   if ((el = closest(t, 'data-sopen'))) { vidCmd('sopen', el.getAttribute('data-sopen')); return; }
   if ((el = closest(t, 'data-sdel'))) { var sn = el.getAttribute('data-sdel'); ask(T('ss_delq'), function () { vidCmd('sdel', sn); }, false, false, true); return; }

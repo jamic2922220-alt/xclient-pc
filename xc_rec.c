@@ -122,9 +122,15 @@ static HWND g_rec_wnd = NULL;
 static wchar_t g_rec_last[MAX_PATH] = L"";
 static int g_rec_saved = 0;
 
-/* Videolar\X CLIENT papkasi */
+/* Videolar\X CLIENT papkasi - yoki o'yinchi menyuda tanlagan papka (xclient.ini [x] vdir; papka yo'qolsa - standart) */
 static BOOL vid_dir(wchar_t *out)
 {
+    wchar_t ini[MAX_PATH], c[MAX_PATH] = L""; ini_path(ini);
+    GetPrivateProfileStringW(L"x", L"vdir", L"", c, MAX_PATH, ini);
+    if (c[0] && wcslen(c) < MAX_PATH - 40) {
+        DWORD at = GetFileAttributesW(c);
+        if (at != INVALID_FILE_ATTRIBUTES && (at & FILE_ATTRIBUTE_DIRECTORY)) { lstrcpynW(out, c, MAX_PATH); return TRUE; }
+    }
     if (FAILED(SHGetFolderPathW(NULL, CSIDL_MYVIDEO | CSIDL_FLAG_CREATE, NULL, 0, out))) return FALSE;
     wcscat(out, L"\\X CLIENT");
     CreateDirectoryW(out, NULL);
@@ -137,8 +143,16 @@ static BOOL vid_name_ok(const char *n);
 static void vid_list(char *out, size_t cap)
 {
     wchar_t dir[MAX_PATH], pat[MAX_PATH];
-    lstrcpynA(out, "&vl=", (int)cap);
-    if (!vid_dir(dir)) return;
+    out[0] = 0;
+    if (!vid_dir(dir)) { lstrcpynA(out, "&vl=", (int)cap); return; }
+    {   /* "&vd=<hex utf8>" - MP4 saqlanadigan papka (menyu Demo bo'limida ko'rsatiladi) */
+        char u8[MAX_PATH * 3]; int n8 = WideCharToMultiByte(CP_UTF8, 0, dir, -1, u8, sizeof(u8), NULL, NULL);
+        if (n8 > 1 && (size_t)(n8 - 1) * 2 + 40 < cap / 3) {
+            size_t q = (size_t)_snprintf(out, cap, "&vd=");
+            for (int i = 0; i < n8 - 1; i++) q += (size_t)_snprintf(out + q, cap - q, "%02x", (unsigned char)u8[i]);
+        }
+    }
+    { size_t q = strlen(out); lstrcpynA(out + q, "&vl=", (int)(cap - q)); }
     _snwprintf(pat, MAX_PATH, L"%s\\xc_*.mp4", dir); pat[MAX_PATH - 1] = 0;
     VidF *l = (VidF *)malloc(sizeof(VidF) * 1000); int n = 0;
     if (!l) return;
@@ -2155,7 +2169,7 @@ static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
     if (m == WM_PAINT) {
         PAINTSTRUCT ps; HDC wdc = BeginPaint(h, &ps); RECT r; GetClientRect(h, &r);
-        int W = r.right, H = r.bottom; float k = H / 64.0f;
+        int W = r.right, H = r.bottom; float k = H / 83.0f;
         HDC dc = CreateCompatibleDC(wdc); HBITMAP bm = CreateCompatibleBitmap(wdc, W, H); HGDIOBJ obm = SelectObject(dc, bm);
         HBRUSH bg = CreateSolidBrush(RGB(16, 18, 26)), bar = CreateSolidBrush(RGB(70, 74, 90)), fil = CreateSolidBrush(RGB(64, 156, 255)), wh = CreateSolidBrush(RGB(235, 238, 245));
         FillRect(dc, &r, bg);
@@ -2185,7 +2199,19 @@ static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         BOOL ru = !strcmp(g_lang, "ru");
         const wchar_t *hint = ru ? L"Пробел — пауза     ← → — 10 с     ↑ ↓ — скорость     END — выход"
                                  : L"Probel — pauza     ← → — 10 s     ↑ ↓ — tezlik     END — chiqish";
-        RECT hr = { 0, cy * 2 - (int)(4 * k), W, H - (int)(4 * k) }; DrawTextW(dc, hint, -1, &hr, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
+        RECT hr = { 0, cy * 2 - (int)(4 * k), W, (int)(60 * k) }; DrawTextW(dc, hint, -1, &hr, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
+        {   /* F10 - shu demoni MP4 qilib yozish: sifat va papka (menyu > Sozlamalar > Demo da o'zgartiriladi) */
+            wchar_t vd[MAX_PATH] = L"", ln[MAX_PATH + 160];
+            if (!vid_dir(vd)) vd[0] = 0;
+            const wchar_t *q = ru ? (g_vq == 2 ? L"высокое" : g_vq == 0 ? L"низкое 720p" : L"среднее")
+                                  : (g_vq == 2 ? L"yuqori" : g_vq == 0 ? L"kichik 720p" : L"o\u2018rtacha");
+            if (g_rec_run) _snwprintf(ln, MAX_PATH + 160, ru ? L"\u25cf REC \u2014 F10 \u2014 стоп     Папка: %s" : L"\u25cf REC \u2014 F10 \u2014 to\u2018xtatish     Papka: %s", vd);
+            else _snwprintf(ln, MAX_PATH + 160, ru ? L"F10 — сохранить в MP4     Качество: %s     Папка: %s" : L"F10 — MP4 qilib saqlash     Sifat: %s     Papka: %s", q, vd);
+            ln[MAX_PATH + 159] = 0;
+            SetTextColor(dc, g_rec_run ? RGB(255, 90, 90) : RGB(120, 190, 255));
+            RECT vr = { x0, (int)(60 * k), W - x0, H - (int)(5 * k) };
+            DrawTextW(dc, ln, -1, &vr, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX | DT_PATH_ELLIPSIS);
+        }
         BitBlt(wdc, 0, 0, W, H, dc, 0, 0, SRCCOPY);
         SelectObject(dc, of); DeleteObject(fb); DeleteObject(fs);
         SelectObject(dc, obm); DeleteObject(bm); DeleteDC(dc);
@@ -2243,7 +2269,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         if (want && !vis) {
             MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
             int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 1.0f) k = 1.0f;   /* kichik ekranda ham yozuvlar o'qiladigan (o'yinchi: "yozuvlari ko'rinmay qolgan") */
-            int W = (int)(840 * k), H = (int)(88 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
+            int W = (int)(840 * k), H = (int)(114 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
             SetWindowRgn(g_db_w, CreateRoundRectRgn(0, 0, W + 1, H + 1, (int)(14 * k), (int)(14 * k)), FALSE);
             SetWindowPos(g_db_w, HWND_TOPMOST, x, y, W, H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             vis = TRUE; g_db_shown++;
@@ -2265,6 +2291,54 @@ static DWORD WINAPI dplay_close_th(LPVOID unused)
     HWND g = game_window();
     if (g) PostMessageW(g, WM_CLOSE, 0, 0);                     /* avval o'yinni oddiy yopamiz */
     if (p) { if (WaitForSingleObject(p, 6000) == WAIT_TIMEOUT) TerminateProcess(p, 0); CloseHandle(p); }
+    return 0;
+}
+/* menyu > Demo > "Papkani tanlash": MP4 lar qayerga saqlanishi. Tanlov xclient.ini ga, yangi yo'l va ro'yxat saytga */
+static volatile LONG g_vdir_busy = 0;
+static int CALLBACK vdir_cb(HWND h, UINT m, LPARAM l, LPARAM data)
+{
+    (void)l;
+    if (m == BFFM_INITIALIZED) { SendMessageW(h, BFFM_SETSELECTIONW, TRUE, data); SetForegroundWindow(h); }
+    return 0;
+}
+static void vdir_report(void)
+{
+    char *dm = (char *)malloc(3200), *url = (char *)malloc(3600);
+    if (dm && url) {
+        vid_list(dm, 3200);
+        _snprintf(url, 3600, XC_SITE "xc_api.php?a=vadd&t=vd&d=%s%s", g_id, dm); url[3599] = 0;
+        free(http_get(url, NULL));
+    }
+    free(dm); free(url);
+}
+static DWORD WINAPI vdir_thread(LPVOID arg)
+{
+    int reset = (int)(INT_PTR)arg;
+    wchar_t ini[MAX_PATH]; ini_path(ini);
+    if (reset) WritePrivateProfileStringW(L"x", L"vdir", NULL, ini);
+    else {
+        CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+        wchar_t cur[MAX_PATH] = L"", pick[MAX_PATH] = L"";
+        vid_dir(cur);
+        game_minimize_for_shell();
+        BOOL ru = !strcmp(g_lang, "ru");
+        BROWSEINFOW bi = { 0 };
+        bi.pszDisplayName = pick;
+        bi.lpszTitle = ru ? L"X CLIENT — папка для MP4 видео (F10)" : L"X CLIENT — MP4 videolar (F10) saqlanadigan papka";
+        bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+        bi.lpfn = vdir_cb; bi.lParam = (LPARAM)cur;
+        PIDLIST_ABSOLUTE id = SHBrowseForFolderW(&bi);
+        if (id) {
+            if (SHGetPathFromIDListW(id, pick) && pick[0] && wcslen(pick) < MAX_PATH - 40) {
+                DWORD at = GetFileAttributesW(pick);
+                if (at != INVALID_FILE_ATTRIBUTES && (at & FILE_ATTRIBUTE_DIRECTORY)) WritePrivateProfileStringW(L"x", L"vdir", pick, ini);
+            }
+            CoTaskMemFree(id);
+        }
+        CoUninitialize();
+    }
+    vdir_report();
+    InterlockedExchange(&g_vdir_busy, 0);
     return 0;
 }
 static void vid_exec(const char *line)
@@ -2308,6 +2382,12 @@ static void vid_exec(const char *line)
     if (!strcmp(c, "opt")) {                           /* menyuda bufer/mikrofon o'zgardi */
         rec_quality(); g_rb = 0; g_buf_want = 0;
         if (!g_rb) buf_stop(); else PostThreadMessageW(g_hk_tid, WM_REC_STATE, 100, 0);
+        return;
+    }
+    if (!strcmp(c, "vdir") || !strcmp(c, "vdrst")) {   /* MP4 papkasini tanlash / standartga qaytarish */
+        if (InterlockedCompareExchange(&g_vdir_busy, 1, 0)) return;
+        HANDLE th = CreateThread(NULL, 0, vdir_thread, (LPVOID)(INT_PTR)(c[2] == 'r'), 0, NULL);
+        if (th) CloseHandle(th); else InterlockedExchange(&g_vdir_busy, 0);
         return;
     }
     wchar_t dir[MAX_PATH], f[MAX_PATH], wn[24];

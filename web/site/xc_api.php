@@ -899,6 +899,24 @@ if ($a === 'lanset') {
     lock(); $o = rd('dev/' . $d, array()); $o['lan'] = array('t' => time(), 'l' => $l); wr('dev/' . $d, $o); unlock();
     echo 'ok'; exit;
 }
+/* launcher: "&vd=<hex utf8>" - MP4 papkasi (1.0.205+), "&vl=nom~MB,..." - papkadagi haqiqiy MP4 lar (qo'lda o'chirilganlar ro'yxatdan ketadi) */
+function vl_apply(&$o) {
+    if (isset($_GET['vd']) || isset($_POST['vd'])) {
+        $h = (string)p('vd'); $vd = '';
+        if (preg_match('/^[0-9a-f]{2,1200}$/', $h) && strlen($h) % 2 === 0) $vd = (string)@hex2bin($h);
+        if ($vd !== '' && preg_match('//u', $vd) && !preg_match('/[\x00-\x1f\x7f]/', $vd)) $o['vd'] = $vd;
+    }
+    if (isset($_GET['vl']) || isset($_POST['vl'])) {
+        $old = array(); foreach ((isset($o['vids']) && is_array($o['vids']) ? $o['vids'] : array()) as $x) if (isset($x['n'])) $old[$x['n']] = $x;
+        $v = array();
+        foreach (explode(',', (string)p('vl')) as $x) {
+            $pp = explode('~', $x); $n = vid_name($pp[0]);
+            if ($n === '' || count($v) >= 200) continue;
+            $v[] = isset($old[$n]) ? $old[$n] : array('n' => $n, 'mb' => isset($pp[1]) ? (int)$pp[1] : 0, 'sec' => 0, 'q' => '');
+        }
+        $o['vids'] = $v;
+    }
+}
 if ($a === 'vadd' || $a === 'vpoll') {
     header('Content-Type: text/plain'); header('Cache-Control: no-store');
     $d = strtolower(p('d'));
@@ -909,6 +927,12 @@ if ($a === 'vadd' || $a === 'vpoll') {
         lock(); $o = rd('dev/' . $d, array()); $c = isset($o['vc']) ? $o['vc'] : array(); unset($o['vc']); wr('dev/' . $d, $o); unlock();
         foreach ($c as $x) echo $x, "\n";
         exit;
+    }
+    if (p('t') === 'vd') {                                // menyuda MP4 papkasi tanlandi (launcher 1.0.205+): yangi yo'l va undagi videolar
+        if (rl_count('vdset' . $d, 3600) >= 60) exit;
+        rl_add('vdset' . $d, 3600);
+        lock(); $o = rd('dev/' . $d, array()); vl_apply($o); wr('dev/' . $d, $o); unlock();
+        echo 'ok'; exit;
     }
     if (p('t') === 's') {                                 // F11 skrinshot saqlandi (launcher 1.0.138+)
         $n = shot_name(p('n'));
@@ -2436,16 +2460,7 @@ case 'opts_done':
             }
             $o['dmf'] = $dmf; $o['dmx'] = $dmx;
         }
-        if (isset($_GET['vl']) || isset($_POST['vl'])) {     // launcher: Videolar\X CLIENT dagi haqiqiy MP4 lar - qo'lda o'chirilganlar ro'yxatdan ketadi
-            $old = array(); foreach ((isset($o['vids']) && is_array($o['vids']) ? $o['vids'] : array()) as $x) if (isset($x['n'])) $old[$x['n']] = $x;
-            $v = array();
-            foreach (explode(',', (string)p('vl')) as $x) {
-                $pp = explode('~', $x); $n = vid_name($pp[0]);
-                if ($n === '' || count($v) >= 200) continue;
-                $v[] = isset($old[$n]) ? $old[$n] : array('n' => $n, 'mb' => isset($pp[1]) ? (int)$pp[1] : 0, 'sec' => 0, 'q' => '');
-            }
-            $o['vids'] = $v;
-        }
+        vl_apply($o);                                      // launcher: MP4 papkasidagi haqiqiy videolar va papka yo'li
         if (isset($_GET['sl']) || isset($_POST['sl'])) {     // launcher: Rasmlar\X CLIENT dagi F11 skrinshotlar (eng yangisi birinchi)
             $v = array();
             foreach (explode(',', (string)p('sl')) as $x) {
@@ -2550,7 +2565,7 @@ case 'vcmd':
     $ux = '';
     if ($c === 'utg') { unlock(); $bn = tg_botname(); lock(); $o = rd('dev/' . $d, array());   // bot nomi (tg_bot - faqat yoqilgan belgisi)
         if (!preg_match('/^\d{6}$/', p('n')) || strlen($bn) < 5) fail('bad', 'bad'); $n = p('n'); $ux = ' ' . substr($bn, 0, 32); }   // sopen/sdel/sfold - F11 skrinshotlar
-    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
+    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean', 'vdir', 'vdrst'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
     $tk = '';
     if ($c === 'share') {                                 // ulashish: faqat akkaunt bilan, kuniga 10 ta
         unlock(); $su = auth(); lock(); $o = rd('dev/' . $d, array());
