@@ -2958,7 +2958,9 @@ static BOOL run_game(void)
           if (owin == 2 && lw > 0 && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dq) && dq.dmPelsWidth > (DWORD)lw * 105 / 100) { owin = 0; g_dpi_game = 1; } }
     }
     g_lb_w = g_lb_h = 0;
-    if (owin == 0 && o_res[0] && !resIsDesk && !o_stretch && !g_dpi_game) {   /* "To'liq" rejim + monitor o'lchamidan boshqa o'lcham */
+    /* 1.0.191 sinovi: o'yin oyna rejimida videokarta ro'yxatida yo'q o'lchamni (1440x1080) qabul qilmay kichik oyna bo'lib ochildi,
+     * qora fon chiqmadi. O'chirilgan - faqat sinov uchun (launcher.ini: lb=1) */
+    if (ini_int(L"lb") == 1 && owin == 0 && o_res[0] && !resIsDesk && !o_stretch && !g_dpi_game) {   /* "To'liq" rejim + monitor o'lchamidan boshqa o'lcham */
         unsigned rw = 0, rh = 0; DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
         int lw = GetSystemMetrics(SM_CXSCREEN);
         if (sscanf(o_res, "%ux%u", &rw, &rh) == 2 && rw && rh && EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm) && dm.dmPelsWidth >= 640

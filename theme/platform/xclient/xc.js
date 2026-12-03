@@ -1597,7 +1597,30 @@ function demoConsole(txt) {
 /* demo ochildi (konsolda viewdemo/playdemo, menyudagi "Ko'rish" yoki boshqa yo'l). Demo paytida sichqoncha/klaviatura tegsa NextClient
  * menyuni "ko'rsat" deydi - X CLIENT to'liq bosh menyusini demo ustiga chizardi ("main menyuga chiqib qoladi"). Endi demo holatini bilamiz:
  * 'show' kelganda menyu yashirinadi, demo ko'rinib turadi, tepada kichik panel (davom ettirish / to'xtatish / menyu) */
-var DEMO_REDIR_T = 0;
+var DEMO_REDIR_T = 0, DEMO_NATIVE = false;
+/* konsolda "viewdemo nom" - CS ning o'z pleyeri. X CLIENT unga umuman aralashmaydi: pauza, tugmalar, cancelselect yo'q
+ * (1.0.191 da menyu pleyerni pauzaga qo'yib muzlatib qo'yardi - "1000000 fps"). Faqat demo holatini bilamiz (musiqa, statistika) */
+/* NextClient API ro'yxati (bir marta): CS pleyeri ustida menyuni yashirish/shaffof qilish usulini topish uchun */
+function ncApiReport() {
+  if (!PCID || DB.ncapi === VERSION) return;
+  DB.ncapi = VERSION; persist();
+  function ks(x) {
+    var r = [], k, seen = {};
+    try { for (k in x) { seen[k] = 1; r.push(k + ':' + (typeof x[k]).charAt(0)); } } catch (e) {}
+    try { var pr = Object.getPrototypeOf(x); if (pr && Object.getOwnPropertyNames) each(Object.getOwnPropertyNames(pr), function (n) { if (!seen[n]) r.push('p.' + n); }); } catch (e) {}
+    return r.join(',');
+  }
+  var w = [];
+  try { for (var k in window) if (/next|nc|cef|mmb|game|native|steam/i.test(k)) w.push(k); } catch (e) {}
+  api('prob', { k: 'nc_api', d: PCID, x: ('NC=' + ks(NC) + ' | UI=' + ks(NC && NC.gameUi) + ' | CON=' + ks(NC && NC.console) + ' | W=' + w.join(',')).slice(0, 1500) }, function () {});
+}
+function demoNative(nm) {
+  nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').trim();
+  DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('native ' + nm);
+  DEMO_NATIVE = true; DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DB.dplay = { n: nm, t: now(), nat: 1 }; persist();
+  cmd('mp3 stop'); MUSIC_ON = false;
+  ncApiReport();
+}
 /* konsolda "viewdemo nom": CS ning o'z pleyeri X CLIENT menyusi ostida qolib ketadi (menyu shaffof bo'la olmaydi - sichqoncha
  * qimirlasa demo yopilib qolardi). Shu demoni X CLIENT pleyerida ochamiz: strelkalar boshqa sborkalardagidek, konsol yopiladi
  * (ochiq qolsa strelkalar konsolga ketardi) */
@@ -1624,6 +1647,7 @@ function demoRedirect(nm) {
 var DEMO_SH = [];
 function demoShow() {
   var t = now(); demoLog('show');
+  if (DEMO_NATIVE) { demoMin(true); document.documentElement.className += ' xc-dnat'; return; }   // CS pleyeri: faqat qora fon, hech qanday buyruq
   DEMO_SH = DEMO_SH.filter(function (x) { return t - x < 1500; }); DEMO_SH.push(t);
   demoMin(true);                                     // qora fon + panel (oq ekran o'rniga)
   if (DEMO_SH.length >= 2) { demoPanelPause(); return; }   // ketma-ket ikkinchi marta - o'yinchi menyuni ataylab ochdi: panel qoladi, demo pauzada
@@ -1667,11 +1691,13 @@ function demoMin(on) {
   if (on) demoBarTick(); else clearTimeout(DEMO_BAR_TM);
 }
 function demoEnd(why) {
+  var wasNat = DEMO_NATIVE; DEMO_NATIVE = false; document.documentElement.className = document.documentElement.className.replace(/\s*xc-dnat\b/g, '');
   if (DEMO_PLAY && DEMO_LOG.length && PCID) { demoLog('end ' + why); api('prob', { k: 'demo_dbg', d: PCID, x: DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {}); DEMO_LOG = []; DEMO_LOG_T = 0; }
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
   cmd('host_framerate 0');
   cmd('cl_filterstuffcmd 0');                        // demo uchun yoqilgan edi - qolib ketsa serverlar menyusining bandlari ishlamaydi
   if (!DEMO_PLAY) return;
+  if (wasNat) { DEMO_PLAY = false; DEMO_END_T = now(); demoMin(false); if (DB.dplay) { DB.dplay = null; persist(); } setTimeout(musicSync, 1500); return; }   // CS pleyeri: tugmalarga tegmaganmiz
   cmd('volume ' + (S && S.vol != null ? S.vol : 0.8));
   DEMO_PLAY = false; DEMO_PAUSE = false; DEMO_END_T = now();
   demoMin(false);
@@ -1847,8 +1873,8 @@ function onConsole(txt) {
    * "Playing demo from" - boshqa yo'l bilan ochilganlar uchun */
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
-  if (pc && /^\]\s*viewdemo/i.test(txt)) demoFromConsole(pc[1]);
-  else if (pd) demoRedirect(pd[1]);
+  if (pc && /^\]\s*viewdemo/i.test(txt)) demoNative(pc[1]);
+  else if (pd && !DEMO_NATIVE) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
@@ -4863,9 +4889,9 @@ document.onclick = function (e) {
     if (vk === 'ar') {   /* format tanlandi: o'yin shu formatdagi o'lchamda ochilsin (oldin o'lcham "Avto" = monitorning 16:9 i bo'lib qolardi - 4:3 bilan 16:9 farqsiz edi) */
       DB.ar = vv; persist();
       var mon = monRes(), monAr = mon ? resAr(mon[0] + 'x' + mon[1]) : '169';
-      if (resAr(OPTS.res) !== vv || (!OPTS.res && vv !== monAr) || (OPTS.stretch && !OPTS.stx) || (vv === '43' && OPTS.res !== best43())) {   // eski xato: cho'zish menyuda ko'rinmay yoqilib qolgan edi
+      if (resAr(OPTS.res) !== vv || (!OPTS.res && vv !== monAr) || (vv === '43' && !OPTS.stx && !OPTS.stretch)) {   // eski xato: cho'zish menyuda ko'rinmay yoqilib qolgan edi
         OPTS.res = vv === monAr ? '' : vv === '43' ? best43() : vv === '1610' ? bestAr('1610') : bestAr('169');
-        if (vv === '43' && !OPTS.stx) OPTS.stretch = 0;   // 4:3 - yon tomonlarda qora chiziqlar (farq aniq ko'rinadi); cho'zilgan 4:3 - Video > "qora polosalarni olib tashlash"
+        if (vv === '43' && !OPTS.stx) OPTS.stretch = 1;   // boshqa sborkalardagidek: 4:3 to'liq ekranga cho'zilgan ("Убрать полосы по бокам"); qora chiziqlar kerak bo'lsa - Video da o'chiriladi
         if (vv !== '43') OPTS.stretch = OPTS.stx ? OPTS.stretch : 0;
         resWinFix(); saveOpts(T('v_rs2'));
       }
