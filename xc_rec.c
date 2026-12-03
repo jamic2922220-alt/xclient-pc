@@ -2238,8 +2238,8 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         InterlockedExchange(&g_db_hk_on, want ? 1 : 0);
         if (want && !vis) {
             MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
-            int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 0.75f) k = 0.75f;
-            int W = (int)(620 * k), H = (int)(64 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
+            int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 1.0f) k = 1.0f;   /* kichik ekranda ham yozuvlar o'qiladigan (o'yinchi: "yozuvlari ko'rinmay qolgan") */
+            int W = (int)(840 * k), H = (int)(88 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
             SetWindowRgn(g_db_w, CreateRoundRectRgn(0, 0, W + 1, H + 1, (int)(14 * k), (int)(14 * k)), FALSE);
             SetWindowPos(g_db_w, HWND_TOPMOST, x, y, W, H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             vis = TRUE; g_db_shown++;

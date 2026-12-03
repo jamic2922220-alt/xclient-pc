@@ -1544,7 +1544,7 @@ function demoBinds() {
   cmd('alias xcd_pz "host_framerate 0.000001; volume 0; stopsound; alias xcd_p xcd_back; echo X CLIENT demo: pauza"');
   cmd('xcd_2');
   cmd('bind F6 xcd_p'); cmd('bind F7 xcd_dn'); cmd('bind F8 xcd_up'); cmd('bind F9 xcd_2');
-  cmd('alias xcd_stop "echo [X CLIENT] demo stop; stopdemo; disconnect"'); cmd('bind END xcd_stop');
+  cmd('alias xcd_stop "host_framerate 0; echo [X CLIENT] demo stop; stopdemo; disconnect"'); cmd('bind END xcd_stop');
   /* boshqa sborkalardagidek: tepaga/pastga - tezroq/sekinroq, o'ngga/chapga - 10 soniya oldinga/orqaga, probel - pauza */
   cmd('bind UPARROW xcd_up'); cmd('bind DOWNARROW xcd_dn'); cmd('bind SPACE xcd_p');
   cmd('bind RIGHTARROW "echo [X CLIENT] demo fwd"'); cmd('bind LEFTARROW "echo [X CLIENT] demo back"');
@@ -1574,10 +1574,18 @@ function demoSeek(target) {
   if (len) target = Math.min(target, len - 1);
   target = Math.max(0, target);
   clearTimeout(DEMO_SEEK_TM);
+  /* 10211900: kadrlar bo'yicha aniq o'tkazish - har kadr demo vaqtini "step" soniyaga suradi, "wait" aynan bitta kadr kutadi.
+   * Avval vaqt (taymer) bo'yicha edi: FPS past kompyuterda 10 s o'rniga 3-6 s o'tardi ("10 sekundga o'tkazmayapti") */
   function ff(dt) {
     if (dt < 0.5) { demoRestore(); return; }
-    var k = 16; cmd('host_framerate ' + demoHf(k)); cmd('volume 0'); cmd('stopsound'); dcRate(k);
-    DEMO_SEEK_TM = setTimeout(function () { if (DEMO_PLAY) demoRestore(); }, dt / k * 1000);
+    var step = dt > 60 ? 1 : 0.5, n = Math.max(1, Math.round(dt / step)), per = 120, parts = Math.ceil(n / per), back = DEMO_PAUSE ? 'xcd_pz' : 'xcd_' + DEMO_SPD;
+    for (var i = 0; i < parts; i++) {
+      var c = Math.min(per, n - i * per), w = [];
+      for (var j = 0; j < c; j++) w.push('wait');
+      cmd('alias xcd_f' + i + ' "' + w.join(';') + ';' + (i + 1 < parts ? 'xcd_f' + (i + 1) : back) + '"');
+    }
+    cmd('volume 0'); cmd('stopsound'); cmd('host_framerate ' + step); cmd('xcd_f0');
+    DC.el = target; DC.rt = now(); DC.rate = DEMO_PAUSE ? 0 : DEMO_SP[DEMO_SPD];
   }
   cmd('echo [X CLIENT] demo seek ' + Math.round(target));   // launcher paneli vaqtni darhol shu joyga qo'yadi
   if (target >= cur) return ff(target - cur);
@@ -1922,6 +1930,7 @@ function onConsole(txt) {
   /* konsol qatorlari bo'laklab keladi ("Playing demo from " + nom + ".") - CS pleyeri oynasidan tanlangan demo shu sababli
    * tanilmay, menyu demo ustida qolardi (10211400 skrinshoti). Oxirgi matnni yig'ib qidiramiz */
   DEMO_TAIL = (DEMO_TAIL + txt).slice(-600);
+  if (DEMO_PLAY && /\[X CLIENT\] demo stop/.test(DEMO_TAIL + txt)) { DEMO_TAIL = ''; demoEnd('demo stop'); }   // END (bo'laklab kelsa ham)
   var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
   if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pdt[1]); }
   /* zaxira: "Playing demo from" kelmasa ham - demo yuklandi (nomi noma'lum: orqaga o'tkazish ishlamaydi, oldinga - ha) */
