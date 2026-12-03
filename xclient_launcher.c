@@ -2931,6 +2931,7 @@ static BOOL run_game(void)
     wchar_t exe[MAX_PATH], cmd[1024];
     remove_old_ui();
     dfix_clean();                                  /* demo uchun qo'yilgan vaqtinchalik modellar qolib ketmasin */
+    { wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg); }   /* -condebug har ochilishda yangidan (o'sib ketmasin) */
     clear_menu_cache();
     apply_theme_dir(L"");
     fix_override_bg();
@@ -3086,7 +3087,7 @@ static BOOL run_game(void)
         if (sf) { fprintf(sf, "// X CLIENT: odatiy holat\ncl_minmodels 0\nr_dynamic 1\n"); fclose(sf); }
         ini_set_int(L"safeu", 0); ini_set_int(L"safefx", 1); safe = 2;
     }
-    _snwprintf(cmd, 1024, L"\"%s\" -game cstrike%s%s -noforcemparms -noforcemaccel +exec xclient_launcher.cfg%s", exe, vid, o_stretch ? L" -stretchaspect" : L"", safe ? L" +exec xclient_safe.cfg" : L"");
+    _snwprintf(cmd, 1024, L"\"%s\" -game cstrike%s%s -noforcemparms -noforcemaccel -condebug +exec xclient_launcher.cfg%s", exe, vid, o_stretch ? L" -stretchaspect" : L"", safe ? L" +exec xclient_safe.cfg" : L"");
     if (g_join[0] && wcslen(cmd) + wcslen(g_join) + 12 < 1024) { wcscat(cmd, L" +connect "); wcscat(cmd, g_join); g_join[0] = 0; }   /* Telegram bot "Kirish" (xclient://connect/IP:PORT) */
     STARTUPINFOW si = { sizeof(si) };
     PROCESS_INFORMATION pi;
@@ -3111,6 +3112,9 @@ static BOOL run_game(void)
               HANDLE it = CreateThread(NULL, 0, game_icon_thread, dup, 0, NULL); if (it) CloseHandle(it); else CloseHandle(dup); } }
         if (g_offline) lan_offline_start(pi.hProcess);   /* oflayn menyu uchun: LAN serverlar ro'yxati platform/xclient/lan.js ga */
         rec_session_begin(pi.dwProcessId);
+        { HANDLE dup = NULL;   /* demo paneli (qconsole.log dan) */
+          if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
+              HANDLE dt = CreateThread(NULL, 0, dbar_thread, dup, 0, NULL); if (dt) CloseHandle(dt); else CloseHandle(dup); } }
         if (g_stx_w) { HANDLE dup = NULL;
           if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
               HANDLE st = CreateThread(NULL, 0, stx_thread, dup, 0, NULL); if (st) CloseHandle(st); else CloseHandle(dup); } }

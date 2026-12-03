@@ -1541,7 +1541,7 @@ function demoBinds() {
     cmd('alias xcd_' + i + ' "host_framerate ' + hf + '; ' + snd + '; alias xcd_up xcd_' + Math.min(i + 1, sp.length - 1) + '; alias xcd_dn xcd_' + Math.max(i - 1, 0) +
       '; alias xcd_p xcd_pz; alias xcd_back xcd_' + i + '; echo X CLIENT demo: ' + sp[i] + 'x"');
   }
-  cmd('alias xcd_pz "host_framerate 0.000001; volume 0; stopsound; alias xcd_p xcd_back; echo X CLIENT demo: pauza (F6 - davom)"');
+  cmd('alias xcd_pz "host_framerate 0.000001; volume 0; stopsound; alias xcd_p xcd_back; echo X CLIENT demo: pauza"');
   cmd('xcd_2');
   cmd('bind F6 xcd_p'); cmd('bind F7 xcd_dn'); cmd('bind F8 xcd_up'); cmd('bind F9 xcd_2');
   cmd('alias xcd_stop "echo [X CLIENT] demo stop; stopdemo; disconnect"'); cmd('bind END xcd_stop');
@@ -1576,6 +1576,7 @@ function demoSeek(target) {
     var k = 16; cmd('host_framerate ' + demoHf(k)); cmd('volume 0'); cmd('stopsound'); dcRate(k);
     DEMO_SEEK_TM = setTimeout(function () { if (DEMO_PLAY) demoRestore(); }, dt / k * 1000);
   }
+  cmd('echo [X CLIENT] demo seek ' + Math.round(target));   // launcher paneli vaqtni darhol shu joyga qo'yadi
   if (target >= cur) return ff(target - cur);
   DEMO_RST_T = now();
   cmd('playdemo "' + String(DEMO_CUR).replace(/"/g, '') + '"');
@@ -1660,6 +1661,7 @@ function demoFromConsole(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
   if (!nm) return;
   DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('console viewdemo ' + nm);
+  cmd('hideconsole');                                // ochiq konsol strelkalarni o'ziga olardi ("strelka bossam konsol")
   DEMO_RST_T = now();
   setTimeout(function () {
     demoPlay(nm);
@@ -1670,6 +1672,7 @@ function demoFromConsole(nm) {
 function demoRedirect(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').trim().replace(/\.dem$/i, '');
   if (!nm) return;
+  cmd('hideconsole');
   if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; demoBinds(); }
   if (uiShown()) demoShow();
 }
@@ -1690,12 +1693,13 @@ function demoShow() {
 function demoPanelPause() {
   if (DEMO_PZ_PANEL || !DEMO_PLAY) return;
   DEMO_PZ_PANEL = true; dcRate(0);
+  cmd('echo [X CLIENT] demo ui 1');                  // launcher paneli yashirinsin (menyudagi panel ko'rinadi)
   cmd('host_framerate 0.000001'); cmd('volume 0'); cmd('stopsound');
   demoBarTick();
 }
 function demoPanelResume() {
   if (!DEMO_PZ_PANEL) return;
-  DEMO_PZ_PANEL = false;
+  DEMO_PZ_PANEL = false; cmd('echo [X CLIENT] demo ui 0');
   if (DEMO_PLAY) { demoRestore(); if (!DEMO_PAUSE) dcRate(DEMO_SP[DEMO_SPD]); }
 }
 var DEMO_BAR_TM = 0;
@@ -1905,8 +1909,11 @@ function onConsole(txt) {
   var pc = /^\]\s*(?:viewdemo|playdemo|timedemo)\s+"?([^"\r\n]+?)"?(?:\.dem)?\s*$/i.exec(txt);
   var pd = pc || /Playing demo from\s+(.+?)(?:\.dem)?\.?\s*$/i.exec(txt);
   if (pd) DEM_LAST = { n: String(pd[1]).replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim(), t: now(), nat: !!(pc && /^\]\s*viewdemo/i.test(txt)) || (DEMO_NATIVE && !pc) };
-  /* konsoldagi viewdemo/playdemo - NextClient ning o'z pleyeri, X CLIENT umuman aralashmaydi (o'yinchi so'rovi: 10209500-10211100
-   * dagi ushlash, qayta ochish, yo'q modellar o'rniga nusxa - hammasi olib tashlandi, asl holatga qaytarildi) */
+  /* konsoldagi viewdemo/playdemo yoki serverlar avtomatik yozgan demo - boshqa sborkalardagidek pleyer (o'yinchi videosi, 10211300):
+   * probel - pauza, chap/o'ng - 10 s, tepa/past - tezlik; pastda panel (vaqt, chiziq, tezlik) - launcher chizadi (1.0.199+, qconsole.log dan).
+   * Yo'q modellar o'rniga nusxa qo'yish (10210600-10211100) qaytarilmadi */
+  if (pc && /^\]\s*viewdemo/i.test(txt)) demoFromConsole(pc[1]);
+  else if (pd && !DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pd[1]);
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }

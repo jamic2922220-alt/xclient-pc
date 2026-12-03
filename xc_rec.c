@@ -2083,6 +2083,141 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
     free(names);
     return 0;
 }
+/* ---- Demo paneli (boshqa sborkalardagidek, o'yinchi videosi): pastda o'rtada - pauza/ijro belgisi, vaqt, chiziq, tezlik,
+ * "Probel - pauza, chap/o'ng - 10 s, tepa/past - tezlik". Menyu (CEF) o'yin ustida shaffof bo'la olmaydi, shuning uchun
+ * panelni launcher chizadi (REC belgisidek: fokusni olmaydi, sichqonchani o'tkazadi). Holatni o'yin konsolidan biladi:
+ * o'yin -condebug bilan ochiladi, konsol cstrike\qconsole.log ga yoziladi - "Playing demo from", menyu tugmalarining
+ * aks-sadolari ("X CLIENT demo: 2x", "pauza", "[X CLIENT] demo seek 125"), "Completed demo" va h.k. ---- */
+typedef struct { BOOL on, pause, ui; float el, rate; DWORD rt, len, seek_t, start_t; } DBar;
+static DBar g_db;
+static HWND g_db_w = NULL;
+static float db_now(void) { float e = g_db.el; if (!g_db.pause && g_db.rt) e += (GetTickCount() - g_db.rt) / 1000.0f * g_db.rate; if (g_db.len && e > g_db.len) e = (float)g_db.len; return e < 0 ? 0 : e; }
+static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
+static void db_line(char *ln)
+{
+    DWORD t = GetTickCount(); char *p;
+    if ((p = strstr(ln, "Playing demo from "))) {
+        if (g_db.on && t - g_db.seek_t < 5000) return;              /* orqaga o'tkazish: menyu demoni boshidan ochib tez o'tkazadi */
+        char nm[200]; lstrcpynA(nm, p + 18, sizeof(nm));
+        size_t L = strlen(nm); while (L && (nm[L - 1] == '.' || nm[L - 1] == ' ' || nm[L - 1] == '\r')) nm[--L] = 0;
+        char *b = nm + L; while (b > nm && b[-1] != '/' && b[-1] != '\\') b--;
+        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t;
+        wchar_t w[200]; if (MultiByteToWideChar(CP_ACP, 0, b, -1, w, 200)) {
+            static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads" };
+            for (int i = 0; i < 2 && !g_db.len; i++) { wchar_t fp[MAX_PATH]; _snwprintf(fp, MAX_PATH, L"%s\\%s\\%s%s", g_dir, dirs[i], w, wcsstr(w, L".dem") ? L"" : L".dem"); fp[MAX_PATH - 1] = 0; g_db.len = dem_secs(fp); }
+        }
+        return;
+    }
+    if (!g_db.on) return;
+    if ((p = strstr(ln, "X CLIENT demo: "))) {
+        p += 15;
+        if (!strncmp(p, "pauza", 5)) { db_commit(); g_db.pause = TRUE; }
+        else { float r = (float)atof(p); if (r > 0 && r <= 16) { db_commit(); g_db.rate = r; g_db.pause = FALSE; } }
+        return;
+    }
+    if ((p = strstr(ln, "[X CLIENT] demo seek "))) { g_db.el = (float)atof(p + 21); g_db.rt = t; g_db.seek_t = t; return; }
+    if ((p = strstr(ln, "[X CLIENT] demo ui "))) { g_db.ui = p[19] == '1'; return; }
+    if (strstr(ln, "[X CLIENT] demo tugadi") || strstr(ln, "[X CLIENT] demo stop")) { g_db.on = FALSE; return; }
+    if (t - g_db.seek_t < 5000 || t - g_db.start_t < 1500) return;
+    if (strstr(ln, "Completed demo") || strstr(ln, "Demo playback stopped") || !strncmp(ln, "Connecting to", 13)) g_db.on = FALSE;
+}
+static void db_fmt(wchar_t *o, float x) { unsigned v = (unsigned)(x + 0.5f); _snwprintf(o, 16, L"%u:%02u", v / 60, v % 60); o[15] = 0; }
+static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
+{
+    if (m == WM_PAINT) {
+        PAINTSTRUCT ps; HDC wdc = BeginPaint(h, &ps); RECT r; GetClientRect(h, &r);
+        int W = r.right, H = r.bottom; float k = H / 64.0f;
+        HDC dc = CreateCompatibleDC(wdc); HBITMAP bm = CreateCompatibleBitmap(wdc, W, H); HGDIOBJ obm = SelectObject(dc, bm);
+        HBRUSH bg = CreateSolidBrush(RGB(16, 18, 26)), bar = CreateSolidBrush(RGB(70, 74, 90)), fil = CreateSolidBrush(RGB(64, 156, 255)), wh = CreateSolidBrush(RGB(235, 238, 245));
+        FillRect(dc, &r, bg);
+        float el = db_now(); int x0 = (int)(16 * k), cy = (int)(22 * k);
+        HGDIOBJ op = SelectObject(dc, GetStockObject(NULL_PEN)), ob = SelectObject(dc, wh);
+        if (g_db.pause) { RECT a = { x0, cy - (int)(8 * k), x0 + (int)(5 * k), cy + (int)(8 * k) }, b2 = { x0 + (int)(9 * k), a.top, x0 + (int)(14 * k), a.bottom }; FillRect(dc, &a, wh); FillRect(dc, &b2, wh); }
+        else { POINT tri[3] = { { x0, cy - (int)(9 * k) }, { x0, cy + (int)(9 * k) }, { x0 + (int)(14 * k), cy } }; Polygon(dc, tri, 3); }
+        SelectObject(dc, ob); SelectObject(dc, op);
+        HFONT fb = CreateFontW((int)(17 * k), 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
+        HFONT fs = CreateFontW((int)(13 * k), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
+        HGDIOBJ of = SelectObject(dc, fb); SetBkMode(dc, TRANSPARENT);
+        wchar_t a1[16], a2[16], tt[40]; db_fmt(a1, el);
+        if (g_db.len) { db_fmt(a2, (float)g_db.len); _snwprintf(tt, 40, L"%s / %s", a1, a2); } else lstrcpynW(tt, a1, 40);
+        tt[39] = 0; SetTextColor(dc, RGB(235, 238, 245));
+        RECT tr = { x0 + (int)(24 * k), 0, W, cy * 2 }; DrawTextW(dc, tt, -1, &tr, DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
+        SIZE ts; GetTextExtentPoint32W(dc, tt, (int)wcslen(tt), &ts);
+        wchar_t sp[16]; float rt = g_db.rate; if (rt >= 1) _snwprintf(sp, 16, L"x%g", rt); else _snwprintf(sp, 16, L"x%g", rt); sp[15] = 0;
+        SIZE ss; GetTextExtentPoint32W(dc, sp, (int)wcslen(sp), &ss);
+        SetTextColor(dc, rt == 1 && !g_db.pause ? RGB(235, 238, 245) : RGB(64, 156, 255));
+        RECT sr = { W - x0 - ss.cx, 0, W - x0, cy * 2 }; DrawTextW(dc, sp, -1, &sr, DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
+        int bx0 = tr.left + ts.cx + (int)(14 * k), bx1 = sr.left - (int)(14 * k), bh = (int)(3 * k) < 2 ? 2 : (int)(3 * k);
+        if (bx1 > bx0) {
+            RECT bb = { bx0, cy - bh / 2, bx1, cy - bh / 2 + bh }; FillRect(dc, &bb, bar);
+            if (g_db.len) { RECT bf = bb; bf.right = bx0 + (int)((bx1 - bx0) * (el / g_db.len)); FillRect(dc, &bf, fil); }
+        }
+        SelectObject(dc, fs); SetTextColor(dc, RGB(150, 156, 172));
+        BOOL ru = !strcmp(g_lang, "ru");
+        const wchar_t *hint = ru ? L"Пробел — пауза     ← → — 10 с     ↑ ↓ — скорость     END — выход"
+                                 : L"Probel — pauza     ← → — 10 s     ↑ ↓ — tezlik     END — chiqish";
+        RECT hr = { 0, cy * 2 - (int)(4 * k), W, H - (int)(4 * k) }; DrawTextW(dc, hint, -1, &hr, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
+        BitBlt(wdc, 0, 0, W, H, dc, 0, 0, SRCCOPY);
+        SelectObject(dc, of); DeleteObject(fb); DeleteObject(fs);
+        SelectObject(dc, obm); DeleteObject(bm); DeleteDC(dc);
+        DeleteObject(bg); DeleteObject(bar); DeleteObject(fil); DeleteObject(wh);
+        EndPaint(h, &ps);
+        return 0;
+    }
+    if (m == WM_ERASEBKGND) return 1;
+    if (m == WM_NCHITTEST) return HTTRANSPARENT;
+    return DefWindowProcW(h, m, w, l);
+}
+static DWORD WINAPI dbar_thread(LPVOID arg)
+{
+    HANDLE proc = (HANDLE)arg; ULONGLONG off = 0; char part[600] = ""; BOOL vis = FALSE; DWORD paint_t = 0;
+    wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0;
+    ZeroMemory(&g_db, sizeof(g_db));
+    WNDCLASSW wc = { 0 }; wc.lpfnWndProc = db_proc; wc.hInstance = GetModuleHandleW(NULL); wc.lpszClassName = L"XCDemoBar"; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    RegisterClassW(&wc);
+    g_db_w = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT, wc.lpszClassName, L"", WS_POPUP, 0, 0, 10, 10, NULL, NULL, wc.hInstance, NULL);
+    if (g_db_w) {
+        SetLayeredWindowAttributes(g_db_w, 0, 228, LWA_ALPHA);
+        typedef BOOL (WINAPI *t_SWDA)(HWND, DWORD);
+        t_SWDA swda = (t_SWDA)GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetWindowDisplayAffinity");
+        if (swda) swda(g_db_w, 0x11);                 /* F10 videosiga tushmasin */
+    }
+    while (g_db_w && MsgWaitForMultipleObjects(1, &proc, FALSE, 150, QS_ALLINPUT) != WAIT_OBJECT_0) {
+        MSG msg; while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
+        HANDLE f = CreateFileW(lg, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+        if (f != INVALID_HANDLE_VALUE) {
+            LARGE_INTEGER sz; if (GetFileSizeEx(f, &sz)) {
+                if ((ULONGLONG)sz.QuadPart < off) { off = 0; part[0] = 0; }
+                if (off == 0 && sz.QuadPart > 65536) off = sz.QuadPart - 65536;
+                while ((ULONGLONG)sz.QuadPart > off) {
+                    char buf[4096]; DWORD rd = 0; LARGE_INTEGER o; o.QuadPart = (LONGLONG)off;
+                    if (!SetFilePointerEx(f, o, NULL, FILE_BEGIN) || !ReadFile(f, buf, sizeof(buf) - 1, &rd, NULL) || !rd) break;
+                    off += rd; buf[rd] = 0;
+                    for (DWORD i = 0; i < rd; i++) {
+                        size_t L = strlen(part);
+                        if (buf[i] == '\n' || buf[i] == 0) { db_line(part); part[0] = 0; }
+                        else if (L + 1 < sizeof(part)) { part[L] = buf[i]; part[L + 1] = 0; }
+                    }
+                }
+            }
+            CloseHandle(f);
+        }
+        HWND g = game_window();
+        BOOL want = g_db.on && !g_db.ui && g && GetForegroundWindow() == g && !IsIconic(g);
+        if (want && !vis) {
+            MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
+            int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 0.75f) k = 0.75f;
+            int W = (int)(620 * k), H = (int)(64 * k), x = (mi.rcMonitor.left + mi.rcMonitor.right - W) / 2, y = mi.rcMonitor.bottom - H - (int)(80 * k);
+            SetWindowRgn(g_db_w, CreateRoundRectRgn(0, 0, W + 1, H + 1, (int)(14 * k), (int)(14 * k)), FALSE);
+            SetWindowPos(g_db_w, HWND_TOPMOST, x, y, W, H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            vis = TRUE;
+        } else if (!want && vis) { ShowWindow(g_db_w, SW_HIDE); vis = FALSE; }
+        if (vis && GetTickCount() - paint_t > 250) { paint_t = GetTickCount(); InvalidateRect(g_db_w, NULL, FALSE); }
+    }
+    if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
+    CloseHandle(proc);
+    return 0;
+}
 static DWORD WINAPI dplay_close_th(LPVOID unused)
 {
     (void)unused;
