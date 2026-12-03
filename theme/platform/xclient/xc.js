@@ -1607,7 +1607,7 @@ function demoFix(model) {
   var nm = DEM_LAST.n && now() - DEM_LAST.t < 3600000 ? DEM_LAST.n : '', key = nm || '*', nat = DEM_LAST.nat;
   if (now() - DFIX.t < 8000) return;                 // bitta xato bir necha qatorda keladi
   if (DFIX.n !== key) { DFIX.n = key; DFIX.k = 0; }
-  if (DFIX.k >= 3) { toast(T('dm_fixfail'), 7000); return; }
+  if (DFIX.k >= 2) { toast(T('dm_fixfail'), 7000); return; }   // launcher hamma yo'q fayllarni birdaniga qo'yadi - bitta qayta urinish yetadi (ko'p urinish "demodan chiqib bo'lmayapti" bo'lib ko'rinardi)
   DFIX.k++; DFIX.t = now(); DFIX.on = true;
   demoLog('dfix ' + DFIX.k + ' ' + model);
   cmd('disconnect');                                 // "Automatic connection retry" - serverga ulanib ketmasin
@@ -1907,7 +1907,7 @@ function onConsole(txt) {
   else if (pd && !DEMO_NATIVE) demoRedirect(pd[1]);
   else if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
-  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
+  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 6000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
   if (/\b(wrote|writing|saved)\b.*\.(bmp|tga|jpg|png)\b/i.test(txt)) toast(T('sh_saved'), 2500);   // F5: skrinshot saqlandi
   /* kill qatorlari bo'laklab keladi: "Ism" + " killed " + "Ism2" + " with ak47" + "\n" (har biri alohida hodisa) -
    * shuning uchun qatorni yig'ib, "\n" kelganda tekshiramiz (avval har bo'lak alohida tekshirilib, kill hech qachon tanilmasdi) */
