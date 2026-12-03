@@ -1970,7 +1970,8 @@ static void dem_list(char *out, size_t cap)
     }
     free(l);
 }
-/* Demo boshqa serverda yozilgan bo'lsa, unda o'sha serverning modellari (masalan models/rt/v_kit_sp.mdl) bor. Kompyuterda yo'q bo'lsa
+/* (1.0.196: sprites/ ichidagi .spr ham - "Cannot continue without model sprites/rt_new/rt_new.spr")
+ * Demo boshqa serverda yozilgan bo'lsa, unda o'sha serverning modellari (masalan models/rt/v_kit_sp.mdl) bor. Kompyuterda yo'q bo'lsa
  * CS "Cannot continue without model ..., disconnecting" deb demoni to'xtatadi. Menyu shuni ko'rsa "dfix" yuboradi: demodagi
  * barcha .mdl nomlarini topamiz (ro'yxat bit-bit yozilgan - 8 xil siljishda qidiramiz), yo'qlari o'rniga oddiy CS modelidan
  * vaqtinchalik nusxa qo'yamiz (cstrike_downloads). Demo tugagach / serverga ulanishda / launcher ochilganda o'chiriladi
@@ -1994,7 +1995,7 @@ static void dfix_clean(void)
     char buf[16384]; DWORD rd = 0; ReadFile(h, buf, sizeof(buf) - 1, &rd, NULL); CloseHandle(h); buf[rd] = 0;
     for (char *ctx = NULL, *ln = strtok_s(buf, "\r\n", &ctx); ln; ln = strtok_s(NULL, "\r\n", &ctx)) {
         unsigned long sz = 0; char rel[160] = "";
-        if (sscanf(ln, "%lu %159s", &sz, rel) != 2 || strstr(rel, "..") || strncmp(rel, "models/", 7)) continue;
+        if (sscanf(ln, "%lu %159s", &sz, rel) != 2 || strstr(rel, "..") || (strncmp(rel, "models/", 7) && strncmp(rel, "sprites/", 8))) continue;
         wchar_t w[200], p[MAX_PATH]; if (!MultiByteToWideChar(CP_UTF8, 0, rel, -1, w, 200)) continue;
         for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
         _snwprintf(p, MAX_PATH, L"%s\\cstrike_downloads\\%s", g_dir, w); p[MAX_PATH - 1] = 0;
@@ -2015,11 +2016,12 @@ static int dfix_scan(const wchar_t *path, char names[][100], int nn, int cap)
         for (DWORD i = 0; i + 1 < rd; i++) b[i] = (unsigned char)((d[i] >> sh) | (d[i + 1] << (8 - sh)));
         DWORD L = rd - 1;
         for (DWORD i = 0; i + 7 < L; i++) {
-            if (memcmp(b + i, "models/", 7)) continue;
+            BOOL spr = !memcmp(b + i, "sprites/", 8);
+            if (!spr && memcmp(b + i, "models/", 7)) continue;
             DWORD j = i; char nm[100]; int k = 0;
             while (j < L && k < 98) { unsigned char c = b[j]; if (c >= 'A' && c <= 'Z') c += 32; if (!(isalnum(c) || strchr("_/.-", c))) break; nm[k++] = (char)c; j++; }
             nm[k] = 0;
-            if (k < 12 || strcmp(nm + k - 4, ".mdl") || strstr(nm, "..") || strstr(nm, "//")) continue;
+            if (k < 12 || strcmp(nm + k - 4, spr ? ".spr" : ".mdl") || strstr(nm, "..") || strstr(nm, "//")) continue;
             if (k > 5 && nm[k - 5] == 't' && strncmp(nm, "models/player/", 14) == 0) {   /* tashqi tekstura fayli (xxxT.mdl) - shart emas */
                 const char *sl = strrchr(nm, '/'); size_t bl = strlen(sl + 1); char dn[100]; lstrcpynA(dn, nm + 14, (int)sizeof(dn)); char *q = strchr(dn, '/');
                 if (q && (size_t)(q - dn) + 5 == bl) continue;
@@ -2060,12 +2062,14 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
         const char *nm = names[i], *src;
         if (dfix_exists(nm)) continue;
         const char *base = strrchr(nm, '/') + 1;
-        if (!strncmp(nm, "models/player/", 14)) src = "models\\player\\gign\\gign.mdl";
+        if (!strncmp(nm, "sprites/", 8)) src = "sprites\\laserbeam.spr";
+        else if (!strncmp(nm, "models/player/", 14)) src = "models\\player\\gign\\gign.mdl";
         else if (!strncmp(base, "v_", 2)) src = "models\\v_knife.mdl";
         else if (!strncmp(base, "p_", 2)) src = "models\\p_knife.mdl";
         else src = "models\\w_backpack.mdl";
         wchar_t sp[MAX_PATH], w[200], dp[MAX_PATH];
         _snwprintf(sp, MAX_PATH, L"%s\\cstrike\\%S", g_dir, src); sp[MAX_PATH - 1] = 0;
+        if (GetFileAttributesW(sp) == INVALID_FILE_ATTRIBUTES) { _snwprintf(sp, MAX_PATH, L"%s\\valve\\%S", g_dir, src); sp[MAX_PATH - 1] = 0; }
         if (!MultiByteToWideChar(CP_UTF8, 0, nm, -1, w, 200)) continue;
         for (wchar_t *q = w; *q; q++) if (*q == '/') *q = '\\';
         _snwprintf(dp, MAX_PATH, L"%s\\%s", dl, w); dp[MAX_PATH - 1] = 0;

@@ -1607,7 +1607,7 @@ function demoFix(model) {
   var nm = DEM_LAST.n && now() - DEM_LAST.t < 3600000 ? DEM_LAST.n : '', key = nm || '*', nat = DEM_LAST.nat;
   if (now() - DFIX.t < 8000) return;                 // bitta xato bir necha qatorda keladi
   if (DFIX.n !== key) { DFIX.n = key; DFIX.k = 0; }
-  if (DFIX.k >= 2) { toast(T('dm_fixfail'), 7000); return; }
+  if (DFIX.k >= 3) { toast(T('dm_fixfail'), 7000); return; }
   DFIX.k++; DFIX.t = now(); DFIX.on = true;
   demoLog('dfix ' + DFIX.k + ' ' + model);
   cmd('disconnect');                                 // "Automatic connection retry" - serverga ulanib ketmasin
