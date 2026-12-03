@@ -1637,7 +1637,7 @@ function demoConsole(txt) {
 function demoConLine(txt) {
   if (!DEMO_PLAY) return;
   if (/X CLIENT|demo|Playing|Completed|\]/i.test(txt)) demoLog(txt);
-  var m = /^\s*X CLIENT demo: (?:([\d.]+)x|pauza)/.exec(txt);
+  var m = /^\s*X CLIENT demo ?: ?(?:([\d.]+) ?x|pauza)/.exec(txt);   // o'yin echo dagi ":" ni alohida so'z qiladi: "X CLIENT demo : 2x"
   if (m) {
     if (DEMO_PZ_PANEL) return;
     if (m[1]) { var sp = +m[1], i = DEMO_SP.indexOf(sp); if (i >= 0) DEMO_SPD = i; DEMO_PAUSE = false; dcRate(sp); }

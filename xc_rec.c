@@ -2131,8 +2131,10 @@ static void db_line(char *ln)
         ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; return;
     }
     if (!g_db.on) return;
-    if ((p = strstr(ln, "X CLIENT demo: "))) {
-        p += 15;
+    if ((p = strstr(ln, "X CLIENT demo")) && strncmp(ln, "[X CLIENT]", 10)) {   /* o'yin echo dagi ":" ni alohida so'z qiladi: "X CLIENT demo : 2x" (1.0.209) */
+        p += 13; while (*p == ' ') p++;
+        if (*p != ':') return;
+        p++; while (*p == ' ') p++;
         if (!strncmp(p, "pauza", 5)) { db_commit(); g_db.pause = TRUE; }
         else { float r = (float)atof(p); if (r > 0 && r <= 16) { db_commit(); g_db.rate = r; g_db.pause = FALSE; } }
         return;
