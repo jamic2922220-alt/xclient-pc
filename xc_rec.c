@@ -2153,7 +2153,7 @@ static LRESULT CALLBACK db_kbd(int code, WPARAM w, LPARAM l)
     if (code == HC_ACTION && g_db_hk_on) {
         KBDLLHOOKSTRUCT *k = (KBDLLHOOKSTRUCT *)l;
         if (!(k->flags & LLKHF_INJECTED)) {
-            WORD to = k->vkCode == VK_SPACE ? VK_F6 : k->vkCode == VK_UP ? VK_F8 : k->vkCode == VK_DOWN ? VK_F7 : k->vkCode == VK_RIGHT ? VK_F4 : k->vkCode == VK_LEFT ? VK_F3 : k->vkCode == VK_END ? VK_F2 : 0;
+            WORD to = k->vkCode == VK_SPACE ? VK_F6 : k->vkCode == VK_UP ? VK_F8 : k->vkCode == VK_DOWN ? VK_F7 : k->vkCode == VK_RIGHT ? VK_F4 : k->vkCode == VK_LEFT ? VK_F3 : (k->vkCode == VK_END || k->vkCode == VK_ESCAPE) ? VK_F2 : 0;   /* ESC ham - demodan chiqish (o'yinchilar so'rovi, 1.0.208) */
             if (to) {
                 INPUT in; ZeroMemory(&in, sizeof(in)); in.type = INPUT_KEYBOARD;
                 in.ki.wScan = (WORD)MapVirtualKeyW(to, 0 /* MAPVK_VK_TO_VSC */); in.ki.dwFlags = KEYEVENTF_SCANCODE | ((w == WM_KEYUP || w == WM_SYSKEYUP) ? KEYEVENTF_KEYUP : 0);
@@ -2197,8 +2197,8 @@ static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         }
         SelectObject(dc, fs); SetTextColor(dc, RGB(150, 156, 172));
         BOOL ru = !strcmp(g_lang, "ru");
-        const wchar_t *hint = ru ? L"Пробел — пауза     ← → — 10 с     ↑ ↓ — скорость     END — выход"
-                                 : L"Probel — pauza     ← → — 10 s     ↑ ↓ — tezlik     END — chiqish";
+        const wchar_t *hint = ru ? L"Пробел — пауза     ← → — 10 с     ↑ ↓ — скорость     ESC — выход"
+                                 : L"Probel — pauza     ← → — 10 s     ↑ ↓ — tezlik     ESC — chiqish";
         RECT hr = { 0, cy * 2 - (int)(4 * k), W, (int)(60 * k) }; DrawTextW(dc, hint, -1, &hr, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
         {   /* F10 - shu demoni MP4 qilib yozish: sifat va papka (menyu > Sozlamalar > Demo da o'zgartiriladi) */
             wchar_t vd[MAX_PATH] = L"", ln[MAX_PATH + 160];

@@ -1547,7 +1547,7 @@ function demoPlay(nm) {
   DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
   DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
   DEM_LAST = { n: nm, t: now(), nat: false };
-  cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
+  cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, ESC chiqish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
   demoCdbg(true);                                    // launcher paneli "Playing demo from" ni qconsole.log dan o'qiydi
   cmd('playdemo "' + nm + '"');
