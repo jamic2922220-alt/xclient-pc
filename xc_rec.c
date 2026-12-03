@@ -2100,7 +2100,7 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
 /* ---- Demo paneli (boshqa sborkalardagidek, o'yinchi videosi): pastda o'rtada - pauza/ijro belgisi, vaqt, chiziq, tezlik,
  * "Probel - pauza, chap/o'ng - 10 s, tepa/past - tezlik". Menyu (CEF) o'yin ustida shaffof bo'la olmaydi, shuning uchun
  * panelni launcher chizadi (REC belgisidek: fokusni olmaydi, sichqonchani o'tkazadi). Holatni o'yin konsolidan biladi:
- * o'yin -condebug bilan ochiladi, konsol cstrike\qconsole.log ga yoziladi - "Playing demo from", menyu tugmalarining
+ * menyu demo paytida "condebug" ni yoqadi (1.0.206 gacha -condebug doim edi - serverga kirishda qotirardi), konsol cstrike\qconsole.log ga yoziladi - "Playing demo from", menyu tugmalarining
  * aks-sadolari ("X CLIENT demo: 2x", "pauza", "[X CLIENT] demo seek 125"), "Completed demo" va h.k. ---- */
 typedef struct { BOOL on, pause, ui; float el, rate; DWORD rt, len, seek_t, start_t; } DBar;
 static DBar g_db;
@@ -2231,7 +2231,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
     wchar_t lg[MAX_PATH], lg2[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0;
     _snwprintf(lg2, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg2[MAX_PATH - 1] = 0;
     ZeroMemory(&g_db, sizeof(g_db));
-    g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
+    /* klaviatura kuzatuvchisi faqat demo paytida (pastda): butun o'yin davomida turishi har bosishni shu oqim orqali o'tkazardi */
     WNDCLASSW wc = { 0 }; wc.lpfnWndProc = db_proc; wc.hInstance = GetModuleHandleW(NULL); wc.lpszClassName = L"XCDemoBar"; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassW(&wc);
     g_db_w = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT, wc.lpszClassName, L"", WS_POPUP, 0, 0, 10, 10, NULL, NULL, wc.hInstance, NULL);
@@ -2263,6 +2263,8 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
             }
             CloseHandle(f);
         }
+        if (g_db.on && !g_db_hk) g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
+        else if (!g_db.on && g_db_hk) { InterlockedExchange(&g_db_hk_on, 0); UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
         HWND g = game_window();
         BOOL want = g_db.on && !g_db.ui && g && GetForegroundWindow() == g && !IsIconic(g);
         InterlockedExchange(&g_db_hk_on, want ? 1 : 0);
@@ -2279,7 +2281,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
     InterlockedExchange(&g_db_hk_on, 0);
     if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
-    if (g_db_n || !g_db_log) { _snprintf(g_probx, sizeof(g_probx), "bar_log=%d_demos=%d_shown=%d", g_db_log, g_db_n, g_db_shown); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
+    if (g_db_n) { _snprintf(g_probx, sizeof(g_probx), "bar_log=%d_demos=%d_shown=%d", g_db_log, g_db_n, g_db_shown); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
     CloseHandle(proc);
     return 0;
 }

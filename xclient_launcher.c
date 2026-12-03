@@ -2932,7 +2932,7 @@ static BOOL run_game(void)
     remove_old_ui();
     dfix_clean();                                  /* demo uchun qo'yilgan vaqtinchalik modellar qolib ketmasin */
     { wchar_t lg[MAX_PATH]; _snwprintf(lg, MAX_PATH, L"%s\\cstrike\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg);
-      _snwprintf(lg, MAX_PATH, L"%s\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg); }   /* -condebug har ochilishda yangidan (o'sib ketmasin) */
+      _snwprintf(lg, MAX_PATH, L"%s\\qconsole.log", g_dir); lg[MAX_PATH - 1] = 0; DeleteFileW(lg); }   /* qconsole.log har ochilishda yangidan. -condebug endi yo'q: u har konsol qatorida faylni ochib-yopardi - serverga kirishda o'yin qotardi (1.0.206). Menyu "condebug" ni faqat demo paytida yoqadi */
     clear_menu_cache();
     apply_theme_dir(L"");
     fix_override_bg();
@@ -3088,7 +3088,7 @@ static BOOL run_game(void)
         if (sf) { fprintf(sf, "// X CLIENT: odatiy holat\ncl_minmodels 0\nr_dynamic 1\n"); fclose(sf); }
         ini_set_int(L"safeu", 0); ini_set_int(L"safefx", 1); safe = 2;
     }
-    _snwprintf(cmd, 1024, L"\"%s\" -game cstrike%s%s -noforcemparms -noforcemaccel -condebug +exec xclient_launcher.cfg%s", exe, vid, o_stretch ? L" -stretchaspect" : L"", safe ? L" +exec xclient_safe.cfg" : L"");
+    _snwprintf(cmd, 1024, L"\"%s\" -game cstrike%s%s -noforcemparms -noforcemaccel +exec xclient_launcher.cfg%s", exe, vid, o_stretch ? L" -stretchaspect" : L"", safe ? L" +exec xclient_safe.cfg" : L"");
     if (g_join[0] && wcslen(cmd) + wcslen(g_join) + 12 < 1024) { wcscat(cmd, L" +connect "); wcscat(cmd, g_join); g_join[0] = 0; }   /* Telegram bot "Kirish" (xclient://connect/IP:PORT) */
     STARTUPINFOW si = { sizeof(si) };
     PROCESS_INFORMATION pi;

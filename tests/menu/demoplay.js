@@ -9,12 +9,17 @@ const { page } = require('./lib');
     const ex = window.nextclient.exec;
     window.nextclient.exec = (c) => { ex(c); c = String(c);
       /* o'yin: echo matnini konsolga chiqaradi (bo'laklab) - setTimeout bilan, o'yindagidek keyingi kadrda */
-      const m = /^echo (.*)$/s.exec(c.trim()); if (m) setTimeout(() => window.emit(m[1] + '\n'), 5); };
+      const m = /^echo (.*)$/s.exec(c.trim()); if (m) setTimeout(() => window.emit(m[1] + '\n'), 5);
+      /* dvigatel: "condebug" - almashtirgich, javob yozadi */
+      if (c.trim() === 'condebug') { window.CD = !window.CD; window.CDN = (window.CDN || 0) + 1; const st = window.CD; setTimeout(() => window.emit('condebug ' + (st ? 'enabled' : 'disabled') + '\n'), 5); } };
   });
   const has = (re) => p.evaluate((s) => window.LOG.some(x => new RegExp(s).test(x)), re.source);
   const clear = () => p.evaluate(() => { window.LOG = []; });
+  ok(!(await p.evaluate(() => window.CDN)), 'oddiy o\'yinda konsol faylga yozilmaydi (condebug yo\'q - serverga kirishda qotmasin)');
   await p.evaluate(() => window.emit('Playing demo from UZBARENA__de_dust2_1.dem.\n'));
   await p.waitForTimeout(800);
+  ok(await p.evaluate(() => window.CD === true && window.CDN === 1), 'demo boshlandi - condebug yoqildi (bir marta)');
+  ok(await has(/^echo \[X CLIENT\] Playing demo from UZBARENA__de_dust2_1\.$/), 'launcherga demo nomi qayta aytildi');
   ok(await has(/^bind F6 xcd_p/), 'demo tanildi - F6 (probel) bog\'landi');
   ok(await has(/^bind F4 /) && await has(/^bind F3 /) && await has(/^bind F2 xcd_stop/), 'F2/F3/F4 (END, chap, o\'ng) bog\'landi');
   ok(!(await has(/^unbind F6/)), 'demo boshlanishi bilan o\'chib qolmadi');
@@ -44,6 +49,8 @@ const { page } = require('./lib');
   await p.evaluate(() => window.emit('[X CLIENT] demo stop\n'));
   await p.waitForTimeout(500);
   ok(await has(/^bind SPACE \+jump/) && await has(/^unbind F2/), 'END - demo tugadi, tugmalar asliga qaytdi');
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.CD === false), 'demo tugadi - condebug o\'chdi (' + await p.evaluate(() => window.CDN) + ' marta bosildi)');
   ok(!errs.length, 'JS xatolari yo\'q ' + errs.join(' | '));
   console.log(fail ? 'FAIL demoplay (' + fail + ')' : 'PASS demoplay');
   await b.close(); process.exit(fail ? 1 : 0);

@@ -1507,6 +1507,20 @@ function voiceWarm() {
  * tugagach (yoki serverga ulanganda) host_framerate 0 va o'yinchining tugmalari qaytariladi - onlayn o'yinga ta'sir qilmasin. */
 var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END', 'F2', 'F3', 'F4'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
 var DEMO_SP = [0.25, 0.5, 1, 2, 4, 8];
+/* konsolni qconsole.log ga yozish (launcher demo panelini shundan chizadi) - FAQAT demo paytida. Launcher 1.0.199-205 o'yinni
+ * -condebug bilan ochardi: dvigatel har konsol bo'lagida faylni ochib-yopadi, serverga kirishda minglab qator - o'yin qotardi.
+ * "condebug" - almashtirgich; javobi ("condebug enabled/disabled") bo'yicha haqiqiy holatni tekshiramiz */
+var CDBG = { want: false, on: false, n: 0 }, CDBG_T = '';
+function demoCdbg(on) {
+  CDBG.want = on; CDBG.n = 0;
+  if (CDBG.on !== on) { CDBG.on = on; cmd('condebug'); }
+}
+function cdbgConsole(txt) {
+  CDBG_T = (CDBG_T + txt).slice(-60);
+  var m = /condebug (enabled|disabled)/.exec(CDBG_T); if (!m) return;
+  CDBG_T = ''; CDBG.on = m[1] === 'enabled';
+  if (CDBG.on !== CDBG.want && CDBG.n++ < 2) { CDBG.on = CDBG.want; cmd('condebug'); }
+}
 function demoPlay(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
   DEMO_LOG = []; demoLog('play ' + nm);
@@ -1519,6 +1533,7 @@ function demoPlay(nm) {
   DEM_LAST = { n: nm, t: now(), nat: false };
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, END to\'xtatish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
+  demoCdbg(true);                                    // launcher paneli "Playing demo from" ni qconsole.log dan o'qiydi
   cmd('playdemo "' + nm + '"');
   setTimeout(function () { if (DEMO_PLAY && uiShown()) cmd('cancelselect'); }, 500);
 }
@@ -1697,7 +1712,8 @@ function demoRedirect(nm) {
   if (!nm) return;
   cmd('hideconsole');
   if (!DEMO_PLAY) DEMO_RST_T = now();               // CS pleyeri demoni ochishda "Disconnected. Demo playback stopped." yozadi - demo davom etadi, tugash emas
-  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; cmd('cl_filterstuffcmd 1'); demoBinds(); }
+  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; cmd('cl_filterstuffcmd 1'); demoBinds();
+    demoCdbg(true); cmd('echo [X CLIENT] Playing demo from ' + (nm === '?' ? '' : nm) + '.'); }   // demo allaqachon boshlangan - launcherga nomini qayta aytamiz
   if (uiShown()) demoShow();
 }
 /* demo paytida menyu "ko'rsat" dedi (sichqoncha qimirladi / tugma bosildi). NextClient menyusi shaffof emas - demo ustida oq/qora
@@ -1756,6 +1772,7 @@ function demoEnd(why) {
   var wasNat = DEMO_NATIVE; DEMO_NATIVE = false; document.documentElement.className = document.documentElement.className.replace(/\s*xc-dnat\b/g, '');
   if (DEMO_PLAY && DEMO_LOG.length && PCID) { demoLog('end ' + why); api('prob', { k: 'demo_dbg', d: PCID, x: DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {}); DEMO_LOG = []; DEMO_LOG_T = 0; }
   if (DEMO_PLAY) cmd('echo [X CLIENT] demo tugadi: ' + (why || '?'));
+  if (CDBG.want || CDBG.on) demoCdbg(false);          // "demo tugadi" faylga yozilgach - konsol yozuvi o'chadi
   cmd('host_framerate 0');
   cmd('cl_filterstuffcmd 0');                        // demo uchun yoqilgan edi - qolib ketsa serverlar menyusining bandlari ishlamaydi
   if (!DEMO_PLAY) return;
@@ -1946,7 +1963,7 @@ var MYNAME = '', CONLOG = [];
 var CON_N = 0, CON_K = 0;   // tashxis: konsoldan nechta qator keldi, nechtasi kill deb tanildi (stat bilan serverga)
 function onConsole(txt) {
   txt = String(txt || ''); CON_N++;
-  spwConsole(txt); rejConsole(txt); demoConsole(txt);
+  spwConsole(txt); rejConsole(txt); demoConsole(txt); cdbgConsole(txt);
   CONLOG.push(txt); if (CONLOG.length > 400) CONLOG.shift();
   joinLine(txt);
   var r = /Recording to (\S+?)(?:\.dem)?\.?\s*$/i.exec(txt);
