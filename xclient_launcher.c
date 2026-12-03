@@ -2864,8 +2864,13 @@ static void demo_run_hl(void)
 static unsigned g_stx_w = 0, g_stx_h = 0;
 static DWORD WINAPI stx_thread(LPVOID arg)
 {
-    HANDLE proc = (HANDLE)arg; BOOL was = FALSE; int done = 0;
+    HANDLE proc = (HANDLE)arg; BOOL was = FALSE; int done = 0; HWND pfg = NULL; DWORD t0 = GetTickCount(), chk_t = 0;
     while (WaitForSingleObject(proc, 700) == WAIT_TIMEOUT) {
+        /* videorejimni so'rash (EnumDisplaySettings) - drayver chaqiruvi: o'yin davomida 0.7 s da bir so'ralsa mikro-qotish beradi.
+         * Faqat o'yin ochilgandan keyingi 90 s da va oynalar almashgandan (Alt+Tab) keyin 15 s davomida tekshiramiz (1.0.207) */
+        HWND fg = GetForegroundWindow(); DWORD t = GetTickCount();
+        if (fg != pfg) { pfg = fg; chk_t = t; }
+        if (t - t0 > 90000 && t - chk_t > 15000) continue;
         DEVMODEW dm; ZeroMemory(&dm, sizeof(dm)); dm.dmSize = sizeof(dm);
         if (!EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &dm)) continue;
         BOOL is = dm.dmPelsWidth == g_stx_w && dm.dmPelsHeight == g_stx_h;

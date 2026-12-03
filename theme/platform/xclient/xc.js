@@ -1499,7 +1499,7 @@ function startRecord(delay) {
 /* mikrofon: birinchi bosishda o'yin ovoz yozish qurilmasini ochadi - ba'zi kompyuterlarda 2-3 soniya qotadi.
  * Serverga kirgach (xarita yuklangach) qurilmani bir marta oldindan ochib qo'yamiz - gapirganda qotmaydi. */
 function voiceWarm() {
-  if (!S || S.voice === 0 || S.micwarm === 0) return;
+  if (!S || S.voice === 0 || S.micwarm2 !== 1) return;   // standart o'chiq (10212400): ochish ko'p kompyuterda serverga kirgandan 20 s keyin 2-3 s qotirardi
   setTimeout(function () { if (CONNECTED && !uiShown()) { cmd('+voicerecord'); setTimeout(function () { cmd('-voicerecord'); }, 120); } else if (CONNECTED) setTimeout(voiceWarm, 15000); }, 20000);
 }
 /* Demo ko'rish boshqaruvi: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik. Tezlik host_framerate bilan
@@ -1938,6 +1938,7 @@ function onConnectEvt(addr, inGame) {
 }
 function onDisconnectEvt() {
   var was = CONNECTED;
+  hitchSend();
   if (JOIN && now() - JOIN.t > 1500) joinAbort();
   if (LOCAL_ON || (BOT_SESS && !CONNECTED)) { LOCAL_ON = false; BOT_SESS = null; BOT_PEND = null; if (AIMT) { if (AIMT.t0) aimtEnd(); AIMT = null; } fxClass(); sparks(); if (!was) return; }   // botlar bilan mashq tugadi
   gpEnd();
@@ -1964,6 +1965,7 @@ var CON_N = 0, CON_K = 0;   // tashxis: konsoldan nechta qator keldi, nechtasi k
 function onConsole(txt) {
   txt = String(txt || ''); CON_N++;
   spwConsole(txt); rejConsole(txt); demoConsole(txt); cdbgConsole(txt);
+  if (/\S/.test(txt)) HITCH_LAST = txt;
   CONLOG.push(txt); if (CONLOG.length > 400) CONLOG.shift();
   joinLine(txt);
   var r = /Recording to (\S+?)(?:\.dem)?\.?\s*$/i.exec(txt);
@@ -2777,7 +2779,7 @@ function openAvatars() {
 var DEF = {
   name: '', tag: 'X CLIENT | ', net: 'fast', aimnet: 1, dl: 1, spray: 1, mp3off: 0, hand: 1, fastsw: 1, aws: 1, buykeys: 0, queue: 1, reconn: 1, rest: 0, demo: 0, dmig: 0, dmig2: 0,
   sens: 2.5, zoom: 1.2, raw: 1, filter: 0, inv: 0,
-  vol: 0.8, mus: 0.4, voice: 1, vscale: 1, mute: 1, micwarm: 1, micfix: 0,
+  vol: 0.8, mus: 0.4, voice: 1, vscale: 1, mute: 1, micwarm2: 0, micfix: 0,
   fps: 100, showfps: 0, uisnd: 1, uics: 0, uimig: 0, ultra: 0, ann: 1, gamma: 2.6, bright: 2, fov: 90, vmfov: 90, hor: 1, vsync: 0, dyn: 1, decals: 1000,
   xp: 'pro', xt: 0, xs: 'small', xc: '50 250 50', xtr: 0, xdyn: 0, xthick: 1, xgap: 3, xout: 0, netg: 0, hs: 1, radar: 1, cid: 1, nover: 1, dmax: 5,
   rscale: 115, ropac: 100, rnames: 0, rhp: 0, rmode: 1, rround: 1, rrot: 1, rmap: 0.8,
@@ -3568,6 +3570,22 @@ function diagText() {
   L.push('Sozlamalar: ' + (o.join(' · ') || 'o\'qib bo\'lmadi'));
   return L.join('\n');
 }
+/* ---- o'yin paytidagi qotishlar: menyu (CEF) o'yin kadrlari bilan birga ishlaydi - 250 ms li taymer kechiksa, o'yin ham qotgan.
+ * Har qotish (0.5 s+): serverga kirgandan necha soniya o'tib, necha ms, oldin konsolda nima bo'lgan. Serverdan chiqqanda - admin > Muammolar */
+var HITCH = null, HITCH_N = 0, HITCH_LAST = '';
+setInterval(function () {
+  var t = now();
+  if (!CONNECTED || DEMO_PLAY || !playing()) { HITCH_LAST = ''; if (HITCH) HITCH.lt = t; return; }
+  if (!HITCH || HITCH.ip !== CONNECTED) HITCH = { ip: CONNECTED, t0: t, lt: t, a: [], max: 0 };
+  var gap = t - HITCH.lt - 250; HITCH.lt = t;
+  if (gap >= 500) { HITCH.max = Math.max(HITCH.max, gap); if (HITCH.a.length < 12) HITCH.a.push(Math.round((t - HITCH.t0) / 1000) + 's:' + gap + 'ms' + (HITCH_LAST ? '(' + HITCH_LAST.replace(/\s+/g, ' ').slice(0, 40) + ')' : '')); }
+}, 250);
+function hitchSend() {
+  var h = HITCH; HITCH = null;
+  if (!h || !h.a.length || h.max < 700 || HITCH_N >= 3 || !PCID) return;
+  HITCH_N++;
+  api('prob', { k: 'hitch', d: PCID, x: ('max=' + h.max + ' dur=' + Math.round((now() - h.t0) / 1000) + 's mic=' + (S && S.micwarm2 ? 1 : 0) + ' | ' + h.a.join(' ')).slice(0, 900) }, function () {});
+}
 /* ---- menyu tezligi: ochilish vaqti, eng katta qotish, menyu FPS - sessiyada bir marta (admin panel > Tezlik) ---- */
 var PERF = { t0: 0, load: 0, lag: 0, fps: 0, sent: false };
 function perfStart() {
@@ -3732,7 +3750,7 @@ var PANES = {
   },
   sound: function () {
     return '<div class="pane l"><div class="ph2">' + esc(T('so_title')) + '</div>' + sl('vol', 'so_vol', 0, 1, 0.05) + sl('mus', 'so_mus', 0, 1, 0.05) + sl('vscale', 'so_vscale', 0, 2, 0.1) + '</div>' +
-      '<div class="pane r"><div class="ph2">&nbsp;</div>' + tg('voice', 'so_voice') + tg('micwarm', 'so_micwarm', 'so_micwarm2') + tg('micfix', 'so_micfix', 'so_micfix2') + tg('loop', 'so_loop') + tg('mute', 'so_mute') + tg('uisnd', 'so_ui', 'so_ui2') +
+      '<div class="pane r"><div class="ph2">&nbsp;</div>' + tg('voice', 'so_voice') + tg('micwarm2', 'so_micwarm', 'so_micwarm2') + tg('micfix', 'so_micfix', 'so_micfix2') + tg('loop', 'so_loop') + tg('mute', 'so_mute') + tg('uisnd', 'so_ui', 'so_ui2') +
       '<div class="ph2 m">' + esc(T('so_q')) + '</div>' + tg('hisnd', 'so_hi') + tg('steps', 'so_steps', 'so_steps2') + seg('mixa', 'so_mix', [[0.1, 'so_mix2'], [0.15, 'so_mix3']]) + '</div>';
   },
   video: function () {
