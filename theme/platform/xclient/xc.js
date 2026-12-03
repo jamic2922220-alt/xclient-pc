@@ -1613,6 +1613,9 @@ function demoConLine(txt) {
     else { DEMO_PAUSE = true; dcRate(0); }
     return;
   }
+  /* faqat qator BOSHIDA: menyu yuborgan buyruqlar ham konsolda chiqadi ("[X CLIENT menyu] alias xcd_stop \"...echo [X CLIENT] demo stop...\"") -
+   * 10211900 da shu sabab demo boshlanishi bilan "tugadi" deb tugmalar o'chirilardi ("hech qaysi ishlamay qoldi") */
+  if (/^\s*\[X CLIENT\] demo stop\s*$/.test(txt)) { demoEnd('demo stop'); return; }
   var sk = /^\s*\[X CLIENT\] demo (fwd|back)\s*$/.exec(txt);
   if (sk) demoSeek(dcNow() + (sk[1] === 'fwd' ? 10 : -10));
 }
@@ -1939,7 +1942,6 @@ function onConsole(txt) {
   /* konsol qatorlari bo'laklab keladi ("Playing demo from " + nom + ".") - CS pleyeri oynasidan tanlangan demo shu sababli
    * tanilmay, menyu demo ustida qolardi (10211400 skrinshoti). Oxirgi matnni yig'ib qidiramiz */
   DEMO_TAIL = (DEMO_TAIL + txt).slice(-600);
-  if (DEMO_PLAY && /\[X CLIENT\] demo stop/.test(DEMO_TAIL + txt)) { DEMO_TAIL = ''; demoEnd('demo stop'); }   // END (bo'laklab kelsa ham)
   var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
   if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pdt[1]); }
   /* zaxira: "Playing demo from" kelmasa ham - demo yuklandi (nomi noma'lum: orqaga o'tkazish ishlamaydi, oldinga - ha) */

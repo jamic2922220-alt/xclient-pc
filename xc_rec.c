@@ -2097,6 +2097,10 @@ static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
 static void db_line(char *ln)
 {
     DWORD t = GetTickCount(); char *p;
+    /* faqat qator boshidagi belgilar: menyu yuborgan buyruqlar ham konsolga chiqadi ("[X CLIENT menyu] alias xcd_5 \"...echo X CLIENT demo: 8x\"",
+     * "...echo [X CLIENT] demo stop...") - 1.0.199-203 da panel shulardan noto'g'ri tezlik olib, darhol yopilardi */
+    while (*ln == ' ' || *ln == '\t' || *ln == '\r') ln++;
+    if (!strncmp(ln, "[X CLIENT menyu]", 16) || ln[0] == ']') return;
     if ((p = strstr(ln, "Playing demo from "))) {
         if (g_db.on && t - g_db.seek_t < 5000) return;              /* orqaga o'tkazish: menyu demoni boshidan ochib tez o'tkazadi */
         char nm[200]; lstrcpynA(nm, p + 18, sizeof(nm));
