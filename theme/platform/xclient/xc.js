@@ -484,6 +484,7 @@ function loadOpts() {
     if (r.o.cpuhi && now() / 1000 - r.o.cpuhi < 3 * 86400 && DB.cpuhi !== r.o.cpuhi && !(S && S.lowgfx)) { var ch = r.o.cpuhi; setTimeout(function () { cpuHiOffer(ch, 0); }, 9000); }   // oxirgi o'yinda kompyuter kuchi yetmadi
     if (r.o.hw) { HW = r.o.hw; if (r.o.os) HW.os = r.o.os; if (DB.fx == null && hwClass() === 'weak') { DB.fx = 0; persist(); sparks(); api('prob', { k: 'menu_lite', d: PCID || '' }, function () {}); } }   // kuchsiz kompyuter - yengil menyu
     nativeFix();                                   // HW dan keyin (kuchsiz kompyuterni bilish uchun)
+    lagResUndo();
     heroLoad();
     if (!DB.lang && /^(ru|uz|en)$/.test(r.o.ilang || '')) { DB.lang = r.o.ilang; setLang(DB.lang); persist(); }   // o'rnatishda tanlangan til
     var rt = OPTS.rsk ? 1 : 0;                   // radar foni launcherda (1.0.91+); cl_radartype unga mos bo'lsin (qora fonlar - to'liq radar)
@@ -3196,6 +3197,17 @@ function applyStyle(id) {
   E.xp = presetOf(E); showSetTab('tools'); toast(T('st_ok'), 4000);
 }
 /* ---- kompyuter quvvati (XClient.exe aniqlaydi) ---- */
+/* alohida (diskret) videokarta: AMD Radeon RX/R9, NVIDIA GTX/RTX va h.k. - o'lchamni kamaytirish FPS bermaydi, faqat xiralashtiradi */
+function gpuDiscrete() { return /radeon (rx|r9|r7 [0-9]{3}|pro|vii)|geforce (gtx|rtx)|\bgtx\b|\brtx\b|quadro|arc a[0-9]/i.test(HW && HW.gpu || '') && !/intel.*(hd|uhd|iris)/i.test(HW && HW.gpu || ''); }
+/* "Lagni tuzatish (kuchli)" avval kuchli videokartali kompyuterda ham o'lchamni 1280x720 ga tushirardi - o'yin va launcher xira
+ * (o'yinchi: "qanaqa razmer bo'lsa ham tiniq bo'lsin"). Bunday kompyuterda bir marta asliga - monitor o'lchamiga qaytaramiz */
+function lagResUndo() {
+  if (!PCID || !OPTS || !OPTS.resl || DB.lagresu || !gpuDiscrete()) return;
+  DB.lagresu = 1; DB.lagres = ''; persist();
+  OPTS.res = ''; OPTS.resx = 0; OPTS.resl = 0;
+  api('opts_set', { d: PCID, o: JSON.stringify(OPTS) }, function (r) { if (r && r.ok) vidCmd('opt', '', null, false); });
+  setTimeout(function () { toast(T('lr_undo'), 9000); }, 3000);
+}
 function hwClass() {
   if (!HW) return 'mid';
   var weakGpu = /intel.*(hd|gma|uhd)|sis |via |radeon.*(hd [2-5]|x[0-9])|geforce (6|7|8|9|2[0-9]{2}) /i.test(HW.gpu || '');
@@ -4390,7 +4402,7 @@ function lagFix(strong) {
   if (strong) {
     S.ultra = 1; S.detail = 0; S.shadows = 0; S.hdm = 0; S.hdmx = 1; S.lowgfx = 1; S.fps = 100;
     var m = /^(\d+)x(\d+)$/.exec(OPTS.res || OPTS.scr || '');
-    if (m && +m[1] > 1280) { resTo = +m[1] / +m[2] > 1.5 ? '1280x720' : '1024x768'; OPTS.res = resTo; OPTS.resx = 1; OPTS.resl = 1; DB.lagres = resTo; }
+    if (m && +m[1] > 1280 && !gpuDiscrete()) { resTo = +m[1] / +m[2] > 1.5 ? '1280x720' : '1024x768'; OPTS.res = resTo; OPTS.resx = 1; OPTS.resl = 1; DB.lagres = resTo; }
   }
   DB.set = S; persist(); applySettings(S); cloudSave();
   if (PCID) { OPTS.tune = 1; OPTS.bgp = 1; OPTS.macc = 1; api('opts_set', { d: PCID, o: JSON.stringify(OPTS) }, function () {}); }
