@@ -1539,8 +1539,8 @@ function voiceWarm() {
 /* Demo ko'rish boshqaruvi: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik. Tezlik host_framerate bilan
  * (har kadr demo vaqtini belgilangan miqdorda suradi; 1/fps_max = oddiy tezlik). Tugmalar faqat demo paytida bog'lanadi,
  * tugagach (yoki serverga ulanganda) host_framerate 0 va o'yinchining tugmalari qaytariladi - onlayn o'yinga ta'sir qilmasin. */
-var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END', 'F2', 'F3', 'F4'], DEMO_CUR = '', DEMO_SPD = 2, DEMO_PAUSE = false;
-var DEMO_SP = [0.25, 0.5, 1, 2, 4, 8];
+var DEMO_END_T = 0, DEMO_PLAY = false, DEMO_KEYS = ['F6', 'F7', 'F8', 'F9', 'END', 'F2', 'F3', 'F4'], DEMO_CUR = '', DEMO_SPD = 3, DEMO_PAUSE = false;
+var DEMO_SP = [0.1, 0.25, 0.5, 1, 2, 4, 8], DEMO_1 = 3;   // 0.1x - juda sekin (o'yinchilar so'rovi); DEMO_1 - 1x ning o'rni
 /* konsolni qconsole.log ga yozish (launcher demo panelini shundan chizadi) - FAQAT demo paytida. Launcher 1.0.199-205 o'yinni
  * -condebug bilan ochardi: dvigatel har konsol bo'lagida faylni ochib-yopadi, serverga kirishda minglab qator - o'yin qotardi.
  * "condebug" - almashtirgich; javobi ("condebug enabled/disabled") bo'yicha haqiqiy holatni tekshiramiz */
@@ -1566,7 +1566,7 @@ function demoPlay(nm) {
   if (QUEUE_IP) stopQueue();                         // navbat demo paytida serverga ulab yubormasin
   cmd('cl_filterstuffcmd 1');                        // demo ichiga yozilgan server buyruqlari (connect/retry/disconnect) demoni yopmasin
   DB.dplay = { n: nm, t: now() }; persist();         // menyu sahifasi demo paytida qayta yuklansa ham holat saqlansin
-  DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = 2; DEMO_PAUSE = false;
+  DEMO_PLAY = true; DEMO_CUR = nm; DEMO_SPD = DEMO_1; DEMO_PAUSE = false;
   DEM_LAST = { n: nm, t: now(), nat: false };
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, ESC chiqish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
@@ -1594,8 +1594,8 @@ function demoBinds() {
       '; alias xcd_p xcd_pz; alias xcd_back xcd_' + i + '; echo X CLIENT demo: ' + sp[i] + 'x"');
   }
   cmd('alias xcd_pz "host_framerate 0.000001; volume 0; stopsound; alias xcd_p xcd_back; echo X CLIENT demo: pauza"');
-  cmd('xcd_2');
-  cmd('bind F6 xcd_p'); cmd('bind F7 xcd_dn'); cmd('bind F8 xcd_up'); cmd('bind F9 xcd_2');
+  cmd('xcd_' + DEMO_1);
+  cmd('bind F6 xcd_p'); cmd('bind F7 xcd_dn'); cmd('bind F8 xcd_up'); cmd('bind F9 xcd_' + DEMO_1);
   cmd('alias xcd_stop "host_framerate 0; echo [X CLIENT] demo stop; stopdemo; disconnect"'); cmd('bind END xcd_stop');
   /* boshqa sborkalardagidek: tepaga/pastga - tezroq/sekinroq, o'ngga/chapga - 10 soniya oldinga/orqaga, probel - pauza */
   cmd('bind UPARROW xcd_up'); cmd('bind DOWNARROW xcd_dn'); cmd('bind SPACE xcd_p');
@@ -1660,8 +1660,9 @@ function demoSeek(target) {
   /* yuklangandan keyin CS "Automatic connection retry" bilan demoni yana boshidan ochishi mumkin - 20 s davomida har "yuklandi" da qayta suramiz */
   var t0 = now(), done = false;
   var go = function () { clearTimeout(DEMO_SEEK_TM); if (!DEMO_PLAY) return; done = true; DEMO_RST_T = now(); dcReset(); ff(target); };
-  var me = DEMO_SEEK_GO = function () { if (now() - t0 > 20000) { DEMO_SEEK_GO = null; return; } clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_TM = setTimeout(go, 700); };
-  DEMO_SEEK_TM = setTimeout(function () { if (!done) go(); }, 8000);
+  /* "yuklandi" dan keyin demo o'zi ~3-4 s o'tib yura boshlaydi (hisobot: yuklandi 2.3 s, demo xabarlari 6.4 s) - surishni undan keyin */
+  var me = DEMO_SEEK_GO = function () { if (now() - t0 > 20000) { DEMO_SEEK_GO = null; return; } clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_TM = setTimeout(go, 4500); };
+  DEMO_SEEK_TM = setTimeout(function () { if (!done) go(); }, 12000);
   setTimeout(function () { if (DEMO_SEEK_GO === me) DEMO_SEEK_GO = null; }, 20500);
 }
 var DEMO_SEEK_GO = null;
@@ -1772,7 +1773,7 @@ function demoRedirect(nm) {
   if (!nm) return;
   cmd('hideconsole');
   if (!DEMO_PLAY) DEMO_RST_T = now();               // CS pleyeri demoni ochishda "Disconnected. Demo playback stopped." yozadi - demo davom etadi, tugash emas
-  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = 2; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; cmd('cl_filterstuffcmd 1'); demoBinds();
+  if (!DEMO_PLAY) { DEMO_LOG = []; DEMO_LOG_T = 0; demoLog('redir ' + nm); DEMO_PLAY = true; DEMO_CUR = nm; DEMO_PAUSE = false; DEMO_SPD = DEMO_1; DB.dplay = { n: nm, t: now() }; persist(); cmd('mp3 stop'); MUSIC_ON = false; cmd('cl_filterstuffcmd 1'); demoBinds();
     demoCdbg(true); cmd('echo [X CLIENT] Playing demo from ' + (nm === '?' ? '' : nm) + '.'); }   // demo allaqachon boshlangan - launcherga nomini qayta aytamiz
   if (uiShown()) demoShow();
 }
@@ -1945,7 +1946,7 @@ function demoCtl(c) {
   else if (c === 'p') { cmd('xcd_p'); DEMO_PAUSE = !DEMO_PAUSE; }
   else if (c === 'dn') { DEMO_SPD = Math.max(0, DEMO_SPD - 1); DEMO_PAUSE = false; cmd('xcd_' + DEMO_SPD); }
   else if (c === 'up') { DEMO_SPD = Math.min(DEMO_SP.length - 1, DEMO_SPD + 1); DEMO_PAUSE = false; cmd('xcd_' + DEMO_SPD); }
-  else if (c === 'n') { DEMO_SPD = 2; DEMO_PAUSE = false; cmd('xcd_2'); }
+  else if (c === 'n') { DEMO_SPD = DEMO_1; DEMO_PAUSE = false; cmd('xcd_' + DEMO_1); }
   if (curModal === 'mdSettings' && setTab === 'demo') showSetTab('demo');
 }
 function stopRecord() { clearTimeout(REC_TM); if (REC) { cmd('stop'); REC = ''; } }
