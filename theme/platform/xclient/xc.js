@@ -1654,8 +1654,13 @@ function demoSeek(target) {
   DEMO_RST_T = now();
   cmd('playdemo "' + demFile(String(DEMO_CUR).replace(/"/g, '')) + '"');
   DC.el = 0; DC.rt = 0; DC.rate = 0;
-  DEMO_SEEK_TM = setTimeout(function () { if (!DEMO_PLAY) return; dcReset(); ff(target); }, 2500);   // xarita yuklanishi
+  /* demo yuklanib bo'lgach suramiz ("Demo file completely loaded"): oldin 2.5 s kutilardi - sekin yuklanganda surish yuklanish paytiga
+   * to'g'ri kelib, demo boshida qolardi ("orqaga bossam demo boshiga qaytib qolayapti"). Qator kelmasa - 8 s dan keyin baribir */
+  var go = function () { clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_GO = null; if (!DEMO_PLAY) return; dcReset(); ff(target); };
+  DEMO_SEEK_GO = function () { clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_TM = setTimeout(go, 700); };
+  DEMO_SEEK_TM = setTimeout(go, 8000);
 }
+var DEMO_SEEK_GO = null;
 /* konsol matni so'zma-so'z bo'laklab keladi ("[X " + "CLIENT] " + "demo " + "fwd" - 10211900 hisoboti), shuning uchun to'liq
  * qatorni yig'ib tekshiramiz. Avval bo'lak tekshirilib, strelka (10 s) va tezlik aks-sadosi hech qachon tanilmasdi */
 var DCL = '';
@@ -1677,6 +1682,7 @@ function demoConLine(txt) {
   }
   /* faqat qator BOSHIDA: menyu yuborgan buyruqlar ham konsolda chiqadi ("[X CLIENT menyu] alias xcd_stop \"...echo [X CLIENT] demo stop...\"") -
    * 10211900 da shu sabab demo boshlanishi bilan "tugadi" deb tugmalar o'chirilardi ("hech qaysi ishlamay qoldi") */
+  if (DEMO_SEEK_GO && /Demo file completely loaded/i.test(txt)) { DEMO_SEEK_GO(); return; }
   if (/^\s*\[X CLIENT\] demo stop\s*$/.test(txt)) { demoEnd('demo stop'); return; }
   /* demo oxirigacha bordi: CS faqat "No demos listed with startdemos" yozadi ("Completed demo" emas). Konsol so'zma-so'z bo'laklab
    * keladi - butun qator bo'yicha. Tanilmasa menyu demo ketyapti deb ESC da menyuni yopib turardi (qora ekran) */
