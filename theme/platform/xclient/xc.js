@@ -1613,7 +1613,7 @@ var DBAR_TM = 0;
 function dbarSync() {
   clearTimeout(DBAR_TM);
   DBAR_TM = setTimeout(function () {
-    if (!PCID) return;
+    if (!PCID) { if (DEMO_PLAY) demoLog('dbar nopc'); return; }
     vidCmd('dbar', '', { ta: DEMO_PLAY ? (DC.rate ? 1 : 2) : 0, tb: Math.round((DC.rate || 0) * 100), tc: Math.round(dcNow()) }, true);
   }, 700);
 }
@@ -1882,6 +1882,7 @@ function vidCmd(c, n, extra, quiet) {
   var prm = { d: PCID, c: c, n: n || '' };
   if (extra) for (var ek in extra) if (extra.hasOwnProperty(ek)) prm[ek] = extra[ek];
   api('vcmd', prm, function (r) {
+    if (c === 'dbar' && DEMO_LOG.length < 59) demoLog('dbar ' + prm.ta + ' ' + (r.ok ? 'ok' : r.err || r.msg || '?'));   // tashxis: launcherga yetdimi
     if (!r.ok) { if (!quiet) toast(r.msg || 'Xato', 3500); return; }
     if (r.vids) OPTS.vids = r.vids;
     if (r.f11) OPTS.f11 = r.f11;

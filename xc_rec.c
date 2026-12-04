@@ -2108,7 +2108,7 @@ static HWND g_db_w = NULL;
 static int g_db_log = 0, g_db_n = 0, g_db_shown = 0;
 /* 1.0.210: menyu demo holatini sayt orqali ham aytadi ("dbar" buyrug'i, ~4 s kechikish). qconsole.log ga yozilmasa ham (ba'zi kompyuterlarda
  * menyu yoqqan condebug ishlamadi - panel chiqmas, strelkalar ishlamasdi) panel va tugmalar ishlaydi. Fayldan kelgan holat aniqroq - u bo'lsa shuni olamiz */
-static volatile LONG g_dx_seq = 0; static volatile LONG g_dx_st = 0, g_dx_rate = 100, g_dx_el = 0; static BOOL g_db_logon = FALSE;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
+static volatile LONG g_dx_seq = 0; static LONG g_db_lines = 0, g_db_pd = 0; static LONGLONG g_db_bytes = 0; static char g_db_lastl[80] = ""; static volatile LONG g_dx_st = 0, g_dx_rate = 100, g_dx_el = 0; static BOOL g_db_logon = FALSE;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
 static float db_now(void) { float e = g_db.el; if (!g_db.pause && g_db.rt) e += (GetTickCount() - g_db.rt) / 1000.0f * g_db.rate; if (g_db.len && e > g_db.len) e = (float)g_db.len; return e < 0 ? 0 : e; }
 static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
 static void db_line(char *ln)
@@ -2258,10 +2258,10 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
                 while ((ULONGLONG)sz.QuadPart > off) {
                     char buf[4096]; DWORD rd = 0; LARGE_INTEGER o; o.QuadPart = (LONGLONG)off;
                     if (!SetFilePointerEx(f, o, NULL, FILE_BEGIN) || !ReadFile(f, buf, sizeof(buf) - 1, &rd, NULL) || !rd) break;
-                    off += rd; buf[rd] = 0;
+                    off += rd; buf[rd] = 0; g_db_bytes += rd;
                     for (DWORD i = 0; i < rd; i++) {
                         size_t L = strlen(part);
-                        if (buf[i] == '\n' || buf[i] == 0) { db_line(part); part[0] = 0; }
+                        if (buf[i] == '\n' || buf[i] == 0) { g_db_lines++; if (strstr(part, "Playing demo")) { g_db_pd++; lstrcpynA(g_db_lastl, part, sizeof(g_db_lastl)); } db_line(part); part[0] = 0; }
                         else if (L + 1 < sizeof(part)) { part[L] = buf[i]; part[L + 1] = 0; }
                     }
                 }
@@ -2276,13 +2276,13 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
                 if (!g_db_logon) { g_db.el = (float)g_dx_el; g_db.rt = t; g_db.pause = st == 2; if (g_dx_rate > 0) g_db.rate = g_dx_rate / 100.0f; }
             } } }
         { static DWORD on_t = 0; static int sent = 0;   /* tashxis (1.0.211): demo boshlanganidan 15 s keyin panel nega ko'rinmayotgani - bir marta */
-          if (!g_db.on) on_t = 0; else if (!on_t) on_t = GetTickCount();
+          if (!g_db.on && !g_dx_seq) on_t = 0; else if (!on_t) on_t = GetTickCount();
           else if (!sent && GetTickCount() - on_t > 15000) {
               sent = 1; HWND g = game_window(), fg = GetForegroundWindow(); DWORD fp = 0; char cls[64] = "", raw[400];
               if (fg) { GetWindowThreadProcessId(fg, &fp); GetClassNameA(fg, cls, sizeof(cls)); }
               RECT gr = { 0 }; if (g) GetWindowRect(g, &gr);
-              _snprintf(raw, sizeof(raw), "bar15 vis=%d ui=%d g=%d fg=%d fgpid=%d fgcls=%s ico=%d grect=%ldx%ld logon=%d dx=%ld log=%d hk=%d gpid=%lu",
-                  vis, g_db.ui, g != NULL, fg == g, fp == g_game_pid, cls, g ? IsIconic(g) : -1, gr.right - gr.left, gr.bottom - gr.top, g_db_logon, (long)g_dx_seq, g_db_log, g_db_hk != NULL, g_game_pid);
+              _snprintf(raw, sizeof(raw), "bar15 on=%d lines=%ld pd=%ld bytes=%ld vis=%d ui=%d g=%d fg=%d fgpid=%d fgcls=%s ico=%d grect=%ldx%ld logon=%d dx=%ld log=%d hk=%d gpid=%lu",
+                  g_db.on, g_db_lines, g_db_pd, (long)g_db_bytes, vis, g_db.ui, g != NULL, fg == g, fp == g_game_pid, cls, g ? IsIconic(g) : -1, gr.right - gr.left, gr.bottom - gr.top, g_db_logon, (long)g_dx_seq, g_db_log, g_db_hk != NULL, g_game_pid);
               raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_dbg", 0); g_probx[0] = 0;
           } }
         if (g_db.on && !g_db_hk) g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
@@ -2305,7 +2305,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
     InterlockedExchange(&g_db_hk_on, 0);
     if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
-    if (g_db_n) { _snprintf(g_probx, sizeof(g_probx), "bar_log=%d_demos=%d_shown=%d", g_db_log, g_db_n, g_db_shown); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
+    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
     CloseHandle(proc);
     return 0;
 }
