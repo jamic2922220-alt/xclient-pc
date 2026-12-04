@@ -2154,8 +2154,10 @@ static void db_line(char *ln)
  * paytida (o'yin oynasi oldinda) launcher bu tugmalarni ushlab, o'rniga menyu bog'lagan F-tugmani yuboradi:
  * probel - F6 (pauza), tepa - F8, past - F7 (tezlik), o'ng - F4, chap - F3 (10 s), END - F2 (chiqish) */
 static HHOOK g_db_hk = NULL; static volatile LONG g_db_hk_on = 0;
+static volatile LONG g_db_kall = 0, g_db_kon = 0, g_db_kx = 0;   /* tashxis: kuzatuvchiga kelgan tugmalar / panel yoqiq paytida / aylantirilgan */
 static LRESULT CALLBACK db_kbd(int code, WPARAM w, LPARAM l)
 {
+    if (code == HC_ACTION) { InterlockedIncrement(&g_db_kall); if (g_db_hk_on) InterlockedIncrement(&g_db_kon); }
     if (code == HC_ACTION && g_db_hk_on) {
         KBDLLHOOKSTRUCT *k = (KBDLLHOOKSTRUCT *)l;
         if (!(k->flags & LLKHF_INJECTED)) {
@@ -2163,7 +2165,7 @@ static LRESULT CALLBACK db_kbd(int code, WPARAM w, LPARAM l)
             if (to) {
                 INPUT in; ZeroMemory(&in, sizeof(in)); in.type = INPUT_KEYBOARD;
                 in.ki.wScan = (WORD)MapVirtualKeyW(to, 0 /* MAPVK_VK_TO_VSC */); in.ki.dwFlags = KEYEVENTF_SCANCODE | ((w == WM_KEYUP || w == WM_SYSKEYUP) ? KEYEVENTF_KEYUP : 0);
-                SendInput(1, &in, sizeof(in));
+                SendInput(1, &in, sizeof(in)); InterlockedIncrement(&g_db_kx);
                 return 1;                                   /* asl tugma o'yinga bormaydi (menyu ochilmaydi) */
             }
         }
@@ -2229,6 +2231,13 @@ static LRESULT CALLBACK db_proc(HWND h, UINT m, WPARAM w, LPARAM l)
     if (m == WM_NCHITTEST) return HTTRANSPARENT;
     return DefWindowProcW(h, m, w, l);
 }
+static int proc_elev(DWORD pid)   /* 1 - administrator huquqi bilan, 0 - yo'q, -1 - bilib bo'lmadi */
+{
+    HANDLE p = pid ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid) : GetCurrentProcess(), t = NULL; int r = -1;
+    if (p && OpenProcessToken(p, TOKEN_QUERY, &t)) { TOKEN_ELEVATION e; DWORD n = 0; if (GetTokenInformation(t, TokenElevation, &e, sizeof(e), &n)) r = e.TokenIsElevated ? 1 : 0; CloseHandle(t); }
+    if (p && pid) CloseHandle(p);
+    return r;
+}
 static DWORD WINAPI dbar_thread(LPVOID arg)
 {
     g_db_log = g_db_n = g_db_shown = 0;
@@ -2282,9 +2291,9 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
               sent = 1; HWND g = game_window(), fg = GetForegroundWindow(); DWORD fp = 0; char cls[64] = "", raw[400];
               if (fg) { GetWindowThreadProcessId(fg, &fp); GetClassNameA(fg, cls, sizeof(cls)); }
               RECT gr = { 0 }; if (g) GetWindowRect(g, &gr);
-              _snprintf(raw, sizeof(raw), "bar15 on=%d lines=%ld pd=%ld bytes=%ld vis=%d ui=%d g=%d fg=%d fgpid=%d fgcls=%s ico=%d grect=%ldx%ld logon=%d dx=%ld log=%d hk=%d gpid=%lu",
-                  g_db.on, g_db_lines, g_db_pd, (long)g_db_bytes, vis, g_db.ui, g != NULL, fg == g, fp == g_game_pid, cls, g ? IsIconic(g) : -1, gr.right - gr.left, gr.bottom - gr.top, g_db_logon, (long)g_dx_seq, g_db_log, g_db_hk != NULL, g_game_pid);
-              raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_dbg", 0); g_probx[0] = 0;
+              _snprintf(raw, sizeof(raw), "bar15 kall=%ld kon=%ld kx=%ld elev=%d/%d on=%d lines=%ld pd=%ld bytes=%ld vis=%d ui=%d g=%d fg=%d fgpid=%d fgcls=%s ico=%d grect=%ldx%ld logon=%d dx=%ld log=%d hk=%d gpid=%lu",
+                  (long)g_db_kall, (long)g_db_kon, (long)g_db_kx, proc_elev(0), proc_elev(g_game_pid), g_db.on, g_db_lines, g_db_pd, (long)g_db_bytes, vis, g_db.ui, g != NULL, fg == g, fp == g_game_pid, cls, g ? IsIconic(g) : -1, gr.right - gr.left, gr.bottom - gr.top, g_db_logon, (long)g_dx_seq, g_db_log, g_db_hk != NULL, g_game_pid);
+              raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_bar", 0); g_probx[0] = 0;
           } }
         if (g_db.on && !g_db_hk) g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
         else if (!g_db.on && g_db_hk) { InterlockedExchange(&g_db_hk_on, 0); UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
@@ -2315,7 +2324,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
     InterlockedExchange(&g_db_hk_on, 0);
     if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
-    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d chk=%ld cov=%ld covcls=%s lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, g_db_chk, g_db_cov, g_db_covcls, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
+    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d kall=%ld kon=%ld kx=%ld chk=%ld cov=%ld covcls=%s lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, (long)g_db_kall, (long)g_db_kon, (long)g_db_kx, g_db_chk, g_db_cov, g_db_covcls, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_bar", 3000); }
     CloseHandle(proc);
     return 0;
 }
