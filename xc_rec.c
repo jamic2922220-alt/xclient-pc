@@ -2238,6 +2238,24 @@ static int proc_elev(DWORD pid)   /* 1 - administrator huquqi bilan, 0 - yo'q, -
     if (p && pid) CloseHandle(p);
     return r;
 }
+/* AMD (va ba'zi boshqa) drayverlar ekranni to'liq egallagan OpenGL oynani eksklyuziv rejimga o'tkazadi - ustidagi oynalar (panel)
+ * ko'rinmaydi (1.0.215 hisoboti: panel chizilgan, RX 580 da ko'rinmagan). Demo paytida o'yin oynasining eng pastki 1 qatorini kesamiz
+ * (SetWindowRgn - o'yinning o'ziga tegmaydi) - drayver uni to'liq ekran deb hisoblamaydi. Demo tugagach qaytariladi */
+static HWND g_db_rgn = NULL; static LONG g_db_rgnn = 0;
+static void db_rgn(HWND g, BOOL on)
+{
+    if (on) {
+        if (!g || g_db_rgn == g) return;
+        RECT r; MONITORINFO mi = { sizeof(mi) };
+        if (!GetWindowRect(g, &r) || !GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTONEAREST), &mi)) return;
+        if (r.left > mi.rcMonitor.left || r.top > mi.rcMonitor.top || r.right < mi.rcMonitor.right || r.bottom < mi.rcMonitor.bottom) return;   /* to'liq ekran emas */
+        HRGN h = CreateRectRgn(0, 0, r.right - r.left, r.bottom - r.top - 1);
+        if (h && SetWindowRgn(g, h, TRUE)) { g_db_rgn = g; g_db_rgnn++; } else if (h) DeleteObject(h);
+    } else if (g_db_rgn) {
+        if (IsWindow(g_db_rgn)) SetWindowRgn(g_db_rgn, NULL, TRUE);
+        g_db_rgn = NULL;
+    }
+}
 static DWORD WINAPI dbar_thread(LPVOID arg)
 {
     g_db_log = g_db_n = g_db_shown = 0;
@@ -2302,6 +2320,7 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
         HWND fgw = GetForegroundWindow(); DWORD fgp = 0; if (fgw) GetWindowThreadProcessId(fgw, &fgp);
         BOOL want = g_db.on && !g_db.ui && g && (fgw == g || (fgp && fgp == g_game_pid)) && !IsIconic(g);
         InterlockedExchange(&g_db_hk_on, want ? 1 : 0);
+        if (want) db_rgn(g, TRUE); else if (!g_db.on) db_rgn(NULL, FALSE);
         if (want && !vis) {
             MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
             int mh = mi.rcMonitor.bottom - mi.rcMonitor.top; float k = mh / 1080.0f; if (k < 1.0f) k = 1.0f;   /* kichik ekranda ham yozuvlar o'qiladigan (o'yinchi: "yozuvlari ko'rinmay qolgan") */
@@ -2321,10 +2340,11 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
                 if (cv) { g_db_cov++; GetClassNameA(cv, g_db_covcls, sizeof(g_db_covcls)); } }
         }
     }
+    db_rgn(NULL, FALSE);
     InterlockedExchange(&g_db_hk_on, 0);
     if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
-    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d kall=%ld kon=%ld kx=%ld chk=%ld cov=%ld covcls=%s lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, (long)g_db_kall, (long)g_db_kon, (long)g_db_kx, g_db_chk, g_db_cov, g_db_covcls, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_bar", 3000); }
+    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d rgn=%ld kall=%ld kon=%ld kx=%ld chk=%ld cov=%ld covcls=%s lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, g_db_rgnn, (long)g_db_kall, (long)g_db_kon, (long)g_db_kx, g_db_chk, g_db_cov, g_db_covcls, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_bar", 3000); }
     CloseHandle(proc);
     return 0;
 }
