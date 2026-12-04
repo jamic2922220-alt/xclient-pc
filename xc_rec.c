@@ -2246,11 +2246,11 @@ static HWND g_db_rgn = NULL; static LONG g_db_rgnn = 0; static RECT g_db_rgnr;
 static void db_rgn(HWND g, BOOL on)
 {
     if (on) {
-        if (!g || g_db_rgn == g) return;
-        RECT r; MONITORINFO mi = { sizeof(mi) };
+        if (!g) return;
+        RECT r; MONITORINFO mi = { sizeof(mi) };   /* har safar tekshiramiz: demo qayta yuklanganda (orqaga o'tkazish) o'yin oynani yana to'liq o'lchamga qaytaradi (1.0.219) */
         if (!GetWindowRect(g, &r) || !GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTONEAREST), &mi)) return;
         if (r.left > mi.rcMonitor.left || r.top > mi.rcMonitor.top || r.right < mi.rcMonitor.right || r.bottom < mi.rcMonitor.bottom) return;   /* to'liq ekran emas */
-        g_db_rgnr = r;
+        if (g_db_rgn != g) g_db_rgnr = r;
         if (SetWindowPos(g, NULL, r.left, r.top, r.right - r.left, r.bottom - r.top - 1, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS)) { g_db_rgn = g; g_db_rgnn++; }
     } else if (g_db_rgn) {
         if (IsWindow(g_db_rgn)) SetWindowPos(g_db_rgn, NULL, g_db_rgnr.left, g_db_rgnr.top, g_db_rgnr.right - g_db_rgnr.left, g_db_rgnr.bottom - g_db_rgnr.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
