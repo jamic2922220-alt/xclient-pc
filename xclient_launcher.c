@@ -2887,6 +2887,40 @@ static DWORD WINAPI stx_thread(LPVOID arg)
     CloseHandle(proc);
     return 0;
 }
+/* Qotish hisobotlari (hitch): kuchsiz kompyuterlarda (HDD, 2-4 GB) birinchi marta otilgan qurol yoki kirib kelgan o'yinchida
+ * 0.5-2.6 s qotish ("ak47", "awp", "is joining"). O'yin ovozlarni birinchi chalinganda diskdan o'qiydi. O'yin ochilishi bilan
+ * eng ko'p chalinadigan ovozlarni (qurollar, o'yinchi, radio) eng past ustuvorlikda bir marta o'qib, Windows fayl keshiga solamiz -
+ * keyin o'yin ularni diskdan emas, xotiradan oladi. Jami 48 MB dan oshmaydi; o'chirish: launcher.ini snd_warm_off=1 */
+static ULONGLONG g_sw_bytes = 0;
+static void snd_warm_dir(const wchar_t *dir, int depth)
+{
+    wchar_t pat[MAX_PATH]; WIN32_FIND_DATAW fd; HANDLE h;
+    _snwprintf(pat, MAX_PATH, L"%s\\*", dir); pat[MAX_PATH - 1] = 0;
+    h = FindFirstFileW(pat, &fd); if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (g_sw_bytes > 48ull * 1024 * 1024) break;
+        if (fd.cFileName[0] == L'.') continue;
+        wchar_t fp[MAX_PATH]; _snwprintf(fp, MAX_PATH, L"%s\\%s", dir, fd.cFileName); fp[MAX_PATH - 1] = 0;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (depth < 2) snd_warm_dir(fp, depth + 1); continue; }
+        if (fd.nFileSizeHigh || fd.nFileSizeLow > 4 * 1024 * 1024) continue;
+        HANDLE f = CreateFileW(fp, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+        if (f == INVALID_HANDLE_VALUE) continue;
+        static char buf[65536]; DWORD rd = 0;
+        while (ReadFile(f, buf, sizeof(buf), &rd, NULL) && rd) g_sw_bytes += rd;
+        CloseHandle(f);
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+static DWORD WINAPI snd_warm_thread(LPVOID arg)
+{
+    (void)arg;
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_IDLE);
+    static const wchar_t *D[] = { L"cstrike\\sound\\weapons", L"cstrike\\sound\\player", L"cstrike\\sound\\radio", L"cstrike\\sound\\items",
+        L"valve\\sound\\player", L"valve\\sound\\weapons", L"valve\\sound\\items", L"cstrike\\sound\\common", L"valve\\sound\\common" };
+    g_sw_bytes = 0;
+    for (int i = 0; i < (int)(sizeof(D) / sizeof(D[0])); i++) { wchar_t d[MAX_PATH]; _snwprintf(d, MAX_PATH, L"%s\\%s", g_dir, D[i]); d[MAX_PATH - 1] = 0; snd_warm_dir(d, 0); }
+    return 0;
+}
 static int g_lb_w = 0, g_lb_h = 0;
 static LRESULT CALLBACK lb_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
@@ -3127,6 +3161,7 @@ static BOOL run_game(void)
         if (g_lb_w) { HANDLE dup = NULL;
           if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
               HANDLE lt = CreateThread(NULL, 0, lb_thread, dup, 0, NULL); if (lt) CloseHandle(lt); else CloseHandle(dup); } }
+        if (!ini_int(L"snd_warm_off")) { HANDLE sw = CreateThread(NULL, 0, snd_warm_thread, NULL, 0, NULL); if (sw) CloseHandle(sw); }   /* ovozlar Windows keshiga - birinchi otishda qotmasin */
         tune_begin();                                /* quvvat rejimi, sichqoncha, fon dasturlari - o'yin yopilguncha */
         perf_begin(pi.hProcess);                     /* lag sababi: o'yin protsessorni qancha band qilyapti */
         /* o'yin davomida launcher orqada turadi (F10, Windows sozlamalari). Uning ishlatmayotgan xotirasini Windows'ga qaytaramiz -

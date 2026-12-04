@@ -3061,7 +3061,18 @@ function settingsCmds(s) {
   if (!DEMO_PLAY) c.push('cl_filterstuffcmd 0');
   return c;
 }
-function applySettings(s) { each(settingsCmds(s), function (c) { cmd(c); }); if (MUSIC_ON) cmd('mp3volume ' + MVOL); if (GMUTE) cmd('volume 0'); if (s.name) MYNAME = fullName(s); if (s === S) binAliases(); }
+/* O'yin paytida sozlamalarni qayta qo'llash (ESC menyu yopilganda, bulutdan kelganda) 100+ buyruqni bir kadrda yuborardi - kuchsiz
+ * kompyuterda 1-3 s qotish (hitch hisoboti: "Unknown command: scr_drawversion" bilan 2.8 s). Serverda bo'lganda faqat o'zgargan
+ * buyruqlar yuboriladi; boshqa serverga kirilsa - hammasi qaytadan (server o'z qiymatlarini qo'ygan bo'lishi mumkin) */
+var LASTC = {}, LASTC_SRV = null;
+function applySettings(s) {
+  var inG = !!(CONNECTED || localGame()), srvk = String(CONNECTED || '');
+  if (!inG || srvk !== LASTC_SRV) { LASTC = {}; LASTC_SRV = inG ? srvk : null; }
+  each(settingsCmds(s), function (c) {
+    var m = /^(bind|unbind|alias)\s+\S+/.exec(c), k = m ? m[0] : c.split(' ')[0];
+    if (inG && LASTC[k] === c) return;
+    LASTC[k] = c; cmd(c);
+  }); if (MUSIC_ON) cmd('mp3volume ' + MVOL); if (GMUTE) cmd('volume 0'); if (s.name) MYNAME = fullName(s); if (s === S) binAliases(); }
 
 /* saqlashdan keyin o'yindan qayta o'qib tekshirish */
 var LAST_CHECK = null;
