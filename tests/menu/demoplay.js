@@ -13,6 +13,7 @@ const { page } = require('./lib');
       /* dvigatel: "condebug" - almashtirgich, javob yozadi */
       if (c.trim() === 'condebug') { window.CD = !window.CD; window.CDN = (window.CDN || 0) + 1; const st = window.CD; setTimeout(() => window.emit('condebug ' + (st ? 'enabled' : 'disabled') + '\n'), 5); } };
   });
+  const vc = []; p.on('request', r => { const d = r.postData() || ''; if (/a=vcmd/.test(d) && /c=dbar/.test(d)) vc.push(decodeURIComponent(d)); });
   const has = (re) => p.evaluate((s) => window.LOG.some(x => new RegExp(s).test(x)), re.source);
   const clear = () => p.evaluate(() => { window.LOG = []; });
   ok(!(await p.evaluate(() => window.CDN)), 'oddiy o\'yinda konsol faylga yozilmaydi (condebug yo\'q - serverga kirishda qotmasin)');
@@ -23,6 +24,11 @@ const { page } = require('./lib');
   ok(await has(/^bind F6 xcd_p/), 'demo tanildi - F6 (probel) bog\'landi');
   ok(await has(/^bind F4 /) && await has(/^bind F3 /) && await has(/^bind F2 xcd_stop/), 'F2/F3/F4 (END, chap, o\'ng) bog\'landi');
   ok(!(await has(/^unbind F6/)), 'demo boshlanishi bilan o\'chib qolmadi');
+  ok(vc.some(x => /ta=1/.test(x)), 'launcher paneliga sayt orqali ham aytildi (dbar ijro) ' + vc.length);
+  await p.waitForTimeout(1500);
+  const vd = ((vc[0] || '').match(/[?&]?\bd=([a-z0-9]+)/) || [])[1] || 'testpc0000001';   // oldingi testlar boshqa kompyuter nomi bilan kirgan bo'lishi mumkin
+  const vq = await p.evaluate((d) => fetch('xc_api.php?a=vpoll&d=' + d).then(r => r.text()), vd);
+  if (/&k=/.test(vc[0] || '')) ok(/^dbar - 1 100 \d+$/m.test(vq), 'launcher navbatida: "dbar - 1 100 <soniya>" (' + vq.trim().replace(/\n/g, ' / ') + ') ' + (vc[0] || '').slice(0, 160));
   await clear();
   await p.evaluate(() => window.emit('Disconnected.\nDemo playback stopped.\n'));   // CS pleyeri ochishda yozadi
   await p.waitForTimeout(300);
@@ -50,6 +56,8 @@ const { page } = require('./lib');
   await p.waitForTimeout(500);
   ok(await has(/^bind SPACE \+jump/) && await has(/^unbind F2/), 'END - demo tugadi, tugmalar asliga qaytdi');
   await p.waitForTimeout(300);
+  await p.waitForTimeout(800);
+  ok(/ta=0/.test(vc[vc.length - 1] || ''), 'demo tugadi - panelga dbar 0 ketdi');
   ok(await p.evaluate(() => window.CD === false), 'demo tugadi - condebug o\'chdi (' + await p.evaluate(() => window.CDN) + ' marta bosildi)');
   /* CS pleyerida (konsol viewdemo) demo tugashi bilan boshqasi / o'zi qayta ochildi - 3 s ichida bo'lsa ham tashlab yuborilmaydi */
   await clear();

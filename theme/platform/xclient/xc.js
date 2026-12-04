@@ -1605,8 +1605,18 @@ function demoBinds() {
  * tezlik o'zgarishlari (konsoldagi "X CLIENT demo: 2x" aks-sadosi) bo'yicha hisoblanadi */
 var DC = { el: 0, rt: 0, rate: 1 }, DEMO_RST_T = 0, DEMO_SEEK_TM = 0, DEMO_PZ_PANEL = false;
 function dcNow() { return Math.max(0, DC.el + (DC.rt ? (now() - DC.rt) / 1000 * DC.rate : 0)); }
-function dcRate(r) { DC.el = dcNow(); DC.rt = now(); DC.rate = r; }
-function dcReset() { DC.el = 0; DC.rt = now(); DC.rate = 1; }
+function dcRate(r) { DC.el = dcNow(); DC.rt = now(); DC.rate = r; dbarSync(); }
+function dcReset() { DC.el = 0; DC.rt = now(); DC.rate = 1; dbarSync(); }
+/* demo holatini launcher paneliga sayt orqali ham aytamiz (launcher 1.0.210+). Panel avval faqat qconsole.log dan bilardi - ba'zi
+ * kompyuterlarda menyu yoqqan condebug faylga yozmadi: panel chiqmas, strelkalar/ESC ishlamasdi (1.0.205 dagi -condebug bilan ishlagan) */
+var DBAR_TM = 0;
+function dbarSync() {
+  clearTimeout(DBAR_TM);
+  DBAR_TM = setTimeout(function () {
+    if (!PCID) return;
+    vidCmd('dbar', '', { ta: DEMO_PLAY ? (DC.rate ? 1 : 2) : 0, tb: Math.round((DC.rate || 0) * 100), tc: Math.round(dcNow()) }, true);
+  }, 700);
+}
 function demoLen() {
   var n = String(DEMO_CUR || '').toLowerCase(), l = 0;
   each(OPTS && OPTS.dmx || [], function (d) { if (String(d.n).toLowerCase() === n && d.s) l = d.s; });
@@ -1634,7 +1644,7 @@ function demoSeek(target) {
       cmd('alias xcd_f' + i + ' "' + w.join(';') + ';' + (i + 1 < parts ? 'xcd_f' + (i + 1) : back) + '"');
     }
     cmd('volume 0'); cmd('stopsound'); cmd('host_framerate ' + step); cmd('xcd_f0');
-    DC.el = target; DC.rt = now(); DC.rate = DEMO_PAUSE ? 0 : DEMO_SP[DEMO_SPD];
+    DC.el = target; DC.rt = now(); DC.rate = DEMO_PAUSE ? 0 : DEMO_SP[DEMO_SPD]; dbarSync();
   }
   cmd('echo [X CLIENT] demo seek ' + Math.round(target));   // launcher paneli vaqtni darhol shu joyga qo'yadi
   if (target >= cur) return ff(target - cur);
@@ -1812,7 +1822,7 @@ function demoEnd(why) {
   if (!DEMO_PLAY) return;
   if (wasNat) { DEMO_PLAY = false; DEMO_END_T = now(); demoMin(false); if (DB.dplay) { DB.dplay = null; persist(); } setTimeout(musicSync, 1500); return; }   // CS pleyeri: tugmalarga tegmaganmiz
   cmd('volume ' + (S && S.vol != null ? S.vol : 0.8));
-  DEMO_PLAY = false; DEMO_PAUSE = false; DEMO_END_T = now();
+  DEMO_PLAY = false; DEMO_PAUSE = false; DEMO_END_T = now(); dbarSync();
   demoMin(false);
   if (DB.dplay) { DB.dplay = null; persist(); }
   for (var i = 0; i < DEMO_KEYS.length; i++) cmd('unbind ' + DEMO_KEYS[i]);
