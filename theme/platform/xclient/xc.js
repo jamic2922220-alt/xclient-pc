@@ -589,7 +589,25 @@ function canRelaunch() { return !!PCID && verNum(VERSION) >= verNum('1.0.187'); 
 
 /* ============================================================ akkaunt API (xc_api.php) */
 var ME = null, FRIENDS = [], WEEK = [];
+/* o'yin paytida (serverda, menyu yopiq) saytga so'rov o'yinni ~0.5-1 s qotiradi (hitch hisobotlari: [api:notif], [api:stat],
+ * [api:missions] - kuchli kompyuterlarda ham). Shuning uchun o'yin paytida so'rovlar navbatga qo'yiladi (har turdan oxirgisi)
+ * va menyu ochilganda / serverdan chiqqanda ketma-ket yuboriladi. Launcherning o'zi so'rovlari alohida dasturda - o'yinga tegmaydi */
+var APIQ = [], APIQ_TM = 0;
+function apiFlush() {
+  clearTimeout(APIQ_TM); APIQ_TM = 0;
+  if (!APIQ.length || playing()) return;
+  var j = APIQ.shift(); apiSend(j[0], j[1], j[2]);
+  if (APIQ.length) APIQ_TM = setTimeout(apiFlush, 300);
+}
 function api(a, params, cb) {
+  if (playing() && a !== 'vcmd') {                 // vcmd - launcherga buyruq (oyna tepaga va h.k.), kechiktirib bo'lmaydi
+    for (var i = 0; i < APIQ.length; i++) if (APIQ[i][0] === a && a !== 'prob') { APIQ.splice(i, 1); break; }
+    if (APIQ.length < 30) APIQ.push([a, params, cb]);
+    return;
+  }
+  apiSend(a, params, cb);
+}
+function apiSend(a, params, cb) {
   HITCH_API = { a: a, t: now() };
   var body = 'a=' + encodeURIComponent(a) + '&device=' + DB.device + (DB.token ? '&token=' + DB.token : '') + (params && params.d && params.d === PCID && DB.pck ? '&k=' + DB.pck : '');
   for (var k in params) if (params.hasOwnProperty(k)) body += '&' + k + '=' + encodeURIComponent(params[k]);
@@ -1968,7 +1986,7 @@ function onDisconnectEvt() {
   if (fin && !DEMO_PLAY && !DB.fq && fin.d >= 60) { DB.fq = 1; persist(); setTimeout(function () { firstAskLater(0); }, 1000); }   // birinchi o'yin: "qanday bo'ldi?" (bir marta)
   persistFlush();
   CUR = null;                                        // demo ko'rganda konsoldagi kill'lar oxirgi o'yinga qo'shilmasin
-  CONNECTED = ''; renderAll(); pingPresence(); sparks();
+  CONNECTED = ''; playClass(); setTimeout(apiFlush, 1500); renderAll(); pingPresence(); sparks();
   // o'yinchi o'zi menyudan chiqmagan bo'lsa (menyu yopiq) - qayta ulanamiz
   var shown = false;
   shown = uiShown();
@@ -2507,6 +2525,7 @@ function renderHistStats() {
 }
 var PLAYERS = {};
 function srvq(ip, cb) {                          // sayt orqali server so'rovi (srvq.php): {ok,name,map,pl,max,bots,players:[{name,score,time}]}
+  if (playing()) { var qq = function () { if (playing()) return setTimeout(qq, 20000); srvq(ip, cb); }; return setTimeout(qq, 20000); }   // o'yin paytida - menyu ochilguncha kutadi
   try {
     var x = new XMLHttpRequest(), done = false;
     x.open('GET', 'srvq.php?ip=' + encodeURIComponent(ip), true);
@@ -5282,8 +5301,8 @@ if (DB.token) api('me', {}, function (r) { if (r.ok) { setMe(r.me); loadFriends(
 
 if (NC) {
   // o'yin ekrani ochildi (NextClient'ning o'z ro'yxatidan yoki konsoldan kirilsa ham) - menyu musiqasi o'chsin
-  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('hide', function () { UI_VIS = false; if (DEMO_PZ_PANEL) demoPanelResume(); ESC_OPEN = false; clearTimeout(SHOW_TM); musicSync(); }); } catch (e) {}
-  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; persistFlush(); ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoShow(); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
+  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('hide', function () { UI_VIS = false; playClass(); if (DEMO_PZ_PANEL) demoPanelResume(); ESC_OPEN = false; clearTimeout(SHOW_TM); musicSync(); }); } catch (e) {}
+  try { if (NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { UI_VIS = true; playClass(); persistFlush(); setTimeout(apiFlush, 200); ESC_OPEN = !!CONNECTED; if (DEMO_PLAY) { demoShow(); return; } fit(); musicSync(); restCheck(); showWork(); botsScore(); }); } catch (e) {}
   try {
     if (NC.addEventListener) {
       NC.addEventListener('connect', function (e) { onConnectEvt(e && e.detail && e.detail.address, false); });
@@ -5304,6 +5323,14 @@ if (NC) {
 
 /* O'yin paytida (serverda, menyu yopiq) fonda hech narsa qilmaymiz: serverlarni so'rash o'yin dvigateli orqali ketadi va
  * har 30 soniyada qisqa qotish berardi. Menyu ochilganda ('show') hammasi darhol yangilanadi */
+/* o'yin paytida menyu ko'rinmaydi, lekin CSS animatsiyalari (avatar chegarasi, yangilik belgisi) CEF da chizilishda davom etib
+ * protsessorni band qiladi (perf: o'yin jarayoni 1.7 yadro). html.xc-play - hamma animatsiya to'xtaydi */
+var PLAY_CLS = false;
+function playClass() {
+  var on = playing(); if (on === PLAY_CLS) return; PLAY_CLS = on;
+  var h = document.documentElement; h.className = (h.className || '').replace(/(^|\s)xc-play(?=\s|$)/g, '') + (on ? ' xc-play' : '');
+}
+setInterval(function () { playClass(); if (!playing() && APIQ.length && !APIQ_TM) apiFlush(); }, 2000);
 function playing() {
   if (!CONNECTED && !localGame()) return false;    // botlar bilan mashq ham o'yin: menyu tinch turishi kerak (so'rovlar o'yinni qotiradi)
   return !uiShown();
