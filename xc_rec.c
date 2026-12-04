@@ -2241,7 +2241,8 @@ static int proc_elev(DWORD pid)   /* 1 - administrator huquqi bilan, 0 - yo'q, -
 /* AMD (va ba'zi boshqa) drayverlar ekranni to'liq egallagan OpenGL oynani eksklyuziv rejimga o'tkazadi - ustidagi oynalar (panel)
  * ko'rinmaydi (1.0.215 hisoboti: panel chizilgan, RX 580 da ko'rinmagan). Demo paytida o'yin oynasining eng pastki 1 qatorini kesamiz
  * (SetWindowRgn - o'yinning o'ziga tegmaydi) - drayver uni to'liq ekran deb hisoblamaydi. Demo tugagach qaytariladi */
-static HWND g_db_rgn = NULL; static LONG g_db_rgnn = 0;
+static HWND g_db_rgn = NULL; static LONG g_db_rgnn = 0; static RECT g_db_rgnr;
+/* 1.0.216 da SetWindowRgn (1 qator kesish) yetmadi - drayver oyna o'lchamiga qaraydi. 1.0.217: oynaning o'zi 1 piksel pastroq */
 static void db_rgn(HWND g, BOOL on)
 {
     if (on) {
@@ -2249,10 +2250,10 @@ static void db_rgn(HWND g, BOOL on)
         RECT r; MONITORINFO mi = { sizeof(mi) };
         if (!GetWindowRect(g, &r) || !GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTONEAREST), &mi)) return;
         if (r.left > mi.rcMonitor.left || r.top > mi.rcMonitor.top || r.right < mi.rcMonitor.right || r.bottom < mi.rcMonitor.bottom) return;   /* to'liq ekran emas */
-        HRGN h = CreateRectRgn(0, 0, r.right - r.left, r.bottom - r.top - 1);
-        if (h && SetWindowRgn(g, h, TRUE)) { g_db_rgn = g; g_db_rgnn++; } else if (h) DeleteObject(h);
+        g_db_rgnr = r;
+        if (SetWindowPos(g, NULL, r.left, r.top, r.right - r.left, r.bottom - r.top - 1, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS)) { g_db_rgn = g; g_db_rgnn++; }
     } else if (g_db_rgn) {
-        if (IsWindow(g_db_rgn)) SetWindowRgn(g_db_rgn, NULL, TRUE);
+        if (IsWindow(g_db_rgn)) SetWindowPos(g_db_rgn, NULL, g_db_rgnr.left, g_db_rgnr.top, g_db_rgnr.right - g_db_rgnr.left, g_db_rgnr.bottom - g_db_rgnr.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
         g_db_rgn = NULL;
     }
 }
