@@ -2108,7 +2108,7 @@ static HWND g_db_w = NULL;
 static int g_db_log = 0, g_db_n = 0, g_db_shown = 0;
 /* 1.0.210: menyu demo holatini sayt orqali ham aytadi ("dbar" buyrug'i, ~4 s kechikish). qconsole.log ga yozilmasa ham (ba'zi kompyuterlarda
  * menyu yoqqan condebug ishlamadi - panel chiqmas, strelkalar ishlamasdi) panel va tugmalar ishlaydi. Fayldan kelgan holat aniqroq - u bo'lsa shuni olamiz */
-static volatile LONG g_dx_seq = 0; static LONG g_db_lines = 0, g_db_pd = 0; static LONGLONG g_db_bytes = 0; static char g_db_lastl[80] = ""; static volatile LONG g_dx_st = 0, g_dx_rate = 100, g_dx_el = 0; static BOOL g_db_logon = FALSE;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
+static volatile LONG g_dx_seq = 0; static LONG g_db_lines = 0, g_db_pd = 0, g_db_chk = 0, g_db_cov = 0; static char g_db_covcls[48] = ""; static LONGLONG g_db_bytes = 0; static char g_db_lastl[80] = ""; static volatile LONG g_dx_st = 0, g_dx_rate = 100, g_dx_el = 0; static BOOL g_db_logon = FALSE;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
 static float db_now(void) { float e = g_db.el; if (!g_db.pause && g_db.rt) e += (GetTickCount() - g_db.rt) / 1000.0f * g_db.rate; if (g_db.len && e > g_db.len) e = (float)g_db.len; return e < 0 ? 0 : e; }
 static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
 static void db_line(char *ln)
@@ -2300,12 +2300,21 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
             SetWindowPos(g_db_w, HWND_TOPMOST, x, y, W, H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             vis = TRUE; g_db_shown++;
         } else if (!want && vis) { ShowWindow(g_db_w, SW_HIDE); vis = FALSE; }
-        if (vis && GetTickCount() - paint_t > 250) { paint_t = GetTickCount(); InvalidateRect(g_db_w, NULL, FALSE); }
+        if (vis && GetTickCount() - paint_t > 250) {
+            paint_t = GetTickCount(); InvalidateRect(g_db_w, NULL, FALSE);
+            /* o'yin (chegarasiz oyna / "doim ustida") panelni yopib qo'ymasin - har 250 ms qayta eng ustiga (1.0.205 dan keyin panel chizilardi, lekin ko'rinmasdi) */
+            SetWindowPos(g_db_w, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            RECT br; if (GetWindowRect(g_db_w, &br)) {   /* tashxis: z-tartibda panel ustida uni yopadigan ko'rinadigan oyna bormi */
+                g_db_chk++; HWND cv = NULL; int guard = 0;
+                for (HWND h = GetWindow(g_db_w, GW_HWNDPREV); h && guard < 400; h = GetWindow(h, GW_HWNDPREV), guard++) {
+                    RECT r, x; if (IsWindowVisible(h) && !IsIconic(h) && GetWindowRect(h, &r) && IntersectRect(&x, &r, &br)) { cv = h; break; } }
+                if (cv) { g_db_cov++; GetClassNameA(cv, g_db_covcls, sizeof(g_db_covcls)); } }
+        }
     }
     InterlockedExchange(&g_db_hk_on, 0);
     if (g_db_hk) { UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
     if (g_db_w) { DestroyWindow(g_db_w); g_db_w = NULL; }
-    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
+    if (g_db_n || g_dx_seq || g_db_pd) { char raw[300]; _snprintf(raw, sizeof(raw), "bar_log=%d_demos=%d_shown=%d chk=%ld cov=%ld covcls=%s lines=%ld pd=%ld bytes=%ld dx=%ld last=%s", g_db_log, g_db_n, g_db_shown, g_db_chk, g_db_cov, g_db_covcls, g_db_lines, g_db_pd, (long)g_db_bytes, (long)g_dx_seq, g_db_lastl); raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); g_probx[sizeof(g_probx) - 1] = 0; prob_send("demo_dbg", 3000); }
     CloseHandle(proc);
     return 0;
 }
