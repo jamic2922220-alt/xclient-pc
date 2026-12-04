@@ -2105,7 +2105,10 @@ static DWORD WINAPI dfix_thread(LPVOID arg)
 typedef struct { BOOL on, pause, ui; float el, rate; DWORD rt, len, seek_t, start_t; } DBar;
 static DBar g_db;
 static HWND g_db_w = NULL;
-static int g_db_log = 0, g_db_n = 0, g_db_shown = 0;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
+static int g_db_log = 0, g_db_n = 0, g_db_shown = 0;
+/* 1.0.210: menyu demo holatini sayt orqali ham aytadi ("dbar" buyrug'i, ~4 s kechikish). qconsole.log ga yozilmasa ham (ba'zi kompyuterlarda
+ * menyu yoqqan condebug ishlamadi - panel chiqmas, strelkalar ishlamasdi) panel va tugmalar ishlaydi. Fayldan kelgan holat aniqroq - u bo'lsa shuni olamiz */
+static volatile LONG g_dx_seq = 0; static volatile LONG g_dx_st = 0, g_dx_rate = 100, g_dx_el = 0; static BOOL g_db_logon = FALSE;   /* tashxis: qconsole.log bormi, nechta demo tanildi, panel ko'rindimi */
 static float db_now(void) { float e = g_db.el; if (!g_db.pause && g_db.rt) e += (GetTickCount() - g_db.rt) / 1000.0f * g_db.rate; if (g_db.len && e > g_db.len) e = (float)g_db.len; return e < 0 ? 0 : e; }
 static void db_commit(void) { g_db.el = db_now(); g_db.rt = GetTickCount(); }
 static void db_line(char *ln)
@@ -2120,7 +2123,7 @@ static void db_line(char *ln)
         char nm[200]; lstrcpynA(nm, p + 18, sizeof(nm));
         size_t L = strlen(nm); while (L && (nm[L - 1] == '.' || nm[L - 1] == ' ' || nm[L - 1] == '\r')) nm[--L] = 0;
         char *b = nm + L; while (b > nm && b[-1] != '/' && b[-1] != '\\') b--;
-        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++;
+        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; g_db_logon = TRUE;
         wchar_t w[200]; if (MultiByteToWideChar(CP_ACP, 0, b, -1, w, 200)) {
             static const wchar_t *dirs[] = { L"cstrike", L"cstrike_downloads" };
             for (int i = 0; i < 2 && !g_db.len; i++) { wchar_t fp[MAX_PATH]; _snwprintf(fp, MAX_PATH, L"%s\\%s\\%s%s", g_dir, dirs[i], w, wcsstr(w, L".dem") ? L"" : L".dem"); fp[MAX_PATH - 1] = 0; g_db.len = dem_secs(fp); }
@@ -2128,7 +2131,7 @@ static void db_line(char *ln)
         return;
     }
     if (!g_db.on && strstr(ln, "Demo file completely loaded") && t - g_db.start_t > 5000) {   /* zaxira: "Playing demo from" bo'lmasa */
-        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; return;
+        ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; g_db_logon = TRUE; return;
     }
     if (!g_db.on) return;
     if ((p = strstr(ln, "X CLIENT demo")) && strncmp(ln, "[X CLIENT]", 10)) {   /* o'yin echo dagi ":" ni alohida so'z qiladi: "X CLIENT demo : 2x" (1.0.209) */
@@ -2265,6 +2268,13 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
             }
             CloseHandle(f);
         }
+        { static LONG seen = 0; LONG sq = g_dx_seq;
+          if (sq != seen) { seen = sq; DWORD t = GetTickCount(); LONG st = g_dx_st;
+            if (st == 0) { if (g_db.on && t - g_db.start_t > 3000) g_db.on = FALSE; }
+            else {
+                if (!g_db.on) { ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; g_db_logon = FALSE; }
+                if (!g_db_logon) { g_db.el = (float)g_dx_el; g_db.rt = t; g_db.pause = st == 2; if (g_dx_rate > 0) g_db.rate = g_dx_rate / 100.0f; }
+            } } }
         if (g_db.on && !g_db_hk) g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
         else if (!g_db.on && g_db_hk) { InterlockedExchange(&g_db_hk_on, 0); UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
         HWND g = game_window();
@@ -2380,6 +2390,12 @@ static void vid_exec(const char *line)
     }
     if (!strcmp(c, "clip")) { if (g_buf_run) InterlockedExchange(&g_clip_req, 1); return; }
     if (!strcmp(c, "conn")) { game_on_connect(fa); return; }
+    if (!strcmp(c, "dbar")) {                          /* menyu: demo holati - "dbar - <0 tugadi|1 ijro|2 pauza> <tezlik*100> <soniya>" */
+        int el = 0; sscanf(line, "%*s %*s %*d %*d %d", &el);
+        if (fa < 0 || fa > 2 || fb < 0 || fb > 1600 || el < 0 || el > 86400) return;
+        InterlockedExchange(&g_dx_st, fa); InterlockedExchange(&g_dx_rate, fb); InterlockedExchange(&g_dx_el, el); InterlockedIncrement(&g_dx_seq);
+        return;
+    }
     if (!strcmp(c, "lan")) { lan_scan(); return; }
     if (!strcmp(c, "relaunch")) { HWND g = game_window(); if (g) { InterlockedExchange(&g_game_relaunch, 1); PostMessageW(g, WM_CLOSE, 0, 0); } return; }   /* o'yin o'zi yopiladi (sozlamalar saqlanadi), launcher yangi sozlama bilan qayta ochadi */
     if (!strcmp(c, "fw")) { fw_fix(); return; }      /* menyu: LAN server ochilyapti - firewall ruxsati */   /* menyu: LAN bo'limi ochildi */   /* menyu: serverga to'liq ulandi (1 - oynani tepaga, 2 - ikonka miltillasin) */   /* menyu: avtomatik klip (3+ kill) */
