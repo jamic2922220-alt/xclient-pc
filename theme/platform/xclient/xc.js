@@ -1678,6 +1678,9 @@ function demoConLine(txt) {
   /* faqat qator BOSHIDA: menyu yuborgan buyruqlar ham konsolda chiqadi ("[X CLIENT menyu] alias xcd_stop \"...echo [X CLIENT] demo stop...\"") -
    * 10211900 da shu sabab demo boshlanishi bilan "tugadi" deb tugmalar o'chirilardi ("hech qaysi ishlamay qoldi") */
   if (/^\s*\[X CLIENT\] demo stop\s*$/.test(txt)) { demoEnd('demo stop'); return; }
+  /* demo oxirigacha bordi: CS faqat "No demos listed with startdemos" yozadi ("Completed demo" emas). Konsol so'zma-so'z bo'laklab
+   * keladi - butun qator bo'yicha. Tanilmasa menyu demo ketyapti deb ESC da menyuni yopib turardi (qora ekran) */
+  if (/^\s*(No demos listed with startdemos|Completed demo)/i.test(txt) && now() - DEMO_RST_T > 4000) { demoEnd(txt.trim().slice(0, 30)); return; }
   var sk = /^\s*\[X CLIENT\] demo (fwd|back)\s*$/.exec(txt);
   if (sk) demoSeek(dcNow() + (sk[1] === 'fwd' ? 10 : -10));
 }
