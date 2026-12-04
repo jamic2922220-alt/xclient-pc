@@ -1575,7 +1575,7 @@ function demoPlay(nm) {
 var DEMO_LOG = [], DEMO_LOG_T = 0;
 function demoFlush(why) {
   if (!DEMO_LOG.length || !PCID) return;
-  api('prob', { k: 'demo_dbg', d: PCID, x: (why ? why + ' | ' : '') + DEMO_LOG.join(' | ').slice(0, 900) + ' ver=' + VERSION }, function () {});
+  api('prob', { k: 'demo_dbg', d: PCID, x: (why ? why + ' | ' : '') + 'cd=' + (CDBG.want ? 1 : 0) + (CDBG.on ? 1 : 0) + CDBG.n + ' m=' + (window.XC_V || '') + ' | ' + DEMO_LOG.join(' | ').slice(0, 950) + ' ver=' + VERSION }, function () {});
 }
 function demoLog(x) {
   if (!DEMO_LOG.length) setTimeout(function () { if (DEMO_PLAY) demoFlush('45s'); }, 45000);   // o'yinchi demoni oxirigacha ko'rmasa ham hisobot kelsin
@@ -1654,7 +1654,7 @@ function demoConsole(txt) {
 }
 function demoConLine(txt) {
   if (!DEMO_PLAY) return;
-  if (/X CLIENT|demo|Playing|Completed|\]/i.test(txt)) demoLog(txt);
+  if (/X CLIENT|demo|Playing|Completed|condebug|\]/i.test(txt) && !/^\s*Warning! File|missing during demo/i.test(txt)) demoLog(txt);   // yo'q modellar ogohlantirishi hisobotni to'ldirib yuborardi
   var m = /^\s*X CLIENT demo ?: ?(?:([\d.]+) ?x|pauza)/.exec(txt);   // o'yin echo dagi ":" ni alohida so'z qiladi: "X CLIENT demo : 2x"
   if (m) {
     if (DEMO_PZ_PANEL) return;
@@ -2014,9 +2014,9 @@ function vdLogAdd(txt) {
   VDLOG.ln += txt; var nl;
   while ((nl = VDLOG.ln.indexOf('\n')) >= 0) { var l = VDLOG.ln.slice(0, nl).replace(/\s+/g, ' ').trim(); VDLOG.ln = VDLOG.ln.slice(nl + 1);
     if (l && !/^#Spec_PlayerItem|^\[X CLIENT menyu\] (alias|bind|unbind)/.test(l) && VDLOG.a.length < 90) VDLOG.a.push(Math.round((now() - VDLOG.t) / 100) / 10 + ':' + l.slice(0, 70)); }
-  if (now() - VDLOG.t > 120000 || VDLOG.a.length >= 90) {
+  if (now() - VDLOG.t > 60000 || VDLOG.a.length >= 90) {
     DB.vdlog3 = (DB.vdlog3 || 0) + 1; persist();
-    if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD3 play=' + (DEMO_PLAY ? 1 : 0) + ' ui=' + (uiShown() ? 1 : 0) + ' | ' + VDLOG.a.join(' | ')).slice(0, 2400) + ' ver=' + VERSION }, function () {});
+    if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD3 play=' + (DEMO_PLAY ? 1 : 0) + ' ui=' + (uiShown() ? 1 : 0) + ' | ' + VDLOG.a.join(' | ')).slice(0, 1050) + ' ver=' + VERSION }, function () {});
     VDLOG = null;
   }
 }
@@ -5366,6 +5366,7 @@ function playClass() {
 }
 setInterval(function () { playClass(); if (!playing() && APIQ.length && !APIQ_TM) apiFlush(); }, 2000);
 function playing() {
+  if (DEMO_PLAY) return false;                     // demo - o'yin emas (demo ham 'connect' hodisasini beradi)
   if (!CONNECTED && !localGame()) return false;    // botlar bilan mashq ham o'yin: menyu tinch turishi kerak (so'rovlar o'yinni qotiradi)
   return !uiShown();
 }
