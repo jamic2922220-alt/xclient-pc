@@ -1527,6 +1527,10 @@ case 'ping':                                             // har daqiqada: onlayn
     } else { $u['server'] = ''; $u['map'] = ''; }
     $u['seen'] = $now;
     if (p('mob') === '1') $u['mobt'] = $now; else unset($u['mobt']);   // telefondan o'ynayapti (do'stlar ro'yxatida "telefonda")
+    if (p('mob') === '1') {                              // kunlik statistika: telefon ilovasi foydalanuvchilari (admin Infopanel) - kuniga bir marta yoziladi
+        @date_default_timezone_set('Asia/Tashkent'); $td = date('Y-m-d');
+        if (!isset($u['mobd']) || $u['mobd'] !== $td) { $u['mobd'] = $td; $lg = strtolower($u['login']); day_mark('p', $lg, false); if (empty($u['mobf'])) { $u['mobf'] = $now; day_mark('pn', $lg, false); } }
+    }
     $inv = array();                                      // do'stlardan kelgan takliflar (bir marta beriladi)
     if (!empty($u['inv'])) { foreach ((array)$u['inv'] as $i) if (is_array($i) && isset($i['t']) && $now - $i['t'] < 600) $inv[] = $i; $u['inv'] = array(); }
     $msgs = !empty($u['msgs']) ? $u['msgs'] : array(); $u['msgs'] = array();   // admin yuborgan shaxsiy xabarlar (bir marta)

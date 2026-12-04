@@ -515,7 +515,7 @@ if ($P === 'dash') {
     $days = $range === 'q' ? 90 : ($range === 'm' ? 30 : 7);
     $src = g('s', 'xc') === 'nc' ? 'nc' : 'xc';
     $ser = array();
-    for ($i = max($days, 14) - 1; $i >= 0; $i--) { $ts = strtotime("-$i day"); $x = day(date('Y-m-d', $ts)); $ser[] = array('date' => date('Y-m-d', $ts), 'l' => date('d.m', $ts), 'xc' => cnt($x['d']), 'xn' => cnt($x['n']), 'nc' => cnt($x['m']), 'nn' => cnt($x['mn'])); }
+    for ($i = max($days, 14) - 1; $i >= 0; $i--) { $ts = strtotime("-$i day"); $x = day(date('Y-m-d', $ts)); $ser[] = array('date' => date('Y-m-d', $ts), 'l' => date('d.m', $ts), 'xc' => cnt($x['d']), 'xn' => cnt($x['n']), 'nc' => cnt($x['m']), 'nn' => cnt($x['mn']), 'ph' => cnt(isset($x['p']) ? $x['p'] : null), 'pn' => cnt(isset($x['pn']) ? $x['pn'] : null)); }
     /* NextClient: kalit bo'lsa - nDirect'ning aniq raqamlari (unikal o'yinchilar va o'rnatishlar), bo'lmasa - menyu sanagani */
     $ndU = nd_days('unique', $ser[0]['date']); $ndI = $ndU === null ? null : nd_days('installs', $ser[0]['date']);
     $nd = $ndU !== null;
@@ -536,7 +536,8 @@ if ($P === 'dash') {
         }
     }
     $t = $ser[count($ser) - 1]; $y = $ser[count($ser) - 2]; $last14 = array_slice($ser, -14);
-    $users = all_of('users'); $online = 0; foreach ($users as $u) if (!empty($u['seen']) && time() - $u['seen'] < 150) $online++;
+    $users = all_of('users'); $online = 0; $onPh = 0; $phAll = 0;
+    foreach ($users as $u) { if (!empty($u['seen']) && time() - $u['seen'] < 150) { $online++; if (!empty($u['mobt']) && time() - (int)$u['mobt'] < 150) $onPh++; } if (!empty($u['mob']) || !empty($u['mobf'])) $phAll++; }
     $card = function ($cls, $val, $title, $prev, $key) use ($last14) {
         $d = $val - $prev; $tr = $d > 0 ? '<span class="up">' . $d . ' ko\'p, kechagidan ↗</span>' : ($d < 0 ? '<span class="dn">' . (-$d) . ' kam, kechagidan ↘</span>' : '<span class="mut">kechagidek</span>');
         $sp = ''; if ($key) { $mx = 1; foreach ($last14 as $s) $mx = max($mx, $s[$key]); $pts = array(); foreach ($last14 as $i => $s) $pts[] = round($i * 200 / 13) . ',' . round(34 - 30 * $s[$key] / $mx); $sp = '<svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="' . implode(' ', $pts) . '"/></svg>'; }
@@ -548,8 +549,10 @@ if ($P === 'dash') {
         . $card('nc', $t['nc'], 'NextClient o\'yinchilar bugun' . ($nd ? ' · nDirect' : ''), $y['nc'], 'nc')
         . $card('xc', $t['xn'], 'X CLIENT o\'rnatishlar bugun', $y['xn'], 'xn')
         . $card('nc', $t['nn'], $nd ? 'NextClient o\'rnatishlar bugun · nDirect' : 'NextClient yangi o\'yinchilar bugun', $y['nn'], 'nn')
-        . '<div class="card"><span class="ct">Hozir onlayn</span><b>' . $online . '</b><span class="mut">akkaunt bilan, menyu yoki serverda' . ($ndOn !== null ? '<br>NextClient serverlarda: <b style="font-size:inherit;display:inline">' . $ndOn . '</b>' : '') . '</span></div>'
-        . '<div class="card"><span class="ct">Jami (hamma vaqt)</span><span class="mut">X CLIENT o\'rnatgan: <b style="font-size:inherit;display:inline">' . $devCount . '</b><br>NextClient o\'yinchi' . ($nd ? ' (menyu, taxminiy)' : '') . ': <b style="font-size:inherit;display:inline">' . $ncCount . '</b><br>Akkauntlar: <b style="font-size:inherit;display:inline">' . $accCount . '</b></span></div></div>';
+        . $card('ph', $t['ph'], 'Telefon o\'yinchilar bugun', $y['ph'], 'ph')
+        . $card('ph', $t['pn'], 'Telefon yangi o\'yinchilar bugun', $y['pn'], 'pn')
+        . '<div class="card"><span class="ct">Hozir onlayn</span><b>' . $online . '</b><span class="mut">akkaunt bilan, menyu yoki serverda<br>shundan telefonda: <b style="font-size:inherit;display:inline">' . $onPh . '</b>' . ($ndOn !== null ? '<br>NextClient serverlarda: <b style="font-size:inherit;display:inline">' . $ndOn . '</b>' : '') . '</span></div>'
+        . '<div class="card"><span class="ct">Jami (hamma vaqt)</span><span class="mut">X CLIENT o\'rnatgan: <b style="font-size:inherit;display:inline">' . $devCount . '</b><br>NextClient o\'yinchi' . ($nd ? ' (menyu, taxminiy)' : '') . ': <b style="font-size:inherit;display:inline">' . $ncCount . '</b><br>Akkauntlar: <b style="font-size:inherit;display:inline">' . $accCount . '</b><br>Telefon ilovasidan kirgan: <b style="font-size:inherit;display:inline">' . $phAll . '</b></span></div></div>';
     $ser = array_slice($ser, -$days);
     // chiziqli grafik: Unikal / Yangi / Eski
     $ku = $src === 'nc' ? 'nc' : 'xc'; $kn = $src === 'nc' ? 'nn' : 'xn';
@@ -1301,7 +1304,7 @@ h1{font-size:26px;margin:0 0 18px}.mut{color:#8b90a0}.small{font-size:12px;margi
 .crumb{color:#8b90a0;margin-bottom:6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:18px}
 .card{position:relative;background:#1c1f26;border:1px solid #2a2e38;border-radius:12px;padding:16px 16px 40px;display:flex;flex-direction:column;gap:3px;overflow:hidden}.card .ct{font-size:13px;color:#aab}.card b{font-size:32px;line-height:38px}
-.card.nc{border-color:#2f5fa8}.card.nc b{color:#4a90e2}.card.xc{border-color:#7a2f8f}.card.xc b{color:#d466e6}.card .spark{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px}.card .spark polyline{fill:none;stroke-width:2}.card.nc polyline{stroke:#3d86df}.card.xc polyline{stroke:#c84bdc}.card:not(.nc):not(.xc){padding-bottom:16px}
+.card.nc{border-color:#2f5fa8}.card.nc b{color:#4a90e2}.card.xc{border-color:#7a2f8f}.card.xc b{color:#d466e6}.card .spark{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px}.card .spark polyline{fill:none;stroke-width:2}.card.nc polyline{stroke:#3d86df}.card.xc polyline{stroke:#c84bdc}.card.ph{border-color:#2f8f4e}.card.ph b{color:#3ddc84}.card.ph polyline{stroke:#34c26a}.card:not(.nc):not(.xc):not(.ph){padding-bottom:16px}
 .up{color:#3ccf8e;font-size:13px}.dn{color:#f5a623;font-size:13px}
 .panel{background:#1c1f26;border:1px solid #2a2e38;border-radius:12px;padding:18px;margin-bottom:18px;overflow:auto}
 .ph{font-weight:600;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
