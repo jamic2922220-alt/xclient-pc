@@ -1656,9 +1656,12 @@ function demoSeek(target) {
   DC.el = 0; DC.rt = 0; DC.rate = 0;
   /* demo yuklanib bo'lgach suramiz ("Demo file completely loaded"): oldin 2.5 s kutilardi - sekin yuklanganda surish yuklanish paytiga
    * to'g'ri kelib, demo boshida qolardi ("orqaga bossam demo boshiga qaytib qolayapti"). Qator kelmasa - 8 s dan keyin baribir */
-  var go = function () { clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_GO = null; if (!DEMO_PLAY) return; dcReset(); ff(target); };
-  DEMO_SEEK_GO = function () { clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_TM = setTimeout(go, 700); };
-  DEMO_SEEK_TM = setTimeout(go, 8000);
+  /* yuklangandan keyin CS "Automatic connection retry" bilan demoni yana boshidan ochishi mumkin - 20 s davomida har "yuklandi" da qayta suramiz */
+  var t0 = now(), done = false;
+  var go = function () { clearTimeout(DEMO_SEEK_TM); if (!DEMO_PLAY) return; done = true; DEMO_RST_T = now(); dcReset(); ff(target); };
+  var me = DEMO_SEEK_GO = function () { if (now() - t0 > 20000) { DEMO_SEEK_GO = null; return; } clearTimeout(DEMO_SEEK_TM); DEMO_SEEK_TM = setTimeout(go, 700); };
+  DEMO_SEEK_TM = setTimeout(function () { if (!done) go(); }, 8000);
+  setTimeout(function () { if (DEMO_SEEK_GO === me) DEMO_SEEK_GO = null; }, 20500);
 }
 var DEMO_SEEK_GO = null;
 /* konsol matni so'zma-so'z bo'laklab keladi ("[X " + "CLIENT] " + "demo " + "fwd" - 10211900 hisoboti), shuning uchun to'liq
