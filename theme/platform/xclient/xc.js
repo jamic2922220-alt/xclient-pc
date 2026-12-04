@@ -1994,6 +1994,38 @@ function onDisconnectEvt() {
   var demo = DEMO_PLAY || now() - DEMO_END_T < 8000;
   if (S.reconn && was && !shown && !demo) setTimeout(function () { if (!CONNECTED && !DEMO_PLAY) cmd('retry'); }, 3000);
 }
+/* demo boshlandi ("Playing demo from" / "Demo file completely loaded"). Oldin demo tugaganidan 3 s ichida kelgan qator butunlay
+ * tashlab yuborilardi - CS pleyerida (konsol viewdemo) demo qayta ochilganda menyu demo ustida qolib, panel chiqmasdi.
+ * Endi kutib turamiz: 3 s o'tgach, orada demo tugamagan bo'lsa - demo deb olamiz */
+var DEMO_PEND = null, VD_TAIL = '', VD_T = 0, DEMO_SHOW_T = 0;
+function demoDetect(nm, src) {
+  if (VDLOG) VDLOG.a.push('#det ' + src + ' ' + nm + ' play=' + (DEMO_PLAY ? 1 : 0) + ' end=' + (DEMO_END_T ? Math.round((now() - DEMO_END_T) / 100) / 10 : '-') + ' ui=' + (uiShown() ? 1 : 0) + ' c=' + (CONNECTED ? 1 : 0));
+  if (DEMO_PLAY) return;
+  if (now() - DEMO_END_T > 3000) { DEMO_PEND = null; demoRedirect(nm); return; }
+  if (!DEMO_PEND || nm !== '?') DEMO_PEND = { n: nm, t: now() };
+  setTimeout(function () { var d = DEMO_PEND; if (!d || DEMO_PLAY || now() - DEMO_END_T <= 3000) return; DEMO_PEND = null; if (now() - d.t < 15000) demoRedirect(d.n); }, 3200);
+}
+/* konsolda viewdemo (CS pleyeri oynasi): keyingi 2 daqiqadagi konsol + holat tashxis uchun saytga (har kompyuterdan 2 marta) */
+function vdStart() {
+  VD_T = now();
+  if ((DB.vdlog3 || 0) < 2 && !VDLOG) VDLOG = { t: now(), a: ['menu=' + (window.XC_V || '') + ' play=' + (DEMO_PLAY ? 1 : 0) + ' ui=' + (uiShown() ? 1 : 0) + ' c=' + (CONNECTED ? 1 : 0)], ln: '' };
+}
+function vdLogAdd(txt) {
+  VDLOG.ln += txt; var nl;
+  while ((nl = VDLOG.ln.indexOf('\n')) >= 0) { var l = VDLOG.ln.slice(0, nl).replace(/\s+/g, ' ').trim(); VDLOG.ln = VDLOG.ln.slice(nl + 1);
+    if (l && !/^#Spec_PlayerItem|^\[X CLIENT menyu\] (alias|bind|unbind)/.test(l) && VDLOG.a.length < 90) VDLOG.a.push(Math.round((now() - VDLOG.t) / 100) / 10 + ':' + l.slice(0, 70)); }
+  if (now() - VDLOG.t > 120000 || VDLOG.a.length >= 90) {
+    DB.vdlog3 = (DB.vdlog3 || 0) + 1; persist();
+    if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD3 play=' + (DEMO_PLAY ? 1 : 0) + ' ui=' + (uiShown() ? 1 : 0) + ' | ' + VDLOG.a.join(' | ')).slice(0, 2400) + ' ver=' + VERSION }, function () {});
+    VDLOG = null;
+  }
+}
+/* zaxira: demo boshida menyu ko'rinib qolsa (CS pleyeri oynasi, konsol) - yopamiz. Kichik demo paneli (pauza) ochiq bo'lsa tegmaymiz */
+setInterval(function () {
+  if (!DEMO_PLAY || DEMO_PZ_PANEL || DEMO_NATIVE || !uiShown() || now() - DEMO_SHOW_T < 3000 || !DB.dplay || now() - DB.dplay.t > 20000) return;   // faqat demo boshida (20 s)
+  if (VDLOG) VDLOG.a.push('#wd show');
+  DEMO_SHOW_T = now(); demoShow();
+}, 1000);
 /* konsoldan o'ldirish/o'lish hisobi: "Player1 killed Player2 with ak47" */
 var MYNAME = '', CONLOG = [];
 var CON_N = 0, CON_K = 0;   // tashxis: konsoldan nechta qator keldi, nechtasi kill deb tanildi (stat bilan serverga)
@@ -2012,17 +2044,19 @@ function onConsole(txt) {
    * probel - pauza, chap/o'ng - 10 s, tepa/past - tezlik; pastda panel (vaqt, chiziq, tezlik) - launcher chizadi (1.0.199+, qconsole.log dan).
    * Yo'q modellar o'rniga nusxa qo'yish (10210600-10211100) qaytarilmadi */
   if (pc && /^\]\s*viewdemo/i.test(txt)) demoFromConsole(pc[1]);
-  else if (pd && !DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pd[1]);
+  else if (pd) demoDetect(pd[1], 'pd');
   /* konsol qatorlari bo'laklab keladi ("Playing demo from " + nom + ".") - CS pleyeri oynasidan tanlangan demo shu sababli
    * tanilmay, menyu demo ustida qolardi (10211400 skrinshoti). Oxirgi matnni yig'ib qidiramiz */
   DEMO_TAIL = (DEMO_TAIL + txt).slice(-600);
   var pdt = /Playing demo from\s+([^\r\n]+?\.dem)/i.exec(DEMO_TAIL);
-  if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect(pdt[1]); }
+  if (pdt) { DEMO_TAIL = DEMO_TAIL.slice(DEMO_TAIL.indexOf(pdt[0]) + pdt[0].length); demoDetect(pdt[1], 'pdt'); }
   /* zaxira: "Playing demo from" kelmasa ham - demo yuklandi (nomi noma'lum: orqaga o'tkazish ishlamaydi, oldinga - ha) */
-  if (/Demo file completely loaded/i.test(DEMO_TAIL)) { DEMO_TAIL = ''; if (!DEMO_PLAY && now() - DEMO_END_T > 3000) demoRedirect('?'); }
+  if (/Demo file completely loaded/i.test(DEMO_TAIL)) { DEMO_TAIL = ''; demoDetect('?', 'loaded'); }
+  /* demo tugashi / serverga ulanish - kutilayotgan (3 s ichida kelgan) demo bekor */
+  if (DEMO_PEND && /Completed demo|Connecting to/i.test(DEMO_TAIL)) DEMO_PEND = null;   // qatorlar bo'laklab keladi. "Demo playback stopped" - CS pleyeri ochishda ham yozadi, tugash emas
+  VD_TAIL = (VD_TAIL + txt).slice(-40); if (/\]\s*viewdemo\s*$/i.test(VD_TAIL.replace(/\n[^\n]*$/, '')) && /\n/.test(txt)) { VD_TAIL = ''; vdStart(); }
   /* tashxis: viewdemo dan keyingi 90 soniyadagi konsol (demo qanday boshlanganini ko'rish uchun) - bir marta */
-  if (/^\]\s*viewdemo/i.test(txt) && !DB.vdlog) { VDLOG = { t: now(), a: [] }; }
-  if (VDLOG && !DB.vdlog) { if (VDLOG.a.length < 60 && !/^#Spec_PlayerItem/.test(txt)) VDLOG.a.push(txt.replace(/\s+/g, ' ').slice(0, 80)); if (now() - VDLOG.t > 90000 || VDLOG.a.length >= 60) { DB.vdlog = 1; persist(); if (PCID) api('prob', { k: 'demo_dbg', d: PCID, x: ('VD play=' + (DEMO_PLAY ? 1 : 0) + ' | ' + VDLOG.a.join('|')).slice(0, 1400) + ' ver=' + VERSION }, function () {}); VDLOG = null; } }
+  if (VDLOG) vdLogAdd(txt);
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
   if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 8000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
