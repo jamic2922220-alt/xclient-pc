@@ -2275,10 +2275,22 @@ static DWORD WINAPI dbar_thread(LPVOID arg)
                 if (!g_db.on) { ZeroMemory(&g_db, sizeof(g_db)); g_db.on = TRUE; g_db.rate = 1; g_db.rt = g_db.start_t = t; g_db_n++; g_db_logon = FALSE; }
                 if (!g_db_logon) { g_db.el = (float)g_dx_el; g_db.rt = t; g_db.pause = st == 2; if (g_dx_rate > 0) g_db.rate = g_dx_rate / 100.0f; }
             } } }
+        { static DWORD on_t = 0; static int sent = 0;   /* tashxis (1.0.211): demo boshlanganidan 15 s keyin panel nega ko'rinmayotgani - bir marta */
+          if (!g_db.on) on_t = 0; else if (!on_t) on_t = GetTickCount();
+          else if (!sent && GetTickCount() - on_t > 15000) {
+              sent = 1; HWND g = game_window(), fg = GetForegroundWindow(); DWORD fp = 0; char cls[64] = "", raw[400];
+              if (fg) { GetWindowThreadProcessId(fg, &fp); GetClassNameA(fg, cls, sizeof(cls)); }
+              RECT gr = { 0 }; if (g) GetWindowRect(g, &gr);
+              _snprintf(raw, sizeof(raw), "bar15 vis=%d ui=%d g=%d fg=%d fgpid=%d fgcls=%s ico=%d grect=%ldx%ld logon=%d dx=%ld log=%d hk=%d gpid=%lu",
+                  vis, g_db.ui, g != NULL, fg == g, fp == g_game_pid, cls, g ? IsIconic(g) : -1, gr.right - gr.left, gr.bottom - gr.top, g_db_logon, (long)g_dx_seq, g_db_log, g_db_hk != NULL, g_game_pid);
+              raw[sizeof(raw) - 1] = 0; url_escape(g_probx, sizeof(g_probx), raw); prob_send("demo_dbg", 0); g_probx[0] = 0;
+          } }
         if (g_db.on && !g_db_hk) g_db_hk = SetWindowsHookExW(WH_KEYBOARD_LL, db_kbd, GetModuleHandleW(NULL), 0);
         else if (!g_db.on && g_db_hk) { InterlockedExchange(&g_db_hk_on, 0); UnhookWindowsHookEx(g_db_hk); g_db_hk = NULL; }
         HWND g = game_window();
-        BOOL want = g_db.on && !g_db.ui && g && GetForegroundWindow() == g && !IsIconic(g);
+        /* o'yin jarayonining istalgan oynasi oldinda bo'lsa (asosiy oyna yoki NextClient menyusi oynasi) - 1.0.210 gacha faqat eng katta oyna edi */
+        HWND fgw = GetForegroundWindow(); DWORD fgp = 0; if (fgw) GetWindowThreadProcessId(fgw, &fgp);
+        BOOL want = g_db.on && !g_db.ui && g && (fgw == g || (fgp && fgp == g_game_pid)) && !IsIconic(g);
         InterlockedExchange(&g_db_hk_on, want ? 1 : 0);
         if (want && !vis) {
             MONITORINFO mi = { sizeof(mi) }; GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTOPRIMARY), &mi);
