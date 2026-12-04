@@ -1665,7 +1665,7 @@ function demoSeek(target) {
   DEMO_SEEK_TM = setTimeout(function () { if (!done) go(); }, 12000);
   setTimeout(function () { if (DEMO_SEEK_GO === me) DEMO_SEEK_GO = null; }, 20500);
 }
-var DEMO_SEEK_GO = null;
+var DEMO_SEEK_GO = null, DEMO_LOAD_T = 0, DEMO_ENDL_T = 0;
 /* konsol matni so'zma-so'z bo'laklab keladi ("[X " + "CLIENT] " + "demo " + "fwd" - 10211900 hisoboti), shuning uchun to'liq
  * qatorni yig'ib tekshiramiz. Avval bo'lak tekshirilib, strelka (10 s) va tezlik aks-sadosi hech qachon tanilmasdi */
 var DCL = '';
@@ -1687,11 +1687,19 @@ function demoConLine(txt) {
   }
   /* faqat qator BOSHIDA: menyu yuborgan buyruqlar ham konsolda chiqadi ("[X CLIENT menyu] alias xcd_stop \"...echo [X CLIENT] demo stop...\"") -
    * 10211900 da shu sabab demo boshlanishi bilan "tugadi" deb tugmalar o'chirilardi ("hech qaysi ishlamay qoldi") */
+  if (/Demo file completely loaded/i.test(txt)) DEMO_LOAD_T = now();
   if (DEMO_SEEK_GO && /Demo file completely loaded/i.test(txt)) { DEMO_SEEK_GO(); return; }
   if (/^\s*\[X CLIENT\] demo stop\s*$/.test(txt)) { demoEnd('demo stop'); return; }
   /* demo oxirigacha bordi: CS faqat "No demos listed with startdemos" yozadi ("Completed demo" emas). Konsol so'zma-so'z bo'laklab
    * keladi - butun qator bo'yicha. Tanilmasa menyu demo ketyapti deb ESC da menyuni yopib turardi (qora ekran) */
-  if (/^\s*(No demos listed with startdemos|Completed demo)/i.test(txt) && now() - DEMO_RST_T > 4000 && !DEMO_SEEK_GO) { demoEnd(txt.trim().slice(0, 30)); return; }
+  if (/^\s*(No demos listed with startdemos|Completed demo)/i.test(txt)) {
+    var et = now(); DEMO_ENDL_T = et;
+    if (now() - DEMO_RST_T > 4000 && !DEMO_SEEK_GO) { demoEnd(txt.trim().slice(0, 30)); return; }
+    /* orqaga o'tkazish paytida ham bo'lishi mumkin (demo qayta ochilmoqda) - 6 s ichida qayta yuklanmasa, demo haqiqatan tugagan
+     * (aks holda menyu demo ketyapti deb ESC da o'zini yopib turardi - qora ekran) */
+    setTimeout(function () { if (DEMO_PLAY && DEMO_LOAD_T < et) demoEnd('end late'); }, 6000);
+    return;
+  }
   var sk = /^\s*\[X CLIENT\] demo (fwd|back)\s*$/.exec(txt);
   if (sk) demoSeek(dcNow() + (sk[1] === 'fwd' ? 10 : -10));
 }
