@@ -1613,6 +1613,7 @@ function dcReset() { DC.el = 0; DC.rt = now(); DC.rate = 1; dbarSync(); }
 /* demo holatini launcher paneliga sayt orqali ham aytamiz (launcher 1.0.210+). Panel avval faqat qconsole.log dan bilardi - ba'zi
  * kompyuterlarda menyu yoqqan condebug faylga yozmadi: panel chiqmas, strelkalar/ESC ishlamasdi (1.0.205 dagi -condebug bilan ishlagan) */
 var DBAR_TM = 0;
+setInterval(function () { if (DEMO_PLAY && !DEMO_NATIVE) dbarSync(); }, 10000);   // launcher paneli o'chib qolsa (konsol qatorlaridan) - qayta yoqiladi
 function dbarSync() {
   clearTimeout(DBAR_TM);
   DBAR_TM = setTimeout(function () {
@@ -1689,7 +1690,7 @@ function demoConLine(txt) {
   if (/^\s*\[X CLIENT\] demo stop\s*$/.test(txt)) { demoEnd('demo stop'); return; }
   /* demo oxirigacha bordi: CS faqat "No demos listed with startdemos" yozadi ("Completed demo" emas). Konsol so'zma-so'z bo'laklab
    * keladi - butun qator bo'yicha. Tanilmasa menyu demo ketyapti deb ESC da menyuni yopib turardi (qora ekran) */
-  if (/^\s*(No demos listed with startdemos|Completed demo)/i.test(txt) && now() - DEMO_RST_T > 4000) { demoEnd(txt.trim().slice(0, 30)); return; }
+  if (/^\s*(No demos listed with startdemos|Completed demo)/i.test(txt) && now() - DEMO_RST_T > 4000 && !DEMO_SEEK_GO) { demoEnd(txt.trim().slice(0, 30)); return; }
   var sk = /^\s*\[X CLIENT\] demo (fwd|back)\s*$/.exec(txt);
   if (sk) demoSeek(dcNow() + (sk[1] === 'fwd' ? 10 : -10));
 }
@@ -2085,7 +2086,7 @@ function onConsole(txt) {
   if (VDLOG) vdLogAdd(txt);
   if (REC && /(can'?t|cannot|not) record|must be connected/i.test(txt)) { REC = ''; if (S.demo && CONNECTED) startRecord(10000); }   // erta bo'ldi - keyinroq qayta
   /* demo tugadi yoki serverga ulanyapti - oddiy tezlik. Faqat aniq qatorlar: "Couldn't open file overviews/..." (radar xaritasi) demo xatosi emas */
-  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !(now() - DEMO_RST_T < 8000 && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
+  if (DEMO_PLAY) { var dm = /^\s*Completed demo|^\s*ERROR: couldn'?t open\.?\s*$|^\s*Connecting to|^\s*Demo playback stopped|^\s*\[X CLIENT\] demo stop/i.exec(txt); if (dm && !((now() - DEMO_RST_T < 8000 || DEMO_SEEK_GO) && !/demo stop/.test(dm[0]))) demoEnd(dm[0]); }
   if (/\b(wrote|writing|saved)\b.*\.(bmp|tga|jpg|png)\b/i.test(txt)) toast(T('sh_saved'), 2500);   // F5: skrinshot saqlandi
   /* kill qatorlari bo'laklab keladi: "Ism" + " killed " + "Ism2" + " with ak47" + "\n" (har biri alohida hodisa) -
    * shuning uchun qatorni yig'ib, "\n" kelganda tekshiramiz (avval har bo'lak alohida tekshirilib, kill hech qachon tanilmasdi) */

@@ -2145,7 +2145,7 @@ static void db_line(char *ln)
     if ((p = strstr(ln, "[X CLIENT] demo seek "))) { g_db.el = (float)atof(p + 21); g_db.rt = t; g_db.seek_t = t; return; }
     if ((p = strstr(ln, "[X CLIENT] demo ui "))) { g_db.ui = p[19] == '1'; return; }
     if (strstr(ln, "[X CLIENT] demo tugadi") || strstr(ln, "[X CLIENT] demo stop")) { g_db.on = FALSE; return; }
-    if (t - g_db.seek_t < 5000 || t - g_db.start_t < 8000) return;   /* CS pleyeri ochishda "Disconnected. Demo playback stopped." yozadi */
+    if (t - g_db.seek_t < 20000 || t - g_db.start_t < 8000) return;   /* orqaga o'tkazish demoni qayta ochadi (+ CS "retry") - 20 s ichidagi to'xtash qatorlari tugash emas (1.0.218) */   /* CS pleyeri ochishda "Disconnected. Demo playback stopped." yozadi */
     if (strstr(ln, "No demos listed with startdemos")) { g_db.on = FALSE; return; }   /* demo oxirigacha bordi (CS shuni yozadi) */
     if (strstr(ln, "Completed demo") || strstr(ln, "Demo playback stopped") || !strncmp(ln, "Connecting to", 13)) g_db.on = FALSE;
 }
