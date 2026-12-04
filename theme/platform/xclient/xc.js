@@ -1555,6 +1555,9 @@ function cdbgConsole(txt) {
   CDBG_T = ''; CDBG.on = m[1] === 'enabled';
   if (CDBG.on !== CDBG.want && CDBG.n++ < 2) { CDBG.on = CDBG.want; cmd('condebug'); }
 }
+/* demo fayli nomi .dem bilan: nomda nuqta bo'lsa ("ONECS.UZ_CLANWAR_de_dust2_1") CS .dem ni o'zi qo'shmaydi - "ERROR: couldn't open",
+ * orqaga o'tkazishda qora ekran qolardi */
+function demFile(nm) { nm = String(nm || ''); return /\.dem$/i.test(nm) ? nm : nm + '.dem'; }
 function demoPlay(nm) {
   nm = String(nm || '').replace(/^.*[\\\/]/, '').replace(/\.dem$/i, '').replace(/["\r\n;]/g, '').trim();
   DEMO_LOG = []; demoLog('play ' + nm);
@@ -1568,7 +1571,7 @@ function demoPlay(nm) {
   cmd('echo X CLIENT demo: F6 pauza, F7 sekinroq, F8 tezroq, F9 oddiy tezlik, ESC chiqish, F10 video yozish');
   cmd('mp3 stop'); MUSIC_ON = false;
   demoCdbg(true);                                    // launcher paneli "Playing demo from" ni qconsole.log dan o'qiydi
-  cmd('playdemo "' + nm + '"');
+  cmd('playdemo "' + demFile(nm) + '"');
   setTimeout(function () { if (DEMO_PLAY && uiShown()) cmd('cancelselect'); }, 500);
 }
 /* demo diagnostikasi: nima bo'lganini (menyu ochilishi, tugmalar, konsol) demo tugaganda admin > Muammolar ga yuboramiz */
@@ -1649,7 +1652,7 @@ function demoSeek(target) {
   cmd('echo [X CLIENT] demo seek ' + Math.round(target));   // launcher paneli vaqtni darhol shu joyga qo'yadi
   if (target >= cur) return ff(target - cur);
   DEMO_RST_T = now();
-  cmd('playdemo "' + String(DEMO_CUR).replace(/"/g, '') + '"');
+  cmd('playdemo "' + demFile(String(DEMO_CUR).replace(/"/g, '')) + '"');
   DC.el = 0; DC.rt = 0; DC.rate = 0;
   DEMO_SEEK_TM = setTimeout(function () { if (!DEMO_PLAY) return; dcReset(); ff(target); }, 2500);   // xarita yuklanishi
 }
@@ -1705,7 +1708,7 @@ function demoFix(model) {
   toast(T(nm ? 'dm_fix' : 'dm_fixagain'), 9000);
   if (nm) setTimeout(function () {
     DFIX.t = now();
-    if (nat) { demoNative(nm); cmd('viewdemo "' + nm + '"'); } else { DEMO_PLAY = false; demoPlay(nm); }
+    if (nat) { demoNative(nm); cmd('viewdemo "' + demFile(nm) + '"'); } else { DEMO_PLAY = false; demoPlay(nm); }
   }, 10000);
 }
 function demoClean() {

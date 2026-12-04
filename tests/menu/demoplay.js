@@ -46,7 +46,7 @@ const { page } = require('./lib');
   await p.waitForTimeout(300);
   await p.evaluate(() => window.emit('[X CLIENT] demo back\n'));
   await p.waitForTimeout(400);
-  ok(await has(/^playdemo "UZBARENA__de_dust2_1"/), 'chap strelka - demo boshidan ochildi');
+  ok(await has(/^playdemo "UZBARENA__de_dust2_1\.dem"/), 'chap strelka - demo boshidan ochildi');
   await p.waitForTimeout(3000);
   ok(await has(/^xcd_f0$/), '...va kerakli joygacha o\'tkazildi');
   const bk = await p.evaluate(() => window.LOG.filter(x => /^alias xcd_f/.test(x)).pop() || '');
