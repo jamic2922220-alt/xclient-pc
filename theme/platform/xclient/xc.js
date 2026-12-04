@@ -2797,6 +2797,7 @@ function frAdd(login) {
 function openChat(login, name) {
   CHAT = { login: login, name: name || login, list: [] };
   var h = '<div class="chh"><a class="btn" data-act="frback">' + esc(T('ch_back')) + '</a><b>' + esc(CHAT.name) + '</b></div>' +
+    '<div class="chnote">' + esc(T('ch_note')) + '</div>' +
     '<div class="chbox" id="chatBox"><div class="empty">' + esc(T('loading')) + '</div></div>' +
     '<div class="chin"><input class="tx big" id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="' + esc(T('ch_ph')) + '"><a class="btn red" data-act="chatsend">' + esc(T('ch_send')) + '</a></div>';
   openSide('chat', T('ch_title').replace('{n}', CHAT.name), h);

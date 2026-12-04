@@ -481,6 +481,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 .chh { position: relative; height: 40px; margin-bottom: 10px; }
 .chh .btn { margin: 0; height: 34px; line-height: 32px; }
 .chh b { position: absolute; left: 140px; top: 6px; font-size: 18px; color: #fff; }
+.chnote { font-size: 11px; color: #8a7d84; margin: 0 0 6px; }
 .chbox { position: relative; height: 410px; overflow-y: auto; background: #120f14; border: 1px solid #2a2026; padding: 10px; }
 .cm { margin: 6px 0; text-align: left; }
 .cm span { display: inline-block; max-width: 70%; padding: 8px 12px; background: #2a2328; color: #ece6ea; font-size: 14px; line-height: 19px; text-align: left; word-wrap: break-word; }

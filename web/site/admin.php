@@ -494,7 +494,7 @@ if ($P === 'ios' && g('txt')) {
 }
 
 /* ---------- sahifa ---------- */
-$NAV = array('dash' => array('Infopanel', '⌂'), 'online' => array('Onlayn', '●'), 'players' => array("O'yinchilar", '☺'), 'installs' => array("O'rnatishlar", '↓'), 'accounts' => array('Akkauntlar', '✉'),
+$NAV = array('dash' => array('Infopanel', '⌂'), 'online' => array('Onlayn', '●'), 'players' => array("O'yinchilar", '☺'), 'installs' => array("O'rnatishlar", '↓'), 'accounts' => array('Akkauntlar', '✉'), 'chats' => array('Yozishmalar', '✆'),
     'ann' => array("E'lonlar", '!'), 'reports' => array('Xatolar', '⚠'), 'upd' => array('Yangilanishlar', '⟳'), 'packs' => array('Paketlar', '▤'), 'stats' => array('Statistika', '★'), 'churn' => array('Ketganlar', '↘'), 'fb' => array('Fikrlar', '✎'), 'clips' => array('Kliplar', '▶'), 'crash' => array('Yiqilishlar', '✖'), 'lag' => array('Lag', '≈'), 'clicks' => array('Tugmalar', '⊙'), 'ret' => array('Natijalar', '↗'), 'funnel' => array('Voronka', '▽'), 'prob' => array('Muammolar', '⚑'), 'menuver' => array('Menyu versiyalari', '⇅'), 'feat' => array('Funksiyalar', '◧'), 'speed' => array('Tezlik', '⚡'), 'promo' => array('Reklama', '$'), 'ios' => array('iPhone', '\u{F8FF}'), 'tg' => array('Telegram', '➤'), 'api' => array('API', '⌘'), 'settings' => array('Sozlamalar', '⚙'));
 $devCount = count((array)glob(XC_DIR . '/dev/*.php')); $ncCount = count((array)glob(XC_DIR . '/nc/*.php')); $accCount = count((array)glob(XC_DIR . '/users/*.php')); $repCount = count((array)glob(XC_DIR . '/reports/*.php'));
 $fbCount = count((array)glob(XC_DIR . '/feedback/*.php'));
@@ -665,6 +665,38 @@ if ($P === 'accounts') {
     }
     if (!$rows) echo '<tr><td colspan="10" class="mut">Akkaunt topilmadi</td></tr>';
     echo '</table>' . $pg['html'] . '</div>';
+}
+
+/* ===== YOZISHMALAR: do'stlar orasidagi xabarlar (xc_data/chat/<a>__<b>, oxirgi 100 ta) - qoidabuzarlikni kuzatish uchun.
+ * O'yinchilarga menyudagi chat oynasida "xabarlarni administratsiya ko'rishi mumkin" deb yozilgan ===== */
+if ($P === 'chats') {
+    $q = strtolower(trim(g('q'))); $pair = g('c');
+    if ($pair !== '' && preg_match('/^[a-z0-9_]{3,20}__[a-z0-9_]{3,20}$/', $pair)) {
+        $c = rd('chat/' . $pair, array()); list($pa, $pb) = explode('__', $pair);
+        echo '<h1>Yozishma: ' . h($pa) . ' ↔ ' . h($pb) . '</h1><div class="panel"><div class="ph"><a class="lnk" href="?p=chats' . ($q !== '' ? '&q=' . urlencode($q) : '') . '">← Barcha yozishmalar</a> <span class="mut">· ' . count($c) . ' ta xabar (oxirgi 100 tasi saqlanadi)</span></div>'
+            . '<table class="list"><tr><th style="width:140px">Vaqt</th><th style="width:160px">Kim</th><th>Xabar</th></tr>';
+        foreach (array_reverse($c) as $m) echo '<tr><td class="mut">' . dt(isset($m['t']) ? $m['t'] : 0) . '</td><td><b>' . h(isset($m['f']) ? $m['f'] : '?') . '</b></td><td style="white-space:pre-wrap;word-break:break-word">' . h(isset($m['m']) ? $m['m'] : '') . '</td></tr>';
+        if (!$c) echo '<tr><td colspan="3" class="mut">Xabar yo\'q</td></tr>';
+        echo '</table></div>';
+    } else {
+        $list = array();
+        foreach ((array)glob(XC_DIR . '/chat/*.php') as $f) {
+            $k = basename($f, '.php'); if (!preg_match('/^([a-z0-9_]{3,20})__([a-z0-9_]{3,20})$/', $k, $mm)) continue;
+            if ($q !== '' && strpos($mm[1], $q) === false && strpos($mm[2], $q) === false) continue;
+            $list[] = array('k' => $k, 'a' => $mm[1], 'b' => $mm[2], 't' => filemtime($f));
+        }
+        usort($list, function ($x, $y) { return $y['t'] - $x['t']; });
+        $pg = pager(count($list)); $rows = array_slice($list, $pg['off'], PER_PAGE);
+        echo '<h1>Yozishmalar</h1><div class="panel"><div class="ph"><form class="srch"><input type="hidden" name="p" value="chats"><input name="q" value="' . h($q) . '" placeholder="Login bo\'yicha qidirish..."><button class="btn">Qidirish</button></form></div>'
+            . '<table class="list"><tr><th>O\'yinchilar</th><th>Xabarlar</th><th>Oxirgi xabar</th><th>Vaqt</th><th></th></tr>';
+        foreach ($rows as $r) {
+            $c = rd('chat/' . $r['k'], array()); $last = $c ? $c[count($c) - 1] : null;
+            $lt = $last ? (string)$last['m'] : ''; if (function_exists('mb_substr') && mb_strlen($lt, 'UTF-8') > 70) $lt = mb_substr($lt, 0, 70, 'UTF-8') . '…';
+            echo '<tr><td><b>' . h($r['a']) . '</b> ↔ <b>' . h($r['b']) . '</b></td><td>' . count($c) . '</td><td class="mut">' . ($last ? h($last['f']) . ': ' . h($lt) : '—') . '</td><td>' . ago($r['t']) . '</td><td class="r"><a class="lnk" href="?p=chats&c=' . urlencode($r['k']) . ($q !== '' ? '&q=' . urlencode($q) : '') . '">◉ Ochish</a></td></tr>';
+        }
+        if (!$rows) echo '<tr><td colspan="5" class="mut">Yozishma topilmadi</td></tr>';
+        echo '</table>' . $pg['html'] . '</div>';
+    }
 }
 
 /* ===== ONLAYN ===== */
