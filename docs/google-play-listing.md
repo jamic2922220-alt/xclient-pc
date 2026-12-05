@@ -26,7 +26,7 @@ O'zbek tili Play'da "uz" sifatida bor — xohlasangiz uchinchi tarjima qilib qo'
 
 **Краткое описание (до 80 символов):**
 ```
-Онлайн-шутер: серверы, друзья, кланы, голосовой чат и один аккаунт с ПК.
+Онлайн-шутер: серверы с пингом, друзья, голосовой чат и один аккаунт с ПК.
 ```
 
 **Полное описание:**
@@ -43,17 +43,13 @@ X CLIENT — клиент для классических командных о�
 ДРУЗЬЯ И СООБЩЕСТВО
 • Один аккаунт для телефона и ПК
 • Друзья: кто онлайн и на каком сервере — зайдите к нему одним нажатием
-• Сообщения, кланы, рейтинги и статистика
+• Уровень, XP и ежедневный подарок — общие с ПК
 • Голосовой чат в игре (по желанию)
 
 ИГРА НА ТЕЛЕФОНЕ
 • Настраиваемое сенсорное управление
 • Прицеливание гироскопом
-• Поддержка геймпада
 • Автоматические настройки графики для слабых телефонов
-
-ЕЖЕДНЕВНО
-• Задания, XP и ежедневные сундуки
 
 Язык интерфейса: узбекский, русский, английский.
 
@@ -67,7 +63,7 @@ X CLIENT — клиент для классических командных о�
 
 **Short description:**
 ```
-Online shooter: servers, friends, clans, voice chat and one account with PC.
+Online shooter: servers with ping, friends, voice chat, one account with PC.
 ```
 
 **Full description:**
@@ -84,17 +80,13 @@ SERVERS
 FRIENDS & COMMUNITY
 • One account for phone and PC
 • See which friends are online and on which server — join them in one tap
-• Messages, clans, leaderboards and stats
+• Level, XP and daily gift shared with PC
 • In-game voice chat (optional)
 
 PLAYING ON PHONE
 • Customizable touch controls
 • Gyroscope aiming
-• Gamepad support
 • Automatic graphics settings for low-end phones
-
-DAILY
-• Missions, XP and daily chests
 
 Interface languages: Uzbek, Russian, English.
 
@@ -108,7 +100,7 @@ The app is free and has no ads.
 
 **Qisqa tavsif:**
 ```
-Onlayn shuter: serverlar, do'stlar, klanlar, ovozli chat, PC bilan bitta akkaunt.
+Onlayn shuter: serverlar, do'stlar, ovozli chat, PC bilan bitta akkaunt.
 ```
 
 **To'liq tavsif:**
@@ -125,17 +117,13 @@ SERVERLAR
 DO'STLAR VA HAMJAMIYAT
 • Telefon va kompyuter uchun bitta akkaunt
 • Qaysi do'stingiz onlayn va qaysi serverda — bir bosishda yoniga kiring
-• Xabarlar, klanlar, reyting va statistika
+• Daraja, XP va kunlik sovg'a — kompyuter bilan umumiy
 • O'yinda ovozli chat (xohishga ko'ra)
 
 TELEFONDA O'YIN
 • Sozlanadigan sensorli boshqaruv
 • Giroskop bilan nishonga olish
-• Geympad qo'llab-quvvatlanadi
 • Kuchsiz telefonlar uchun grafika avtomatik sozlanadi
-
-HAR KUNI
-• Vazifalar, XP va kunlik sandiqlar
 
 Til: o'zbek, rus, ingliz.
 
@@ -166,8 +154,6 @@ Skrinshotlarda "CS 1.6" yozuvi, rasmiy logotiplar va boshqa kompaniyalar brendi 
 |---|---|---|
 | Personal info → Email address | Account management | Optional |
 | Personal info → User IDs (login, nik) | App functionality, Account management | Optional |
-| Messages → Other in-app messages | App functionality | Optional |
-| Photos → Photos (profil rasmi) | App functionality | Optional |
 | Audio → Voice or sound recordings | — ovoz yig'ilmaydi va saqlanmaydi, faqat jonli uzatiladi: **belgilamang** | — |
 | App activity → In-app actions / Other (o'yin statistikasi) | Analytics, App functionality | Required |
 | App info and performance → Crash logs, Diagnostics | Analytics | Required |
