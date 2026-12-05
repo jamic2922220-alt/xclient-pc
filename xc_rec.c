@@ -1886,6 +1886,19 @@ static void rl_report(int on, const char *host, int pub, const char *nm, const c
     free(http_get(url, NULL));
 }
 typedef struct { USHORT cid; SOCKET s; DWORD seen; } RlCli;
+/* Server ma'lumoti (A2S) + saytga hisobot alohida oqimda: saytga HTTP so'rov 0.2-3 s davom etadi - relay oqimida qilinsa
+ * shu vaqt do'stlarning paketlari to'xtab, o'yin har 15 s da "qotadi" */
+typedef struct { int gport, pub; char host[64]; } RlInfo;
+static volatile LONG g_rl_ibusy = 0, g_rl_ires = -1;          /* ires: -1 hali yo'q, 0 server javob bermadi, 1 ok */
+static DWORD WINAPI rl_info_thread(LPVOID p)
+{
+    RlInfo *ri = (RlInfo *)p; char nm[64] = "", mp[32] = ""; int pl = 0, mx = 0, pw = 0;
+    int ok = rl_a2s(ri->gport, nm, sizeof(nm), mp, sizeof(mp), &pl, &mx, &pw);
+    if (ok && !g_rl_stop) rl_report(1, ri->host, ri->pub, nm, mp, pl, mx, pw);
+    free(ri);
+    InterlockedExchange(&g_rl_ires, ok); InterlockedExchange(&g_rl_ibusy, 0);
+    return 0;
+}
 #ifndef SIO_UDP_CONNRESET
 #define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR, 12)
 #endif
@@ -1927,10 +1940,18 @@ static DWORD WINAPI relay_thread(LPVOID unused)
         }
         if (sid && now - tK > 5000) { char k[8]; memcpy(k, "XCRK", 4); DWORD ns = htonl(sid); memcpy(k + 4, &ns, 4); send(c, k, 8, 0); tK = now; }
         if (sid && now - tAck > 25000) { sid = 0; tok[0] = 0; hellos = 0; }   /* relay javob bermay qoldi - qaytadan ulanamiz */
-        if (sid && now - tInfo > 15000) {                          /* o'yin serveri hali ochiqmi + nom/xarita/o'yinchilar saytga */
+        if (sid && now - tInfo > 15000 && !g_rl_ibusy) {          /* o'yin serveri hali ochiqmi + nom/xarita/o'yinchilar saytga (alohida oqimda) */
             tInfo = now;
-            if (rl_a2s(gport, nm, sizeof(nm), mp, sizeof(mp), &pl, &mx, &pw)) { infoFail = 0; rl_report(1, host, pub, nm, mp, pl, mx, pw); reported = 1; }
-            else if (++infoFail >= 4) break;                       /* 60 s javob yo'q - server yopilgan */
+            LONG res = InterlockedExchange(&g_rl_ires, -1);
+            if (res == 1) { infoFail = 0; reported = 1; }
+            else if (res == 0 && ++infoFail >= 4) break;           /* 60 s javob yo'q - server yopilgan */
+            RlInfo *ri = (RlInfo *)malloc(sizeof(RlInfo));
+            if (ri) {
+                ri->gport = gport; ri->pub = pub; lstrcpynA(ri->host, host, sizeof(ri->host));
+                InterlockedExchange(&g_rl_ibusy, 1);
+                HANDLE th = CreateThread(NULL, 0, rl_info_thread, ri, 0, NULL);
+                if (th) CloseHandle(th); else { free(ri); InterlockedExchange(&g_rl_ibusy, 0); }
+            }
         }
         fd_set fs; FD_ZERO(&fs); FD_SET(c, &fs);
         for (int i = 0; i < ncl; i++) FD_SET(cl[i].s, &fs);

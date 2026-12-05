@@ -1994,7 +1994,7 @@ function onConnectEvt(addr, inGame) {
   if (inGame && DB.spwBad) { var na = normIp(addr); if (na && DB.spwBad[na]) { delete DB.spwBad[na]; persist(); } }   // parol to'g'ri ekan
   if (BOT_PEND) setTimeout(botsApply, 1500);       // botlar bilan mashq: xarita yuklandi - bot sonini qayta yuboramiz
   if (!isLocalAddr(addr)) AIMT = null;            // haqiqiy serverda aim test hisobi va chatga yozish bo'lmaydi
-  if (isLocalAddr(addr)) { LOCAL_ON = true; fxClass(); sparks(); return; }   // o'z serveri (botlar) - haqiqiy o'yin funksiyalarisiz
+  if (isLocalAddr(addr)) { LOCAL_ON = true; fxClass(); sparks(); renderBar(); return; }   // o'z serveri (botlar) - haqiqiy o'yin funksiyalarisiz
   addr = normIp(addr);
   if (!addr) return;
   /* demo ham "ulanish" hodisasini beradi (yozilgan server manzili bilan) - bu o'yin emas: statistika, demo yozish, musiqa o'chirish kerak emas */
@@ -2011,7 +2011,7 @@ function onDisconnectEvt() {
   var was = CONNECTED;
   hitchSend();
   if (JOIN && now() - JOIN.t > 1500) joinAbort();
-  if (LOCAL_ON || (BOT_SESS && !CONNECTED)) { LOCAL_ON = false; BOT_SESS = null; BOT_PEND = null; if (AIMT) { if (AIMT.t0) aimtEnd(); AIMT = null; } fxClass(); sparks(); if (!was) return; }   // botlar bilan mashq tugadi
+  if (LOCAL_ON || (BOT_SESS && !CONNECTED)) { LOCAL_ON = false; BOT_SESS = null; BOT_PEND = null; if (AIMT) { if (AIMT.t0) aimtEnd(); AIMT = null; } fxClass(); sparks(); renderBar(); if (!was) return; }   // botlar bilan mashq tugadi
   gpEnd();
   setTimeout(musicSync, 500);
   if (CUR) { CUR.d = Math.round((now() - CUR.t) / 1000); persist(); cloudSave(); sendStat(CUR); }
@@ -2246,7 +2246,7 @@ function renderAnn() {
 }
 function renderBar() {
   if (playing()) { UI_DIRTY = true; return; }
-  each(['miResume', 'miPlist', 'miDisc'], function (id) { var e = $(id); if (e) e.style.display = CONNECTED ? '' : 'none'; });   // serverda: o'yinga qaytish, o'yinchilar, chiqish - menyuning tepasida
+  each(['miResume', 'miPlist', 'miDisc'], function (id) { var e = $(id); if (e) e.style.display = CONNECTED || (LOCAL_ON && id !== 'miPlist') ? '' : 'none'; });   // botlar / o'z LAN serveri: ham qaytish va chiqish (o'yinni to'xtatish) bo'lsin   // serverda: o'yinga qaytish, o'yinchilar, chiqish - menyuning tepasida
   var on = 0, cnt = 0;
   for (var ip in SRV) if (SRV[ip].ok) { cnt++; on += SRV[ip].pl || 0; }
   $('bOnline').innerHTML = on; $('bServers').innerHTML = cnt || MASTER.length;
@@ -4613,7 +4613,10 @@ function botsGo() {
   var hn = String(b.hn || ((S && S.name) || MYNAME || 'Player') + ' - LAN').replace(/["\\;]/g, '').slice(0, 40), spw = lan && b.pw ? String(b.pw).replace(/["\\;\s]/g, '').slice(0, 30) : '';
   if (lan && PCID) vidCmd('fw', '', null, true);   // launcher: Windows firewall ruxsati (bir marta, "Да" so'raydi)
   if (lan && b.inet !== 0 && PCID) relayStart(); else relayStop();   // internetdagi do'stlar ham ko'rsin (relay orqali)
-  var hc = ['sv_lan 1', 'hostname "' + hn + '"', 'sv_password "' + spw + '"', 'pausable 0', 'sv_maxrate 100000', 'sv_minrate 25000', 'sv_maxupdaterate 101', 'sv_minupdaterate 60'];   // server.cfg qayta yozsa - botsApply yana yuboradi
+  var hc = ['sv_lan 1', 'hostname "' + hn + '"', 'sv_password "' + spw + '"', 'pausable 0', 'sv_maxrate 100000', 'sv_minrate 50000', 'sv_maxupdaterate 101', 'sv_minupdaterate 100',
+    'sys_ticrate 1000', 'sv_unlag 1', 'sv_maxunlag 1', 'sv_unlagsamples 1', 'sv_unlagpush 0'];   // server.cfg qayta yozsa - botsApply yana yuboradi.
+  /* o'q tegishi ("otdacha"): relay orqali do'stlar 150-300 ms ping bilan kiradi - lag kompensatsiyasi 1 s gacha (standart 0.5), har kim
+   * 100 yangilanish/s olsin */
   each(['maxplayers ' + (lan ? Math.max(total, 12) : total)].concat(hc).concat([
         'mp_autoteambalance 1', 'mp_limitteams 2', 'mp_timelimit 0']).concat(botCvars(b)).concat([
         'bot_difficulty ' + d, 'bot_join_after_player 0', 'bot_auto_vacate 1', 'bot_quota_mode ' + qmode, 'bot_quota ' + quota, 'bot_chatter minimal', 'map ' + mp]), function (c) { cmd(c); });
@@ -4801,7 +4804,7 @@ function act(a) {
   if (a === 'dmslow' || a === 'dmfast') { DEMO_SPD = Math.max(0, Math.min(DEMO_SP.length - 1, DEMO_SPD + (a === 'dmfast' ? 1 : -1))); DEMO_PAUSE = false; demoBarTick(); return; }   // panel yopilganda shu tezlik bilan davom etadi                       // demo: menyuni yopib, demoga qaytish
   if (a === 'dmstop') { demoEnd('panel'); cmd('stopdemo'); cmd('disconnect'); return; }
   if (a === 'dmmenu') { demoMin(false); fit(); return; }                     // demo paytida to'liq menyu kerak bo'lsa   // NextClient'ning o'z "ResumeGame" tugmasi ham shu buyruqni yuboradi
-  if (a === 'dconn') { closeModal(); return cmd('disconnect'); }
+  if (a === 'dconn') { closeModal(); if (LOCAL_ON || hosting()) relayStop(); return cmd('disconnect'); }   // o'z serverini yopish - internetdagi ro'yxatdan ham chiqadi
   if (a === 'plist') { if (!CONNECTED) return; openServers('history'); srvSel = CONNECTED; loadPlayers(CONNECTED); query(CONNECTED, true); return renderServers(); }
   if (a === 'close') return closeModal();
   if (a === 'guest') { DB.guest = 1; persist(); return closeModal(); }
