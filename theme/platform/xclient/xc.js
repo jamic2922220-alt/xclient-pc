@@ -2553,7 +2553,7 @@ function renderServers() {
   each(tabIps(), function (ip) {
     var s = srv(ip);
     if (isNet && !s.ok) return;
-    if (srvTab === 'lan' && s.fail && !s.ok) return;   // LAN: yopilgan (javob bermayotgan) server ro'yxatda "OFFLINE" bo'lib qolmasin
+    if ((srvTab === 'lan' || isHist) && s.fail && !s.ok) return;   // LAN va tarix: yopilgan (javob bermayotgan) server "OFFLINE" bo'lib turmasin - qayta yoqilsa o'zi chiqadi
     if (qs && ((s.name || '') + ' ' + ip + ' ' + (s.map || '')).toLowerCase().indexOf(qs) < 0) return;
     if (isNet && fmap && s.map !== fmap) return;
     if (isNet && fmode && modeOf(s) !== fmode) return;
