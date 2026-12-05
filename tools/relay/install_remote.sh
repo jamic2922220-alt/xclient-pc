@@ -32,6 +32,10 @@ RestartSec=3
 User=xcroom
 Group=xcroom
 NoNewPrivileges=true
+# o'yin serverlari ustun: relay past ustuvorlikda, CPU ning yarmidan, 200 MB xotiradan oshmaydi
+Nice=10
+CPUQuota=50%
+MemoryMax=200M
 
 [Install]
 WantedBy=multi-user.target
