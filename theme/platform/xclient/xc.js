@@ -2353,6 +2353,7 @@ function roomsLoad() {
   RL_T = now();
   api('rooms', { d: PCID || '' }, function (r) {
     if (!r || !r.ok) return;
+    if (r.mine && hosting() && !RELAY) { RELAY = r.mine; RELAY_ON = true; }   // menyu qayta yuklangan - o'z serverimiz manzili qaytadi
     RL_ROOMS = [];
     each(r.list || [], function (x) {
       if (RELAY && x.ip === RELAY.ip) return;           // o'zimizniki - LAN da allaqachon bor
@@ -2364,6 +2365,9 @@ function roomsLoad() {
   });
 }
 /* do'stlarga va saytga ko'rsatiladigan manzil: o'z serverimiz internetga ochilgan bo'lsa - relay manzili */
+function hosting() { return !!(CONNECTED && isLocalAddr(CONNECTED)); }   // o'z kompyuterimizdagi serverda o'ynayapmiz
+/* o'z serverini yopish (menyu tugmasi): relay ham to'xtaydi, ro'yxatdan ~1 daqiqada yo'qoladi */
+function lanStop() { relayStop(); BOT_PEND = null; cmd('disconnect'); toast(T('ls_stopped'), 5000); }
 function myAddr() { return CONNECTED && isLocalAddr(CONNECTED) && RELAY ? RELAY.ip : CONNECTED; }
 function relayStart() {
   RELAY = null; RELAY_ON = true;
@@ -2601,7 +2605,9 @@ function renderServers() {
   } else each(rows, function (s) { html += rowHtml(s); });
   var emptyMsg = srvTab === 'lan' ? T('lan_' + (LAN_ST || 'none')) : isFav ? T('empty_favs') : isHist ? T('empty_hist') : isFr ? (ME ? T('empty_frsrv') : T('no_fr_login')) : (isNet && running ? T('loading') : T('empty_list'));
   var lst = $('srvList'), st = lst.scrollTop;
-  if (srvTab === 'lan') html = '<div class="lanhost"><a class="btn red" data-act="lanhost">+ ' + esc(T('lh_btn')) + '</a><span>' + esc(T('lh_s')) + '</span>' + refBtn('') + '</div>' + html;   // o'z serverini ochish - do'stlar shu ro'yxatda ko'radi
+  if (srvTab === 'lan') html = '<div class="lanhost">' + (hosting()
+      ? '<a class="btn red" data-act="lanstop">\u25A0 ' + esc(T('ls_stop')) + '</a><span>' + esc(RELAY ? T('ls_addr').replace('{a}', RELAY.ip) : T('lh_s')) + '</span>' + (RELAY ? '<a class="btn" data-copyip="' + esc(RELAY.ip) + '">' + esc(T('ip_copy')) + '</a>' : '')
+      : '<a class="btn red" data-act="lanhost">+ ' + esc(T('lh_btn')) + '</a><span>' + esc(T('lh_s')) + '</span>') + refBtn('') + '</div>' + html;   // o'z serverini ochish - do'stlar shu ro'yxatda ko'radi
   lst.innerHTML = html || '<div class="empty">' + esc(emptyMsg) + '</div>';
   if (srvTab === 'lan' && !rows.length) lst.innerHTML += '<div class="empty">' + esc(emptyMsg) + '</div>';
   lst.scrollTop = st;
@@ -2718,6 +2724,7 @@ function renderInfo() {
 function renderInfo2(box) {
   if (!srvSel) { box.innerHTML = '<div class="empty">' + esc(T('empty_list')) + '</div>'; return; }
   var s = srv(srvSel), pl = PLAYERS[srvSel], ph = '', h = histOf(srvSel);
+  var cpIp = hosting() && RELAY && (srvSel === RELAY.ip || (s.name && s.name === RELAY.name)) ? RELAY.ip : srvSel;   // o'z serverimiz: do'stga internet manzili
   var onIt = CONNECTED && normIp(srvSel) === CONNECTED && ME, myN = S ? fullName(S) : '';
   if (pl && pl.length) each(pl.slice(0, 40), function (p) { var nm = clean(p.name) || '';
     ph += '<div class="pl">' + esc(nm || '...') + (onIt && nm && nm !== myN && nm !== MYNAME ? '<a class="plrep" data-cheat="' + esc(nm) + '" title="' + esc(T('ch_btn')) + '">&#9873;</a>' : '') + '<span>' + (p.score || 0) + ' \u00b7 ' + fmtShort(p.timePlayedSeconds) + '</span></div>'; });
@@ -2727,7 +2734,7 @@ function renderInfo2(box) {
   box.innerHTML = '<div class="mp' + (mode === 'zm' ? ' zm' : mode === 'awp' ? ' aw' : '') + '">' +
     (/^[\w\-.]{2,40}$/.test(mapn) ? '<img src="map.php?m=' + encodeURIComponent(mapn.toLowerCase()) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
     '<span>' + esc(mapn || '?') + '</span></div>' +
-    '<h3>' + flagOf(srvSel) + esc(s.name || (h && h.name) || srvSel) + '</h3><div class="ip"><input class="ipin" readonly value="' + esc(srvSel) + '"><a class="cpy" data-copyip="' + esc(srvSel) + '">' + esc(T('ip_copy')) + '</a></div>' +
+    '<h3>' + flagOf(srvSel) + esc(s.name || (h && h.name) || srvSel) + '</h3><div class="ip"><input class="ipin" readonly value="' + esc(cpIp) + '"><a class="cpy" data-copyip="' + esc(cpIp) + '">' + esc(T('ip_copy')) + '</a></div>' +
       spwInline(srvSel) + pwInline(srvSel) +
     '<div class="ln">' + esc(T('ph_players')) + ' <b>' + (s.ok ? s.pl + '/' + s.max : '-') + '</b><span class="r ' + (s.blk ? 'mut' : pc) + '">' + (s.ok ? (s.blk ? esc(T('blk_s')) : '\u25cf ' + s.ping + ' ms') : esc(T('offline'))) + '</span></div>' +
     (s.ok && s.blk ? '<div class="mut" style="font-size:12px;margin:-4px 0 8px">' + esc(T('blk_t')) + '</div>' : '') +
@@ -4557,6 +4564,7 @@ function botsPane() {
   var md = b.m || 'std', ms = '';
   each(BOT_MODES, function (x) { ms += '<a class="' + (x === md ? 'on' : '') + '" data-bm="' + x + '" title="' + esc(T('bm_' + x + '2')) + '">' + esc(T('bm_' + x)) + '</a>'; });
   openSide('bots', T('m_bots'), '<div class="bts"><div class="mut" style="margin-bottom:10px">' + esc(T('bt_s')) + '</div>' +
+    (hosting() ? '<div class="lanhost" style="margin-bottom:12px"><a class="btn red" data-act="lanstop">\u25A0 ' + esc(T('ls_stop')) + '</a>' + (RELAY ? '<span>' + esc(T('ls_addr').replace('{a}', RELAY.ip)) + '</span><a class="btn" data-copyip="' + esc(RELAY.ip) + '">' + esc(T('ip_copy')) + '</a>' : '') + '</div>' : '') +
     '<div class="ph2 m">' + esc(T('bt_mode')) + '</div><div class="seg2">' + ms + '</div><div class="mut" style="font-size:12px;margin:-2px 0 6px">' + esc(T('bm_' + md + '2')) + '</div>' +
     '<div class="ph2 m">' + esc(T('bt_map')) + '</div><div class="seg2">' + m + '</div>' +
     (md === 'aimt' ? aimtPane() : md === 'nade' ? nadeTips(mp) :
@@ -4724,6 +4732,7 @@ function act(a) {
   if (LITE && /^(friends|profile|missions|login|weekall|promo|stats|clan|ref)$/.test(a)) return openPromo();
   if (a === 'quick' || a === 'play') { closeModal(); return quick(); }
   if (a === 'bots') return botsPane();
+  if (a === 'lanstop') { lanStop(); closeModal(); return; }
   if (a === 'lanhost') { DB.bots = DB.bots || {}; DB.bots.lan = 1; persist(); return botsPane(); }
   if (a === 'botgo') return botsGo();
   if (a === 'lagfix') return lagFix();
