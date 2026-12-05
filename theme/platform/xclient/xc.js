@@ -1031,7 +1031,7 @@ function showInvite(iv) {
 function pingPresence() {
   if (!ME) return;
   var s = CONNECTED ? srv(CONNECTED) : null;
-  api('ping', { server: CONNECTED || '', map: (s && s.map) || '' }, function (r) {
+  api('ping', { server: myAddr() || '', map: (s && s.map) || (RELAY && CONNECTED && isLocalAddr(CONNECTED) ? RELAY.map : '') || '' }, function (r) {
     if (r.ok && ME) { ME.xp = r.xp; ME.level = r.level; ME.lvlxp = r.lvlxp; renderBar(); }
     if (r.ok && r.inv && r.inv.length && !DB.dnd) showInvite(r.inv[r.inv.length - 1]);
     if (r.ok && r.msgs && r.msgs.length) showAdminMsgs(r.msgs);
@@ -2346,7 +2346,43 @@ var FLT = { ping: false, notempty: false, notfull: false };
 /* LAN: menyu tarmoqni o'zi ko'ra olmaydi - launcher lokal tarmoqqa keng tarqatma so'rov yuboradi (CS ning "Локальная сеть" kabi)
  * va topganini saytga qo'yadi; menyu 3-9 soniya ichida oladi. Launchersiz (NextClient o'zi) - faqat IP bo'yicha qo'shish */
 var LAN_IPS = [], LAN_T0 = 0, LAN_ST = '';
+/* Internetga ochilgan o'yinchi serverlari (relay - VPS orqali, router/provayder to'smaydi): hamma ko'radi va kira oladi */
+var RL_ROOMS = [], RL_T = 0, RELAY = null, RELAY_ON = false;
+function roomsLoad() {
+  if (now() - RL_T < 4000) return;
+  RL_T = now();
+  api('rooms', { d: PCID || '' }, function (r) {
+    if (!r || !r.ok) return;
+    RL_ROOMS = [];
+    each(r.list || [], function (x) {
+      if (RELAY && x.ip === RELAY.ip) return;           // o'zimizniki - LAN da allaqachon bor
+      var s = srv(x.ip); s.ok = true; s.fail = false; s.name = x.name || x.ip; s.map = x.map || ''; s.pl = x.pl | 0; s.max = x.max | 0; s.inet = 1;
+      if (RL_ROOMS.indexOf(x.ip) < 0) RL_ROOMS.push(x.ip);
+      query(x.ip, true);
+    });
+    if (srvTab === 'lan') renderServers();
+  });
+}
+/* do'stlarga va saytga ko'rsatiladigan manzil: o'z serverimiz internetga ochilgan bo'lsa - relay manzili */
+function myAddr() { return CONNECTED && isLocalAddr(CONNECTED) && RELAY ? RELAY.ip : CONNECTED; }
+function relayStart() {
+  RELAY = null; RELAY_ON = true;
+  vidCmd('relay', '', { ta: 1 }, true);
+  var tries = 0;
+  (function poll() {
+    setTimeout(function () {
+      if (!RELAY_ON) return;
+      api('rooms', { d: PCID || '' }, function (r) {
+        tries++;
+        if (r && r.ok && r.mine) { RELAY = r.mine; toast(T('rl_ready').replace('{a}', RELAY.ip), 15000); pingPresence(); return; }
+        if (tries < 30) poll(); else if (RELAY_ON) toast(T('rl_fail'), 9000);
+      });
+    }, tries ? 5000 : 15000);
+  })();
+}
+function relayStop() { if (RELAY_ON) vidCmd('relay', '', { ta: 0 }, true); RELAY_ON = false; RELAY = null; }
 function lanStart() {
+  roomsLoad();
   if (!PCID) { LAN_ST = 'nol'; renderServers(); return; }
   if (now() - LAN_T0 < 5000) return;
   LAN_T0 = now(); LAN_ST = 'scan'; vidCmd('lan', '', null, true); renderServers();
@@ -2382,7 +2418,7 @@ function setSrvTab(tab) {
 function tabIps() {
   if (srvTab === 'favs') { var fv = PROMO_FAV.slice(); each(DB.fav, function (ip) { if (fv.indexOf(ip) < 0) fv.push(ip); }); return fv; }
   if (srvTab === 'top') return TOP.slice();
-  if (srvTab === 'lan') return LAN_IPS.slice();
+  if (srvTab === 'lan') { var la = LAN_IPS.slice(); each(RL_ROOMS, function (ip) { if (la.indexOf(ip) < 0) la.push(ip); }); return la; }
   if (srvTab === 'friends') { var o = []; each(FRIENDS, function (f) { if (f.server && o.indexOf(f.server) < 0) o.push(f.server); }); return o; }
   if (srvTab === 'history') { var seen = {}, out = []; each(DB.hist, function (h) { if (!seen[h.ip]) { seen[h.ip] = 1; out.push(h.ip); } }); return out; }
   var net = svcIps(); each(MASTER, function (ip) { if (net.indexOf(ip) < 0) net.push(ip); }); return net;
@@ -4527,6 +4563,7 @@ function botsPane() {
     '<div class="ph2 m">' + esc(T('bt_n')) + '</div><div class="seg2">' + c + '</div>' +
     '<div class="ph2 m">' + esc(T('bt_dif')) + '</div><div class="seg2">' + l + '</div>') +
     '<div class="fr w" style="margin-top:10px"><div class="lb">' + esc(T('bt_lan')) + '<small>' + esc(T('bt_lan2')) + '</small></div><div class="tg' + (b.lan !== 0 ? ' on' : '') + '" data-blan="1"><i></i></div></div>' +
+    (b.lan !== 0 ? '<div class="fr w" style="margin-top:6px"><div class="lb">' + esc(T('rl_t')) + '<small>' + esc(T('rl_t2')) + '</small></div><div class="tg' + (b.inet !== 0 ? ' on' : '') + '" data-binet="1"><i></i></div></div>' : '') +
     (b.lan !== 0 ? '<div class="lansv"><input class="tx" id="lanHn" maxlength="40" placeholder="' + esc(T('ls_name')) + '" value="' + esc(b.hn || '') + '"><input class="tx" id="lanPw" maxlength="30" placeholder="' + esc(T('ls_pw')) + '" value="' + esc(b.pw || '') + '"></div>' : '') +
     '<a class="btn red big" data-act="botgo" style="margin-top:14px">' + ico('play') + ' ' + esc(T('bt_go')) + '</a>' +
     '<div class="mut" style="font-size:12px;margin-top:10px">' + esc(T('bt_note')) + '</div></div>');
@@ -4546,11 +4583,12 @@ function botsGo() {
   var lan = b.lan !== 0, total = n + 1, qmode = lan && n ? 'fill' : 'normal', quota = lan && n ? total : n;
   var hn = String(b.hn || ((S && S.name) || MYNAME || 'Player') + ' - LAN').replace(/["\\;]/g, '').slice(0, 40), spw = lan && b.pw ? String(b.pw).replace(/["\\;\s]/g, '').slice(0, 30) : '';
   if (lan && PCID) vidCmd('fw', '', null, true);   // launcher: Windows firewall ruxsati (bir marta, "Да" so'raydi)
+  if (lan && b.inet !== 0 && PCID) relayStart(); else relayStop();   // internetdagi do'stlar ham ko'rsin (relay orqali)
   var hc = ['sv_lan 1', 'hostname "' + hn + '"', 'sv_password "' + spw + '"', 'pausable 0', 'sv_maxrate 100000', 'sv_minrate 25000', 'sv_maxupdaterate 101', 'sv_minupdaterate 60'];   // server.cfg qayta yozsa - botsApply yana yuboradi
   each(['maxplayers ' + (lan ? Math.max(total, 12) : total)].concat(hc).concat([
         'mp_autoteambalance 1', 'mp_limitteams 2', 'mp_timelimit 0']).concat(botCvars(b)).concat([
         'bot_difficulty ' + d, 'bot_join_after_player 0', 'bot_auto_vacate 1', 'bot_quota_mode ' + qmode, 'bot_quota ' + quota, 'bot_chatter minimal', 'map ' + mp]), function (c) { cmd(c); });
-  toast(T(b.m === 'aimt' ? 'at_wait' : b.m === 'nade' ? 'nd_wait' : lan ? 'bt_wait_lan' : 'bt_wait'), b.m === 'nade' ? 12000 : lan ? 9000 : 6000);
+  toast(T(b.m === 'aimt' ? 'at_wait' : b.m === 'nade' ? 'nd_wait' : lan ? (b.inet !== 0 && PCID ? 'rl_wait' : 'bt_wait_lan') : 'bt_wait'), b.m === 'nade' ? 12000 : lan ? 9000 : 6000);
   /* xarita ochilganda o'yin server.cfg / listenserver.cfg ni bajaradi va bot_quota 0 ga tushadi - shuning uchun yuklangandan keyin
    * yana bir necha marta yuboramiz (sekin kompyuterda yuklanish 30-60 s). Ortiqcha yuborish zararsiz - son o'zgarmaydi */
   BOT_PEND = { hc: hc, n: quota, qm: qmode, d: d, t: now(), b: b, rs: 0 }; BOT_SESS = { t: now(), m: b.m || 'std' }; fxClass(); sparks();
@@ -5088,7 +5126,7 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-bind'))) { var ka = el.getAttribute('data-bind'); KEYWAIT = KEYWAIT === ka && KEYSLOT === 1 ? '' : ka; KEYSLOT = 1; showSetTab('keys'); return; }
   if ((el = closest(t, 'data-bind2'))) { var kb = el.getAttribute('data-bind2'); KEYWAIT = KEYWAIT === kb && KEYSLOT === 2 ? '' : kb; KEYSLOT = 2; showSetTab('keys'); return; }
   if ((el = closest(t, 'data-fav'))) { toggleFav(el.getAttribute('data-fav')); return; }
-  if ((el = closest(t, 'data-inv'))) { api('invite', { to: el.getAttribute('data-inv'), ip: CONNECTED }, function (r) { toast(r.ok ? T('iv_sent') : (r.msg || 'Xato')); }); return; }
+  if ((el = closest(t, 'data-inv'))) { api('invite', { to: el.getAttribute('data-inv'), ip: myAddr() }, function (r) { toast(r.ok ? T('iv_sent') : (r.msg || 'Xato')); }); return; }
   if ((el = closest(t, 'data-avpre'))) { toast(T('lg_wait')); api('avatar', { preset: el.getAttribute('data-avpre') }, function (r) { if (!r.ok) return toast(r.msg || 'Xato'); setMe(r.me); toast(T('saved')); closeModal(); openSettings('account'); }); return; }
   if ((el = closest(t, 'data-fradd2'))) { frAdd(el.getAttribute('data-fradd2')); return; }
   if ((el = closest(t, 'data-fracc'))) { frAdd(el.getAttribute('data-fracc')); return; }
@@ -5110,14 +5148,15 @@ document.onclick = function (e) {
   if ((el = closest(t, 'data-xgal'))) { if (applyCode(el.getAttribute('data-xgal'))) { if (typeof xLive === 'function') xLive(); showSetTab('hud'); toast(T('xg_ok'), 3000); } return; }
   if ((el = closest(t, 'data-cfguse'))) { cfgUse(el.getAttribute('data-cfguse')); return; }
   if ((el = closest(t, 'data-cfglike'))) { var lk = el; api('cfg_like', { code: el.getAttribute('data-cfglike') }, function (r) { if (!r.ok) return toast(r.msg || 'Xato'); lk.innerHTML = '\u2665 ' + r.likes; lk.className = 'btn on'; }); return; }
-  if ((el = closest(t, 'data-ring'))) { var rl = el.getAttribute('data-ring'); api('ring', { to: rl, srv: CONNECTED || '' }, function (r) { toast(r.ok ? T('rg_calling') : (r.msg || 'Xato'), 6000); }); return; }
+  if ((el = closest(t, 'data-ring'))) { var rl = el.getAttribute('data-ring'); api('ring', { to: rl, srv: myAddr() || '' }, function (r) { toast(r.ok ? T('rg_calling') : (r.msg || 'Xato'), 6000); }); return; }
   if ((el = closest(t, 'data-ringok'))) { ringAnswer(el.getAttribute('data-ringok') === '1'); return; }
   if ((el = closest(t, 'data-mcall'))) { var mc = el; api('miss_call', { to: el.getAttribute('data-mcall') }, function (r) { toast(r.ok ? T('mc_ok') : (r.msg || 'Xato'), 5000); if (r.ok && mc.parentNode) mc.parentNode.removeChild(mc); }); return; }
   if ((el = closest(t, 'data-fbk'))) { FBK = el.getAttribute('data-fbk'); var sib = el.parentNode.childNodes; for (var fi = 0; fi < sib.length; fi++) sib[fi].className = sib[fi] === el ? 'on' : ''; return; }
   if ((el = closest(t, 'data-frdel'))) { api('friend_del', { login: el.getAttribute('data-frdel') }, function () { loadFriends(); }); return; }
-  if ((el = closest(t, 'data-bmap')) || (el = closest(t, 'data-bn')) || (el = closest(t, 'data-bd')) || (el = closest(t, 'data-bm')) || (el = closest(t, 'data-blan'))) {
+  if ((el = closest(t, 'data-bmap')) || (el = closest(t, 'data-bn')) || (el = closest(t, 'data-bd')) || (el = closest(t, 'data-bm')) || (el = closest(t, 'data-blan')) || (el = closest(t, 'data-binet'))) {
     DB.bots = DB.bots || {};
     if (el.getAttribute('data-blan')) { DB.bots.lan = DB.bots.lan === 0 ? 1 : 0; persist(); botsPane(); return; }
+    if (el.getAttribute('data-binet')) { DB.bots.inet = DB.bots.inet === 0 ? 1 : 0; persist(); botsPane(); return; }
     if (el.getAttribute('data-bm')) { DB.bots.m = el.getAttribute('data-bm'); persist(); botsPane(); return; }
     if (el.getAttribute('data-bmap')) DB.bots.map = el.getAttribute('data-bmap');
     else if (el.getAttribute('data-bn')) DB.bots.n = +el.getAttribute('data-bn');

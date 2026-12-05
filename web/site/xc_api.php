@@ -899,6 +899,40 @@ if ($a === 'lanset') {
     lock(); $o = rd('dev/' . $d, array()); $o['lan'] = array('t' => time(), 'l' => $l); wr('dev/' . $d, $o); unlock();
     echo 'ok'; exit;
 }
+/* Internet orqali o'z serveri (relay): o'yinchining kompyuterida ochilgan LAN server do'stlarga internetdan ham ko'rinsin.
+ * VPS'dagi tools/relay/xc_relay.py ochiq port beradi; kalit xc_data/relay.php da (serverda yaratiladi, git'da yo'q).
+ * relay_tok - launcher: relay'ga kirish uchun 10 daqiqalik imzo; relayset - launcher: server holati (har 20 s); rooms - menyu: ro'yxat */
+if ($a === 'relay_tok' || $a === 'relayset') {
+    header('Content-Type: text/plain'); header('Cache-Control: no-store');
+    $d = strtolower(p('d'));
+    if (!preg_match('/^[a-z0-9]{8,40}$/', $d) || !is_file(XC_DIR . '/dev/' . $d . '.php')) { echo 'bad'; exit; }
+    if ($a === 'relay_tok') {
+        if (rl_count('rlt' . $d, 3600) >= 30) { echo 'limit'; exit; }
+        rl_add('rlt' . $d, 3600);
+        $cfg = rd('relay', null);
+        if (!$cfg || empty($cfg['key']) || strlen($cfg['key']) < 32 || !empty($cfg['off'])) { echo 'off'; exit; }
+        $host = !empty($cfg['host']) ? $cfg['host'] : (isset($_SERVER['SERVER_ADDR']) ? $_SERVER['SERVER_ADDR'] : '');
+        if (!preg_match('/^\d{1,3}(\.\d{1,3}){3}$/', $host)) { echo 'off'; exit; }
+        $exp = (string)(time() + 600);
+        echo 'ok ' . $host . ' ' . (isset($cfg['port']) ? (int)$cfg['port'] : 27100) . ' ' . $exp . '.' . $d . '.' . substr(hash_hmac('sha256', $exp . '.' . $d, $cfg['key']), 0, 32);
+        exit;
+    }
+    if (rl_count('rls' . $d, 60) >= 12) { echo 'limit'; exit; }
+    rl_add('rls' . $d, 60);
+    $on = p('on') === '1'; $ad = p('ad');
+    if ($on && !preg_match('/^\d{1,3}(\.\d{1,3}){3}:\d{2,5}$/', $ad)) { echo 'bad'; exit; }
+    lock();
+    $rm = rd('rooms', array()); $now = time();
+    foreach ($rm as $k => $x) if ($now - (int)$x['t'] > 120) unset($rm[$k]);
+    if ($on) {
+        $o = rd('dev/' . $d, array());
+        $rm[$d] = array('a' => $ad, 'n' => clean_str(p('n'), 64), 'm' => preg_replace('/[^\w\-.]/', '', substr((string)p('m'), 0, 32)),
+            'pl' => max(0, min(64, (int)p('pl'))), 'mx' => max(0, min(64, (int)p('mx'))), 'pw' => p('pw') === '1' ? 1 : 0,
+            't' => $now, 't0' => isset($rm[$d]['t0']) ? $rm[$d]['t0'] : $now);
+    } else unset($rm[$d]);
+    wr('rooms', $rm); unlock();
+    echo 'ok'; exit;
+}
 /* launcher: "&vd=<hex utf8>" - MP4 papkasi (1.0.205+), "&vl=nom~MB,..." - papkadagi haqiqiy MP4 lar (qo'lda o'chirilganlar ro'yxatdan ketadi) */
 function vl_apply(&$o) {
     if (isset($_GET['vd']) || isset($_POST['vd'])) {
@@ -1932,7 +1966,7 @@ case 'tg_unlink':
  * Kunlik fayl: probs/<sana> = [tur => [kompyuter => 1]] - har tur bo'yicha nechta kompyuterda bo'lgani ---------- */
 case 'prob':
     $k = p('k');
-    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx'), true)) out(array('ok' => true));
+    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx', 'rl_ok', 'rl_fail', 'rl_nosrv', 'rl_tok', 'rl_off', 'rl_sock', 'rl_full', 'rl_busy'), true)) out(array('ok' => true));
     if (rl_count('pb' . client_ip(), 3600) >= 30) out(array('ok' => true));
     rl_add('pb' . client_ip(), 3600);
     $who = strtolower(p('d')); if (!preg_match('/^[a-z0-9]{8,40}$/', $who)) $who = 'ip' . substr(md5(client_ip()), 0, 10);
@@ -2593,7 +2627,7 @@ case 'vcmd':
     $ux = '';
     if ($c === 'utg') { unlock(); $bn = tg_botname(); lock(); $o = rd('dev/' . $d, array());   // bot nomi (tg_bot - faqat yoqilgan belgisi)
         if (!preg_match('/^\d{6}$/', p('n')) || strlen($bn) < 5) fail('bad', 'bad'); $n = p('n'); $ux = ' ' . substr($bn, 0, 32); }   // sopen/sdel/sfold - F11 skrinshotlar
-    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean', 'vdir', 'vdrst', 'dbar'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
+    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean', 'vdir', 'vdrst', 'dbar', 'relay'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
     $tk = '';
     if ($c === 'share') {                                 // ulashish: faqat akkaunt bilan, kuniga 10 ta
         unlock(); $su = auth(); lock(); $o = rd('dev/' . $d, array());
@@ -2612,7 +2646,7 @@ case 'vcmd':
     if ($c === 'clip' && rl_count('vclip' . $d, 60) >= 3) out(array('ok' => true));   // avtomatik klip - daqiqasiga 3 tadan ko'p emas
     if ($c === 'clip') rl_add('vclip' . $d, 60);
     $q = isset($o['vc']) && is_array($o['vc']) ? $o['vc'] : array();
-    $q[] = $c . ' ' . ($n !== '' ? $n : '-') . ($c === 'trim' ? ' ' . $ta . ' ' . $tb : '') . ($c === 'conn' ? ' ' . min(3, $ta) : '') . ($c === 'dbar' ? ' ' . min(2, $ta) . ' ' . min(1600, $tb) . ' ' . $tc : '') . ($c === 'share' ? ' ' . $tk : '') . $ux;
+    $q[] = $c . ' ' . ($n !== '' ? $n : '-') . ($c === 'trim' ? ' ' . $ta . ' ' . $tb : '') . ($c === 'conn' ? ' ' . min(3, $ta) : '') . ($c === 'relay' ? ' ' . min(1, $ta) : '') . ($c === 'dbar' ? ' ' . min(2, $ta) . ' ' . min(1600, $tb) . ' ' . $tc : '') . ($c === 'share' ? ' ' . $tk : '') . $ux;
     $o['vc'] = array_slice($q, -5);
     if ($c === 'del' && isset($o['vids'])) $o['vids'] = array_values(array_filter($o['vids'], function ($x) use ($n) { return isset($x['n']) && $x['n'] !== $n; }));
     f11_fix($o);
@@ -2621,6 +2655,16 @@ case 'vcmd':
     out(array('ok' => true, 'vids' => isset($o['vids']) ? $o['vids'] : array(), 'f11' => isset($o['f11']) ? $o['f11'] : array()));
 
 /* menyu holati (kirish tokeni, sevimlilar, tarix, tugmalar, til) - kompyuter bo'yicha; o'yin brauzeri localStorage ni yo'qotsa tiklanadi */
+case 'rooms':                                            // menyu: internetga ochilgan o'yinchi serverlari (relay orqali)
+    $rm = rd('rooms', array()); $now = time(); $l = array(); $mine = null; $d = strtolower(p('d'));
+    foreach ($rm as $k => $x) {
+        if ($now - (int)$x['t'] > 75) continue;
+        $r = array('ip' => $x['a'], 'name' => $x['n'], 'map' => $x['m'], 'pl' => $x['pl'], 'max' => $x['mx'], 'pw' => $x['pw'], 'up' => $now - (int)$x['t0']);
+        if ($k === $d) $mine = $r;
+        $l[] = $r;
+    }
+    usort($l, function ($a, $b) { return $b['pl'] - $a['pl']; });
+    out(array('ok' => true, 'list' => array_slice($l, 0, 60), 'mine' => $mine));
 case 'langet':                                           // menyu: launcher topgan LAN serverlar
     $d = strtolower(p('d'));
     if (!preg_match('/^[a-z0-9]{8,40}$/', $d) || !is_file(XC_DIR . '/dev/' . $d . '.php')) fail('nolaunch', 'XCLauncher.exe topilmadi');

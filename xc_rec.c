@@ -1843,6 +1843,161 @@ static void fw_fix(void)
     HANDLE t = CreateThread(NULL, 0, fw_thread, NULL, 0, NULL); if (t) CloseHandle(t);
     /* g_fw_busy qaytarilmaydi - bir sessiyada bir marta yetadi */
 }
+/* ---- Internet orqali o'z serveri (relay): uy kompyuteri router orqasida - do'stlar unga to'g'ridan-to'g'ri ulana olmaydi.
+ * Launcher VPS'dagi relay'ga o'zi ulanadi (chiquvchi UDP - har qanday internetda ishlaydi), relay ochiq port beradi
+ * (masalan 51.89.39.107:27105). Do'stlarning paketlari relay -> launcher -> o'yin (127.0.0.1:27015), javob teskari yo'l bilan.
+ * Har bir do'stga alohida lokal soket - o'yin ularni alohida o'yinchi deb ko'radi (127.0.0.1 - LAN, sv_lan 1 qabul qiladi).
+ * Protokol: tools/relay/xc_relay.py. Server yopilsa (60 s javob bermasa) yoki menyu "relay 0" yuborsa - to'xtaydi */
+static volatile LONG g_rl_busy = 0, g_rl_stop = 0;
+static int rl_a2s(int port, char *name, int nc, char *map, int mc, int *pl, int *mx, int *pw)
+{
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == INVALID_SOCKET) return 0;
+    static const char q[] = "\xFF\xFF\xFF\xFFTSource Engine Query";
+    struct sockaddr_in a; ZeroMemory(&a, sizeof(a)); a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); a.sin_port = htons((u_short)port);
+    int ok = 0; DWORD t0 = GetTickCount();
+    sendto(s, q, sizeof(q), 0, (struct sockaddr *)&a, sizeof(a));
+    while (!ok && GetTickCount() - t0 < 700) {
+        fd_set fs; FD_ZERO(&fs); FD_SET(s, &fs); struct timeval tv = { 0, 150000 };
+        if (select(0, &fs, NULL, NULL, &tv) <= 0) continue;
+        char b[1400]; int n = recv(s, b, sizeof(b), 0);
+        if (n < 6 || *(int *)b != -1) continue;
+        const char *p = b + 5, *end = b + n; char tmp[64];
+        if (b[4] == 'A' && n >= 9) {
+            char q2[sizeof(q) + 4]; memcpy(q2, q, sizeof(q)); memcpy(q2 + sizeof(q), b + 5, 4);
+            sendto(s, q2, sizeof(q2), 0, (struct sockaddr *)&a, sizeof(a)); continue;
+        }
+        if (b[4] == 'm') { p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, name, nc); p = lan_str(p, end, map, mc); p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, tmp, sizeof(tmp)); }
+        else if (b[4] == 'I') { p++; p = lan_str(p, end, name, nc); p = lan_str(p, end, map, mc); p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, tmp, sizeof(tmp)); p += 2; }
+        else continue;
+        *pl = p + 1 < end ? (unsigned char)p[0] : 0; *mx = p + 1 < end ? (unsigned char)p[1] : 0;
+        *pw = p + 5 < end ? (p[5] != 0) : 0;            /* pl, max, (protokol|bot), tur, OS, parol */
+        ok = 1;
+    }
+    closesocket(s);
+    return ok;
+}
+static void rl_report(int on, const char *host, int pub, const char *nm, const char *mp, int pl, int mx, int pw)
+{
+    char en[200], em[100], url[700];
+    url_escape(en, sizeof(en), nm ? nm : ""); url_escape(em, sizeof(em), mp ? mp : "");
+    _snprintf(url, sizeof(url), XC_SITE "xc_api.php?a=relayset&d=%s&on=%d&ad=%s:%d&n=%s&m=%s&pl=%d&mx=%d&pw=%d", g_id, on, host ? host : "", pub, en, em, pl, mx, pw);
+    url[sizeof(url) - 1] = 0;
+    free(http_get(url, NULL));
+}
+typedef struct { USHORT cid; SOCKET s; DWORD seen; } RlCli;
+#ifndef SIO_UDP_CONNRESET
+#define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR, 12)
+#endif
+/* Windows: UDP javobiga "port yopiq" (ICMP) kelsa keyingi recv xato beradi - o'chiramiz */
+static void rl_noreset(SOCKET s) { BOOL f = FALSE; DWORD br = 0; WSAIoctl(s, SIO_UDP_CONNRESET, &f, sizeof(f), NULL, 0, &br, NULL, NULL); }
+static DWORD WINAPI relay_thread(LPVOID unused)
+{
+    (void)unused;
+    WSADATA wd; RlCli cl[32]; int ncl = 0; SOCKET c = INVALID_SOCKET;
+    char host[64] = "", tok[160] = "", nm[64] = "", mp[32] = "", buf[2100];
+    int cport = 0, gport = 0, pl = 0, mx = 0, pw = 0, pub = 0, reported = 0, infoFail = 0, hellos = 0;
+    DWORD sid = 0, tTok = 0, tHello = 0, tAck = 0, tK = 0, tInfo = 0;
+    if (WSAStartup(MAKEWORD(2, 2), &wd) != 0) { InterlockedExchange(&g_rl_busy, 0); return 0; }
+    /* o'yin serveri qaysi portda (27015..27020). Xarita yuklanguncha kutamiz (sekin kompyuterda 30-60 s) */
+    for (int i = 0; i < 45 && !gport && !g_rl_stop; i++) {
+        for (int p = 27015; p <= 27020 && !gport; p++) if (rl_a2s(p, nm, sizeof(nm), mp, sizeof(mp), &pl, &mx, &pw)) gport = p;
+        if (!gport) Sleep(1500);
+    }
+    if (!gport) { if (!g_rl_stop) prob_send("rl_nosrv", 0); goto done; }
+    for (;;) {
+        if (g_rl_stop) break;
+        DWORD now = GetTickCount();
+        if (!sid && (!tok[0] || now - tTok > 8 * 60000)) {          /* token: 10 daqiqa amal qiladi */
+            char url[200]; _snprintf(url, sizeof(url), XC_SITE "xc_api.php?a=relay_tok&d=%s", g_id); url[sizeof(url) - 1] = 0;
+            char *r = http_get(url, NULL); int ok = r && sscanf(r, "ok %63s %d %159s", host, &cport, tok) == 3;
+            if (r && !ok && !strncmp(r, "off", 3)) { free(r); prob_send("rl_off", 0); goto done; }
+            free(r);
+            if (!ok || cport < 1 || cport > 65535 || inet_addr(host) == INADDR_NONE) { tok[0] = 0; if (++hellos > 6) { prob_send("rl_tok", 0); goto done; } Sleep(5000); continue; }
+            tTok = now;
+            if (c != INVALID_SOCKET) closesocket(c);
+            c = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+            struct sockaddr_in ra; ZeroMemory(&ra, sizeof(ra)); ra.sin_family = AF_INET; ra.sin_addr.s_addr = inet_addr(host); ra.sin_port = htons((u_short)cport);
+            if (c == INVALID_SOCKET || connect(c, (struct sockaddr *)&ra, sizeof(ra)) != 0) { prob_send("rl_sock", 0); goto done; }
+            rl_noreset(c);
+        }
+        if (!sid && now - tHello > 2500) {                         /* ro'yxatdan o'tish (javob yo'qolsa - qayta) */
+            char h[200]; int hl = _snprintf(h, sizeof(h), "XCRH%s", tok); send(c, h, hl, 0); tHello = now;
+            if (++hellos > 12) { prob_send("rl_fail", 0); goto done; }   /* ~30 s javob yo'q: VPS'da relay ishlamayapti yoki UDP bloklangan */
+        }
+        if (sid && now - tK > 5000) { char k[8]; memcpy(k, "XCRK", 4); DWORD ns = htonl(sid); memcpy(k + 4, &ns, 4); send(c, k, 8, 0); tK = now; }
+        if (sid && now - tAck > 25000) { sid = 0; tok[0] = 0; hellos = 0; }   /* relay javob bermay qoldi - qaytadan ulanamiz */
+        if (sid && now - tInfo > 15000) {                          /* o'yin serveri hali ochiqmi + nom/xarita/o'yinchilar saytga */
+            tInfo = now;
+            if (rl_a2s(gport, nm, sizeof(nm), mp, sizeof(mp), &pl, &mx, &pw)) { infoFail = 0; rl_report(1, host, pub, nm, mp, pl, mx, pw); reported = 1; }
+            else if (++infoFail >= 4) break;                       /* 60 s javob yo'q - server yopilgan */
+        }
+        fd_set fs; FD_ZERO(&fs); FD_SET(c, &fs);
+        for (int i = 0; i < ncl; i++) FD_SET(cl[i].s, &fs);
+        struct timeval tv = { 0, 300000 };
+        if (select(0, &fs, NULL, NULL, &tv) <= 0) goto idle;
+        if (FD_ISSET(c, &fs)) {
+            for (int k = 0; k < 64; k++) {
+                u_long av = 0; if (ioctlsocket(c, FIONREAD, &av) != 0 || !av) { if (k) break; }
+                int n = recv(c, buf, sizeof(buf), 0);
+                if (n < 8 || memcmp(buf, "XCR", 3)) break;
+                DWORD rs; memcpy(&rs, buf + 4, 4); rs = ntohl(rs);
+                if (buf[3] == 'O' && n >= 10) {
+                    USHORT pp; memcpy(&pp, buf + 4, 2); memcpy(&rs, buf + 6, 4);
+                    sid = ntohl(rs); pub = ntohs(pp); tAck = tK = GetTickCount(); hellos = 0; tInfo = 0;
+                    if (!reported) prob_send("rl_ok", 0);
+                } else if (buf[3] == 'E') {
+                    if (!memcmp(buf + 4, "token", 5)) { tok[0] = 0; sid = 0; }
+                    else if (!memcmp(buf + 4, "nosess", 6)) sid = 0;
+                    else { prob_send(!memcmp(buf + 4, "full", 4) ? "rl_full" : "rl_busy", 0); goto done; }
+                } else if (buf[3] == 'k' && rs == sid) tAck = GetTickCount();
+                else if (buf[3] == 'D' && n >= 10 && sid && rs == sid) {
+                    tAck = GetTickCount();
+                    USHORT cid; memcpy(&cid, buf + 8, 2); cid = ntohs(cid);
+                    int j = 0; while (j < ncl && cl[j].cid != cid) j++;
+                    if (j == ncl) {                                /* yangi do'st - o'yinga alohida soket */
+                        if (ncl >= 32) continue;
+                        SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+                        struct sockaddr_in la; ZeroMemory(&la, sizeof(la)); la.sin_family = AF_INET; la.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                        struct sockaddr_in ga = la; ga.sin_port = htons((u_short)gport);
+                        if (s == INVALID_SOCKET || bind(s, (struct sockaddr *)&la, sizeof(la)) != 0 || connect(s, (struct sockaddr *)&ga, sizeof(ga)) != 0) { if (s != INVALID_SOCKET) closesocket(s); continue; }
+                        rl_noreset(s); cl[ncl].cid = cid; cl[ncl].s = s; ncl++;
+                    }
+                    cl[j].seen = GetTickCount();
+                    send(cl[j].s, buf + 10, n - 10, 0);
+                }
+                if (!av) break;
+            }
+        }
+        for (int i = 0; i < ncl; i++) {
+            if (!FD_ISSET(cl[i].s, &fs)) continue;
+            int n = recv(cl[i].s, buf + 10, (int)sizeof(buf) - 10, 0);
+            if (n <= 0) continue;
+            memcpy(buf, "XCRD", 4); DWORD ns = htonl(sid); memcpy(buf + 4, &ns, 4); USHORT nc = htons(cl[i].cid); memcpy(buf + 8, &nc, 2);
+            send(c, buf, n + 10, 0);
+        }
+    idle:
+        for (int i = 0; i < ncl; i++) if (GetTickCount() - cl[i].seen > 90000) { closesocket(cl[i].s); cl[i] = cl[--ncl]; i--; }
+    }
+done:
+    if (c != INVALID_SOCKET) {
+        if (sid) { char x[8]; memcpy(x, "XCRX", 4); DWORD ns = htonl(sid); memcpy(x + 4, &ns, 4); send(c, x, 8, 0); }
+        closesocket(c);
+    }
+    for (int i = 0; i < ncl; i++) closesocket(cl[i].s);
+    if (reported) rl_report(0, host, pub, "", "", 0, 0, 0);
+    WSACleanup();
+    InterlockedExchange(&g_rl_busy, 0);
+    return 0;
+}
+static void relay_cmd(int on)
+{
+    if (!on) { InterlockedExchange(&g_rl_stop, 1); return; }
+    if (InterlockedExchange(&g_rl_busy, 1)) return;              /* allaqachon ishlayapti */
+    InterlockedExchange(&g_rl_stop, 0);
+    HANDLE t = CreateThread(NULL, 0, relay_thread, NULL, 0, NULL);
+    if (t) CloseHandle(t); else InterlockedExchange(&g_rl_busy, 0);
+}
 /* Internetsiz o'yin: oflayn menyu (platform/xclient/offline.html) LAN serverlar ro'yxatini lan.js dan o'qiydi.
  * O'yin ochiq turguncha har 6 soniyada qidiramiz (bitta qidiruv ~1.6 s, tarmoqqa yuk sezilmaydi) */
 static DWORD WINAPI lan_offline_thread(LPVOID proc)
@@ -2449,6 +2604,7 @@ static void vid_exec(const char *line)
         return;
     }
     if (!strcmp(c, "lan")) { lan_scan(); return; }
+    if (!strcmp(c, "relay")) { relay_cmd(fa == 1); return; }   /* menyu: o'z serverini internetga ochish (1) / yopish (0) */
     if (!strcmp(c, "relaunch")) { HWND g = game_window(); if (g) { InterlockedExchange(&g_game_relaunch, 1); PostMessageW(g, WM_CLOSE, 0, 0); } return; }   /* o'yin o'zi yopiladi (sozlamalar saqlanadi), launcher yangi sozlama bilan qayta ochadi */
     if (!strcmp(c, "fw")) { fw_fix(); return; }      /* menyu: LAN server ochilyapti - firewall ruxsati */   /* menyu: LAN bo'limi ochildi */   /* menyu: serverga to'liq ulandi (1 - oynani tepaga, 2 - ikonka miltillasin) */   /* menyu: avtomatik klip (3+ kill) */
     if (!strcmp(c, "opt")) {                           /* menyuda bufer/mikrofon o'zgardi */
