@@ -992,9 +992,17 @@ table.mgt td.lnk { cursor: pointer; color: #ff8a7a; }
 .sst .ssd:hover { color: #ff3b3b; }
 
 /* botlar bilan mashq, lagni tuzatish */
-.bts .seg2 { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-.bts .seg2 a { padding: 7px 11px; border: 1px solid #2a2026; background: #120f13; color: #c9bfc9; cursor: pointer; font-size: 13px; }
+/* o'yin brauzeri (CEF1) flex "gap" ni bilmaydi - tugmalar yopishib, qator chetdan chiqib ketardi: inline-block + margin */
+.bts .seg2 { display: block; font-size: 0; margin: 0 0 4px; }
+.bts .seg2 a { display: inline-block; vertical-align: top; margin: 0 6px 6px 0; padding: 7px 12px; border: 1px solid #2a2026; border-radius: 4px; background: #120f13; color: #c9bfc9; cursor: pointer; font-size: 13px; line-height: 16px; white-space: nowrap; }
+.bts .seg2 a:hover { border-color: #4a3038; color: #fff; }
 .bts .seg2 a.on { border-color: #ff3b3b; color: #fff; background: #2a1216; }
+.bts .seg2 a.more { border-style: dashed; color: #ff6b6b; background: transparent; }
+.bts .seg2.m2 a { padding: 5px 10px; font-size: 12px; }
+.bts .lcard { margin-top: 12px; padding: 10px 12px 6px; border: 1px solid #2a2026; border-radius: 6px; background: #151116; }
+.bts .lcard .fr.w { margin: 0 0 8px; }
+.bts .lcard .fr.w + .fr.w { padding-top: 8px; border-top: 1px solid #221a1f; }
+.bts .lanhost { padding: 8px 10px; border: 1px solid #3a1d22; border-radius: 6px; background: #1d1014; }
 .bts .btn.big, .fqw .btn.big { display: block; text-align: center; height: 40px; line-height: 38px; font-size: 15px; }
 .lfl { margin: 0 0 14px 18px; padding: 0; color: #c9bfc9; font-size: 13px; line-height: 1.7; }
 
@@ -1014,6 +1022,7 @@ table.mgt td.lnk { cursor: pointer; color: #ff8a7a; }
 .dcn { font-size: 15px; color: #f5c518; }
 
 /* LAN: o'z serverini ochish */
+.lanhost > * + * { margin-left: 12px; }   /* CEF1: gap ishlamaydi */
 .lanhost { display: flex; align-items: center; gap: 12px; padding: 10px 6px 12px; border-bottom: 1px solid #221a1f; margin-bottom: 4px; }
 .lanhost .btn { flex: none; margin: 0; }
 .lanhost span { font-size: 12px; color: #8f8590; line-height: 1.4; }
@@ -1177,3 +1186,4 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .vdir .btn .ico { vertical-align: -2px; }
 /* o'yin paytida (menyu yopiq) animatsiyalar to'xtaydi - CEF orqada chizib protsessorni band qilmasin */
 html.xc-play *, html.xc-play *:before, html.xc-play *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; -webkit-transition: none !important; transition: none !important; }
+.bts .lcard .lansv { margin-top: 10px; }

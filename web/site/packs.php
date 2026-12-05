@@ -37,6 +37,22 @@ if (isset($_GET['files'])) {
     exit;
 }
 
+/* packs.php?maps=1 -> majburiy ("all") paketlardagi xaritalar: menyu botlar/LAN server oynasida ko'rsatadi (masalan cs_mansion) */
+if (isset($_GET['maps'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $mp = array();
+    foreach ((array)@scandir($ROOT) as $id) {
+        if (!preg_match('/^[a-z0-9_\-]{1,40}$/', $id) || !is_dir("$ROOT/$id/files/cstrike/maps")) continue;
+        $meta = is_file("$ROOT/$id/pack.json") ? json_decode(file_get_contents("$ROOT/$id/pack.json"), true) : null;
+        if (empty($meta['all'])) continue;
+        foreach ((array)@scandir("$ROOT/$id/files/cstrike/maps") as $f)
+            if (preg_match('/^([a-z0-9_\-]{2,40})\.bsp$/i', $f, $m)) $mp[] = strtolower($m[1]);
+    }
+    $mp = array_values(array_unique($mp)); sort($mp);
+    echo json_encode(array_slice($mp, 0, 60));
+    exit;
+}
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 $list = array();

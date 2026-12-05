@@ -2553,6 +2553,7 @@ function renderServers() {
   each(tabIps(), function (ip) {
     var s = srv(ip);
     if (isNet && !s.ok) return;
+    if (srvTab === 'lan' && s.fail && !s.ok) return;   // LAN: yopilgan (javob bermayotgan) server ro'yxatda "OFFLINE" bo'lib qolmasin
     if (qs && ((s.name || '') + ' ' + ip + ' ' + (s.map || '')).toLowerCase().indexOf(qs) < 0) return;
     if (isNet && fmap && s.map !== fmap) return;
     if (isNet && fmode && modeOf(s) !== fmode) return;
@@ -4477,6 +4478,20 @@ function botCvars(b) {
     'mp_startmoney ' + (train || m === 'awp' ? 16000 : 800), 'mp_buytime ' + (train ? 9 : 0.5), 'mp_roundtime ' + (train ? 9 : 2.5), 'mp_freezetime ' + (train ? 0 : 2)];
 }
 var BOT_MAPS = ['de_dust2', 'de_inferno', 'de_nuke', 'de_train', 'de_aztec', 'de_dust', 'cs_assault', 'cs_italy'];
+/* qo'shimcha xaritalar: hammasi CS 1.6 ning o'zida bor (yuklab olish shart emas, botlar yuradi) */
+var BOT_MAPS2 = ['de_cbble', 'de_airstrip', 'de_piranesi', 'de_prodigy', 'de_storm', 'de_survivor', 'de_vertigo', 'de_torn', 'de_chateau', 'cs_office', 'cs_militia', 'cs_747', 'cs_estate', 'cs_havana', 'cs_backalley', 'cs_siege'];
+/* qo'shimcha (o'yinda yo'q) xaritalar: admin saytdagi majburiy paketga qo'yadi (mmb/packs/maps_extra/files/cstrike/maps/*.bsp + .nav),
+ * launcher hammaga yuklaydi; menyu ro'yxatni packs.php?maps=1 dan oladi (masalan cs_mansion) */
+var XMAPS = [];
+function loadXMaps() {
+  var x; try { x = new XMLHttpRequest(); x.open('GET', 'packs.php?maps=1&t=' + now(), true); } catch (e) { return; }
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+    if (r && r.length) { XMAPS = []; each(r, function (m) { if (/^[a-z0-9_\-]{2,40}$/.test(m) && BOT_MAPS.indexOf(m) < 0 && BOT_MAPS2.indexOf(m) < 0) XMAPS.push(m); }); if (XMAPS.length && curModal === 'mdSide' && sideMode === 'bots' && DB.bmore) botsPane(); }
+  };
+  x.send(null);
+}
 /* granata mashqi: xaritadagi mashhur tutun/flesh joylari (qayerda turib, qayerga qarab otish) */
 /* ---- Aim test: 60 soniya, joyida turgan botlar. Birinchi kill bilan vaqt boshlanadi; kill/headshot o'yin konsolidan sanaladi.
  * Natija o'yin chatida (say - faqat o'z serverida), eng yaxshisi saqlanadi va haftalik TOP-10 ga yuboriladi ---- */
@@ -4556,9 +4571,15 @@ function nadeTips(mp) {
   if (t && t !== 'nd_' + mp) { h += '<div class="ph2 m">' + esc(T('nd_spots')) + '</div><ol class="ndl">'; each(t.split('|'), function (x) { h += '<li>' + esc(x) + '</li>'; }); h += '</ol>'; }
   return h;
 }
+var XMAPS_T = 0;
 function botsPane() {
+  if (!XMAPS_T) { XMAPS_T = 1; loadXMaps(); }
   var b = DB.bots || {}, mp = b.map || 'de_dust2', n = b.n || (pcWeak() ? 5 : 9), d = b.d != null ? b.d : 1, m = '', c = '', l = '';
   each(BOT_MAPS, function (x) { m += '<a class="' + (x === mp ? 'on' : '') + '" data-bmap="' + x + '">' + esc(x) + '</a>'; });
+  var m2 = '', more = DB.bmore || BOT_MAPS.indexOf(mp) < 0;
+  each(BOT_MAPS2.concat(XMAPS), function (x) { m2 += '<a class="' + (x === mp ? 'on' : '') + '" data-bmap="' + x + '">' + esc(x) + '</a>'; });
+  m += '<a class="more" data-act="bmore">' + esc(T(more ? 'bt_less' : 'bt_more')) + '</a>';
+  if (more) m += '</div><div class="seg2 m2">' + m2;
   each([3, 5, 9, 13], function (x) { c += '<a class="' + (x === n ? 'on' : '') + '" data-bn="' + x + '">' + (x + 1) + ' ' + esc(T('bt_pl')) + '</a>'; });
   each([0, 1, 2, 3], function (x) { l += '<a class="' + (x === d ? 'on' : '') + '" data-bd="' + x + '">' + esc(T('bt_d' + x)) + '</a>'; });
   var md = b.m || 'std', ms = '';
@@ -4570,9 +4591,9 @@ function botsPane() {
     (md === 'aimt' ? aimtPane() : md === 'nade' ? nadeTips(mp) :
     '<div class="ph2 m">' + esc(T('bt_n')) + '</div><div class="seg2">' + c + '</div>' +
     '<div class="ph2 m">' + esc(T('bt_dif')) + '</div><div class="seg2">' + l + '</div>') +
-    '<div class="fr w" style="margin-top:10px"><div class="lb">' + esc(T('bt_lan')) + '<small>' + esc(T('bt_lan2')) + '</small></div><div class="tg' + (b.lan !== 0 ? ' on' : '') + '" data-blan="1"><i></i></div></div>' +
-    (b.lan !== 0 ? '<div class="fr w" style="margin-top:6px"><div class="lb">' + esc(T('rl_t')) + '<small>' + esc(T('rl_t2')) + '</small></div><div class="tg' + (b.inet !== 0 ? ' on' : '') + '" data-binet="1"><i></i></div></div>' : '') +
-    (b.lan !== 0 ? '<div class="lansv"><input class="tx" id="lanHn" maxlength="40" placeholder="' + esc(T('ls_name')) + '" value="' + esc(b.hn || '') + '"><input class="tx" id="lanPw" maxlength="30" placeholder="' + esc(T('ls_pw')) + '" value="' + esc(b.pw || '') + '"></div>' : '') +
+    '<div class="lcard"><div class="fr w"><div class="lb">' + esc(T('bt_lan')) + '<small>' + esc(T('bt_lan2')) + '</small></div><div class="tg' + (b.lan !== 0 ? ' on' : '') + '" data-blan="1"><i></i></div></div>' +
+    (b.lan !== 0 ? '<div class="fr w"><div class="lb">' + esc(T('rl_t')) + '<small>' + esc(T('rl_t2')) + '</small></div><div class="tg' + (b.inet !== 0 ? ' on' : '') + '" data-binet="1"><i></i></div></div>' : '') +
+    (b.lan !== 0 ? '<div class="lansv"><input class="tx" id="lanHn" maxlength="40" placeholder="' + esc(T('ls_name')) + '" value="' + esc(b.hn || '') + '"><input class="tx" id="lanPw" maxlength="30" placeholder="' + esc(T('ls_pw')) + '" value="' + esc(b.pw || '') + '"></div>' : '') + '</div>' +
     '<a class="btn red big" data-act="botgo" style="margin-top:14px">' + ico('play') + ' ' + esc(T('bt_go')) + '</a>' +
     '<div class="mut" style="font-size:12px;margin-top:10px">' + esc(T('bt_note')) + '</div></div>');
 }
@@ -4732,6 +4753,7 @@ function act(a) {
   if (LITE && /^(friends|profile|missions|login|weekall|promo|stats|clan|ref)$/.test(a)) return openPromo();
   if (a === 'quick' || a === 'play') { closeModal(); return quick(); }
   if (a === 'bots') return botsPane();
+  if (a === 'bmore') { DB.bmore = DB.bmore ? 0 : 1; persist(); return botsPane(); }
   if (a === 'lanstop') { lanStop(); closeModal(); return; }
   if (a === 'lanhost') { DB.bots = DB.bots || {}; DB.bots.lan = 1; persist(); return botsPane(); }
   if (a === 'botgo') return botsGo();
