@@ -1440,6 +1440,30 @@ case 'logout':
     wr('tokens', $tokens);
     out(array('ok' => true));
 
+case 'acc_delete':                                       // akkauntni butunlay o'chirish (Google Play talabi): login + parol, faqat POST
+    if (!isset($_POST['pass'])) fail('bad', 'POST kerak');
+    $login = trim(p('login'));
+    if (strpos($login, '@') === false) $login = login_norm($login);
+    else foreach (glob(XC_DIR . '/users/*.php') as $f) {    // email bilan
+        $x = rd('users/' . basename($f, '.php'), null);
+        if ($x && isset($x['email']) && strcasecmp($x['email'], $login) === 0) { $login = $x['login']; break; }
+    }
+    if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $login)) fail('bad', 'Login yoki parol noto\'g\'ri');
+    $kip = 'lf' . client_ip(); $kl = 'lfu' . strtolower($login);
+    if (rl_count($kip, 900) >= 60 || rl_count($kl, 900) >= 10) fail('limit', 'Juda ko\'p noto\'g\'ri urinish. 15 daqiqadan keyin qayta urinib ko\'ring');
+    $u = user($login);
+    if (!$u || !password_verify((string)$_POST['pass'], $u['pass'])) { rl_add($kip, 900); rl_add($kl, 900); usleep(400000); fail('bad', 'Login yoki parol noto\'g\'ri'); }
+    lock();
+    $l = strtolower($u['login']);
+    $tokens = rd('tokens', array());
+    foreach ($tokens as $k => $v) if (strtolower((string)$v) === $l) unset($tokens[$k]);
+    wr('tokens', $tokens);
+    foreach (array_merge((array)glob(XC_DIR . '/chat/' . $l . '__*.php'), (array)glob(XC_DIR . '/chat/*__' . $l . '.php')) as $f) @unlink($f);
+    @unlink(XC_DIR . '/av/' . $l . '.php');
+    @unlink(XC_DIR . '/users/' . $l . '.php');
+    tg_notify('account', "X CLIENT akkaunt o'chirildi (o'zi so'radi): " . $u['login']);
+    out(array('ok' => true));
+
 case 'save':                                             // bulutga saqlash: sozlamalar, tugmalar, sevimlilar
     lock();
     $u = auth();

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X CLIENT — Akkauntni o'chirish / Delete account</title>
+<style>
+:root { --bg: #0d0a0e; --panel: #17121a; --line: #2a2026; --text: #f2eef0; --mut: #a39aa0; --red: #ff3b3b; --ok: #3ccf6e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", Inter, Roboto, Arial, sans-serif; }
+a { color: var(--red); }
+.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; }
+.brand b { color: var(--red); }
+.lang button { background: none; border: 1px solid var(--line); color: var(--mut); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; }
+.lang button.on { color: var(--text); border-color: var(--red); }
+h1 { font-size: 26px; margin: 0 0 10px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+ul { padding-left: 20px; margin: 6px 0; }
+label { display: block; font-size: 14px; color: var(--mut); margin: 12px 0 4px; }
+input[type=text], input[type=password] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: #0f0b10; color: var(--text); font: inherit; }
+.chk { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0; font-size: 15px; }
+.chk input { margin-top: 5px; }
+button.go { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--red); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button.go:disabled { opacity: .5; cursor: default; }
+#msg { margin-top: 12px; min-height: 1.6em; }
+#msg.ok { color: var(--ok); } #msg.err { color: var(--red); }
+.mut { color: var(--mut); font-size: 14px; }
+[data-l] { display: none; }
+body.uz [data-l="uz"], body.ru [data-l="ru"], body.en [data-l="en"] { display: block; }
+</style>
+</head>
+<body class="uz">
+<div class="wrap">
+<header>
+  <div class="brand"><b>X</b> CLIENT</div>
+  <div class="lang"><button data-s="uz">O'zbekcha</button> <button data-s="ru">Русский</button> <button data-s="en">English</button></div>
+</header>
+
+<div data-l="uz">
+  <h1>X CLIENT akkauntini o'chirish</h1>
+  <p>Ishlab chiquvchi: Zenit Soft. Akkauntni o'chirish uchun login (yoki email) va parolingizni kiriting.</p>
+  <div class="box"><b>Nima o'chiriladi:</b>
+    <ul><li>akkaunt (login, parol xeshi, email, nik, XP, yutuqlar, sozlamalar);</li><li>profil rasmi;</li><li>do'stlar bilan barcha yozishmalar;</li><li>barcha qurilmalardagi kirish sessiyalari.</li></ul>
+    O'chirish <b>darhol</b> bajariladi va uni <b>qaytarib bo'lmaydi</b>. Qurilmaga bog'langan anonim texnik hisobotlarni ham o'chirishni xohlasangiz, <a href="privacy.html">maxfiylik siyosati</a>dagi manzil orqali yozing.</div>
+</div>
+<div data-l="ru">
+  <h1>Удаление аккаунта X CLIENT</h1>
+  <p>Разработчик: Zenit Soft. Чтобы удалить аккаунт, введите логин (или email) и пароль.</p>
+  <div class="box"><b>Что будет удалено:</b>
+    <ul><li>аккаунт (логин, хеш пароля, email, ник, XP, достижения, настройки);</li><li>аватар;</li><li>вся переписка с друзьями;</li><li>сеансы входа на всех устройствах.</li></ul>
+    Удаление происходит <b>сразу</b> и <b>необратимо</b>. Если хотите удалить и анонимные технические отчёты, привязанные к устройству, напишите по адресу из <a href="privacy.html#ru">политики конфиденциальности</a>.</div>
+</div>
+<div data-l="en">
+  <h1>Delete your X CLIENT account</h1>
+  <p>Developer: Zenit Soft. Enter your login (or email) and password to delete your account.</p>
+  <div class="box"><b>What is deleted:</b>
+    <ul><li>the account (login, password hash, email, nickname, XP, achievements, settings);</li><li>your avatar;</li><li>all messages with friends;</li><li>sign-in sessions on all devices.</li></ul>
+    Deletion is <b>immediate</b> and <b>permanent</b>. To also remove anonymous diagnostics linked to your device, write to the address in the <a href="privacy.html#en">privacy policy</a>.</div>
+</div>
+
+<form id="f" class="box" autocomplete="off">
+  <label for="lg"><span data-l="uz">Login yoki email</span><span data-l="ru">Логин или email</span><span data-l="en">Login or email</span></label>
+  <input type="text" id="lg" maxlength="80" required>
+  <label for="pw"><span data-l="uz">Parol</span><span data-l="ru">Пароль</span><span data-l="en">Password</span></label>
+  <input type="password" id="pw" maxlength="200" required>
+  <div class="chk"><input type="checkbox" id="ok"><label for="ok" style="margin:0;color:inherit"><span data-l="uz">Tushundim: akkaunt va ma'lumotlar butunlay o'chiriladi.</span><span data-l="ru">Я понимаю: аккаунт и данные будут удалены навсегда.</span><span data-l="en">I understand my account and data will be permanently deleted.</span></label></div>
+  <button class="go" id="go" type="submit"><span data-l="uz">Akkauntni o'chirish</span><span data-l="ru">Удалить аккаунт</span><span data-l="en">Delete account</span></button>
+  <div id="msg"></div>
+  <p class="mut"><span data-l="uz">Parolni unutgan bo'lsangiz, ilovada "Parolni tiklash" orqali tiklab, keyin o'chiring.</span><span data-l="ru">Если забыли пароль, восстановите его в приложении («Восстановить пароль»), затем удалите аккаунт.</span><span data-l="en">Forgot your password? Reset it in the app first, then delete the account.</span></p>
+</form>
+</div>
+<script>
+(function () {
+  var L = 'uz';
+  var T = {
+    uz: { need: "Login, parolni kiriting va belgini qo'ying.", done: "Akkaunt o'chirildi. Ilovadan ham chiqib keting.", bad: "Login yoki parol noto'g'ri.", lim: "Juda ko'p urinish. 15 daqiqadan keyin qayta urinib ko'ring.", net: "Server bilan aloqa yo'q. Keyinroq urinib ko'ring." },
+    ru: { need: "Введите логин, пароль и поставьте галочку.", done: "Аккаунт удалён. Выйдите также из приложения.", bad: "Неверный логин или пароль.", lim: "Слишком много попыток. Попробуйте через 15 минут.", net: "Нет связи с сервером. Попробуйте позже." },
+    en: { need: "Enter login, password and tick the box.", done: "Account deleted. Please also sign out of the app.", bad: "Wrong login or password.", lim: "Too many attempts. Try again in 15 minutes.", net: "Cannot reach the server. Try again later." }
+  };
+  function set(l) {
+    L = l; document.body.className = l; document.documentElement.lang = l;
+    var bs = document.querySelectorAll('.lang button');
+    for (var j = 0; j < bs.length; j++) bs[j].className = bs[j].getAttribute('data-s') === l ? 'on' : '';
+  }
+  var bs = document.querySelectorAll('.lang button');
+  for (var k = 0; k < bs.length; k++) bs[k].onclick = function () { set(this.getAttribute('data-s')); };
+  var q = (location.hash || '').replace('#', ''), n = (navigator.language || '').slice(0, 2);
+  set(/^(uz|ru|en)$/.test(q) ? q : n === 'ru' ? 'ru' : n === 'uz' ? 'uz' : 'en');
+  var msg = document.getElementById('msg'), go = document.getElementById('go');
+  function show(t, ok) { msg.textContent = t; msg.className = ok ? 'ok' : 'err'; }
+  document.getElementById('f').onsubmit = function (e) {
+    e.preventDefault();
+    var lg = document.getElementById('lg').value.trim(), pw = document.getElementById('pw').value;
+    if (!lg || !pw || !document.getElementById('ok').checked) return show(T[L].need, false);
+    go.disabled = true; show('…', true);
+    var x = new XMLHttpRequest();
+    x.open('POST', 'xc_api.php?a=acc_delete');
+    x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    x.onload = function () {
+      go.disabled = false;
+      var r = null; try { r = JSON.parse(x.responseText); } catch (er) {}
+      if (r && r.ok) { document.getElementById('pw').value = ''; return show(T[L].done, true); }
+      show(r && r.err === 'limit' ? T[L].lim : r && r.err === 'bad' ? T[L].bad : T[L].net, false);
+    };
+    x.onerror = function () { go.disabled = false; show(T[L].net, false); };
+    x.send('login=' + encodeURIComponent(lg) + '&pass=' + encodeURIComponent(pw));
+  };
+})();
+</script>
+</body>
+</html>
