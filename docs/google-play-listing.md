@@ -155,6 +155,7 @@ Skrinshotlarda "CS 1.6" yozuvi, rasmiy logotiplar va boshqa kompaniyalar brendi 
 | Personal info → Email address | Account management | Optional |
 | Personal info → User IDs (login, nik) | App functionality, Account management | Optional |
 | Audio → Voice or sound recordings | — ovoz yig'ilmaydi va saqlanmaydi, faqat jonli uzatiladi: **belgilamang** | — |
+| Photos → Photos (profil rasmi) | App functionality | Optional |
 | App activity → In-app actions / Other (o'yin statistikasi) | Analytics, App functionality | Required |
 | App info and performance → Crash logs, Diagnostics | Analytics | Required |
 | Device or other IDs (xeshlangan qurilma ID) | Analytics, Fraud prevention | Required |
