@@ -4787,7 +4787,8 @@ function act(a) {
   if (a === 'pweye') { var pe = $('lgPass'), on = pe.type === 'password'; try { pe.type = on ? 'text' : 'password'; } catch (e2) {} $('lgEye').className = 'peye' + (on ? ' on' : ''); return; }
   if (a === 'lgswitch') { lgReg = !lgReg; return renderLoginForm(); }
   if (a === 'forgot') return forgot();
-  if (a === 'refresh') { each(tabIps(), function (ip) { query(ip, true); }); if (srvSel) loadPlayers(srvSel); if (srvTab === 'friends') loadFriends(); return; }
+  if (a === 'refresh') { if (srvTab === 'lan') { RL_T = 0; LAN_T0 = 0; lanStart(); }   // LAN: yopilgan serverlar ro'yxatdan ketsin, yangilari chiqsin
+    each(tabIps(), function (ip) { query(ip, true); }); if (srvSel) loadPlayers(srvSel); if (srvTab === 'friends') loadFriends(); return; }
   if (a === 'join') { if (srvSel) { closeModal(); connect(srvSel); } return; }
   if (a === 'togglefav') return toggleFav(srvSel);
   if (a === 'clearhist') { DB.hist = []; CUR = null; persist(); return renderAll(); }
