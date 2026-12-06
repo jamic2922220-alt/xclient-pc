@@ -185,7 +185,7 @@ function new_token($login) {
     $t = bin2hex(function_exists('random_bytes') ? random_bytes(20) : openssl_random_pseudo_bytes(20));
     $tokens = rd('tokens', array());
     $l = strtolower($login); $mine = array_keys($tokens, $l);
-    foreach (array_slice($mine, 0, max(0, count($mine) - 7)) as $old) unset($tokens[$old]);   // bir akkauntga 8 tagacha qurilma
+    foreach (array_slice($mine, 0, max(0, count($mine) - 19)) as $old) unset($tokens[$old]);   // bir akkauntga 20 tagacha kirish (8 edi: telefon + bir necha kompyuterda tez-tez kirilsa, kompyuterdagi eski kirish o'chib, yana login so'ralardi)
     $tokens[$t] = $l;
     wr('tokens', $tokens);
     return $t;

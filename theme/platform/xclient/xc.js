@@ -515,10 +515,13 @@ function statePush() {
   clearTimeout(STATE_TM);
   STATE_TM = setTimeout(function () { api('dstate', { d: PCID, set: JSON.stringify(stateData()) }, function () {}); }, 1500);
 }
+var STATE_TRY = 0;
 function stateSync() {
   if (!PCID || STATE_SYNCED) return;
   api('dstate', { d: PCID }, function (r) {
-    if (!r.ok) return;
+    /* sayt javob bermasa (internet sekin) - qayta urinamiz: aks holda akkaunt (token) saytdagi zaxiraga yozilmaydi va o'yin
+     * yiqilganda (localStorage saqlanmay qoladi) keyingi ochilishda yana login so'raladi */
+    if (!r.ok) { if (++STATE_TRY < 8) setTimeout(stateSync, 20000 * STATE_TRY); return; }
     var st = r.st || {}, ch = false;
     each(st.fav || [], function (ip) { if (DB.fav.indexOf(ip) < 0) { DB.fav.push(ip); ch = true; } });
     if ((!DB.hist || !DB.hist.length) && st.hist && st.hist.length) { DB.hist = st.hist; ch = true; }
@@ -694,6 +697,7 @@ function statBackfill() {
 }
 function afterLogin(r) {
   DB.token = r.token; DB.guest = 0; persist();
+  if (STATE_SYNCED) statePush(); else stateSync();   // kirish darhol saytdagi zaxiraga ham (o'yin yiqilsa ham akkaunt qoladi)
   setMe(r.me);
   closeModal();
   // yangi kompyuterda: bulutdagi sozlamalarni olamiz, bo'lmasa shu kompyuterdagisini bulutga yuboramiz
