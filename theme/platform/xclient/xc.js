@@ -3,6 +3,13 @@
  * Akkaunt: xc_api.php (shu papkada) — login, profil, bulut, do'stlar, TOP hafta, turnirlar */
 (function () {
 'use strict';
+/* Juda eski brauzer (Internet Explorer 8 va undan eski): menyu ishlamaydi - xato yubormasdan, tushunarli xabar ko'rsatamiz.
+ * O'yin ichidagi brauzer (CEF) bunga tushmaydi - bu saytni eski IE da ochganlar uchun */
+if (!document.addEventListener) {
+  window.XC_UP = true;   // qo'riqchi sahifani qayta yuklamasin
+  try { document.body.innerHTML = '<div style="padding:40px;font:16px Arial;color:#fff;background:#111">X CLIENT: brauzeringiz juda eski. Chrome, Edge yoki Firefox da oching.<br>Ваш браузер устарел. Откройте в Chrome, Edge или Firefox.</div>'; } catch (e) {}
+  return;
+}
 
 /* ============================================================ Promise (CEF1 da yo'q) */
 if (typeof window.Promise !== 'function') {
