@@ -1056,7 +1056,9 @@ if ($a === 'perfl') {
         'ram' => max(0, min(1000000, (int)p('ram'))), 'cores' => max(0, min(256, (int)p('cores'))), 'dur' => max(0, min(86400 * 2, (int)p('t'))), 'tr' => max(0, min(9999, (int)p('tr'))));   // tr - o'yin paytida xotira necha marta bo'shatildi
     perf_add($e);
     lock(); $o = rd('dev/' . $d, array());
-    $o['perf'] = $e; if ($e['g90'] >= 50 || $e['gc'] >= 90) $o['cpuhi'] = time();   // menyu keyingi safar "yengillashtirish" ni taklif qiladi
+    /* CS 1.6 (GoldSrc) kadrlar orasida bitta yadroni doim 100% band qiladi - gc/g90 deyarli hammada ~100, shuning uchun ular "kuchsiz kompyuter" belgisi emas
+     * (avval har o'yindan keyin hammaga "yengillashtirish" taklif qilinardi). Haqiqiy belgilar: bo'sh xotira tugagan, 2 yadro yoki boshqa dasturlar protsessorni band qilgan */
+    $o['perf'] = $e; if (($e['ram'] > 0 && $e['ram'] < 400) || ($e['cores'] > 0 && $e['cores'] <= 2) || $e['sc'] >= 70 || $e['tr'] >= 3) $o['cpuhi'] = time();   // menyu keyingi safar "yengillashtirish" ni taklif qiladi
     wr('dev/' . $d, $o); unlock();
     echo 'ok'; exit;
 }
