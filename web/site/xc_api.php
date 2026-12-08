@@ -796,6 +796,7 @@ function daily_report() {
         . "\nYiqilishlar: o'yinda " . $pc('game_crash') . ", ochilmadi " . $pc('start_fail') . ", o'rnatilmadi " . ($pc('setup_fail') + $pc('dl_net'))
         . ($pc('upd_fail') ? ", yangilanmadi " . $pc('upd_fail') : '')
         . "\nServerga kirish: qotdi " . $pc('join_stuck') . ", kirolmay chiqdi " . $pc('join_fail') . ", sekin " . $pc('join_slow')
+        . "\nYangilarning 1-o'yini: serverga urindi " . $pc('f1_join') . ", kirdi " . $pc('f1_in') . ", kira olmadi " . $pc('f1_fail') . ", qotdi " . $pc('f1_stuck')
         . "\nTelefon: yiqildi " . ($pc('mob_crash') + $pc('mob_anr')) . ", kira olmadi " . $pc('mob_join')
         . "\nFaol (7 kun): $act7" . ($lv !== '' ? ", eski launcherda: $old7 (oxirgisi $lv)" : '');
     if ($top) { $t .= "\nHafta qotillari:"; foreach (array_slice($top, 0, 3) as $i => $r) $t .= "\n" . ($i + 1) . ". " . $r[0] . " - " . $r[1] . " kill"; }
@@ -1966,7 +1967,7 @@ case 'tg_unlink':
  * Kunlik fayl: probs/<sana> = [tur => [kompyuter => 1]] - har tur bo'yicha nechta kompyuterda bo'lgani ---------- */
 case 'prob':
     $k = p('k');
-    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx', 'rl_ok', 'rl_fail', 'rl_nosrv', 'rl_tok', 'rl_off', 'rl_sock', 'rl_full', 'rl_busy'), true)) out(array('ok' => true));
+    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'f1_join', 'f1_in', 'f1_fail', 'f1_stuck', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx', 'rl_ok', 'rl_fail', 'rl_nosrv', 'rl_tok', 'rl_off', 'rl_sock', 'rl_full', 'rl_busy'), true)) out(array('ok' => true));
     if (rl_count('pb' . client_ip(), 3600) >= 30) out(array('ok' => true));
     rl_add('pb' . client_ip(), 3600);
     $who = strtolower(p('d')); if (!preg_match('/^[a-z0-9]{8,40}$/', $who)) $who = 'ip' . substr(md5(client_ip()), 0, 10);

@@ -1975,11 +1975,24 @@ function stopRecord() { clearTimeout(REC_TM); if (REC) { cmd('stop'); REC = ''; 
 var JOIN = null, JOIN_TM = 0;
 function joinX(j) { return 'ip=' + j.ip + ' sec=' + Math.round((now() - j.t) / 1000) + ' files=' + j.nf + ' fail=' + j.fail + ' http=' + j.http + ' ver=' + VERSION + ' last=' + String(j.last || '-').slice(0, 160); }
 function joinProb(k, j) { api('prob', { k: k, d: PCID || '', x: joinX(j) }, function () {}); }
+/* Yangi o'yinchining birinchi kuni: serverga kirishga urindimi, kirdimi, nega kira olmadi (admin: yangilarning yarmi
+ * bir marta ochib, qaytmaydi - qaysi qadamda yo'qolishini ko'rish uchun). Har tur bir marta yuboriladi */
+function f1New() {
+  if (DB.f1t == null) { DB.f1t = (DB.hist && DB.hist.length) || DB.token ? 0 : now(); persist(); }
+  return DB.f1t > 0 && now() - DB.f1t < 86400000;
+}
+function f1Send(k, x) {
+  if (!f1New()) return;
+  DB.f1s = DB.f1s || {}; if (DB.f1s[k]) return;
+  DB.f1s[k] = 1; persist();
+  api('prob', { k: k, d: PCID || '', x: x || '' }, function () {});
+}
 function joinStart(ip) {
   clearTimeout(JOIN_TM);
   JOIN = { ip: ip, t: now(), last: '', nf: 0, fail: 0, http: 0, stuck: 0 };
+  if (!isLocalAddr(ip)) f1Send('f1_join', 'ip=' + ip); else JOIN.loc = 1;
   var j = JOIN;
-  JOIN_TM = setTimeout(function () { if (JOIN === j) { j.stuck = 1; joinProb('join_stuck', j); } }, 60000);
+  JOIN_TM = setTimeout(function () { if (JOIN === j) { j.stuck = 1; joinProb('join_stuck', j); if (!j.loc) f1Send('f1_stuck', joinX(j)); } }, 60000);
 }
 function joinLine(txt) {
   var c = /^\s*Connecting to\s+(\S+?)\.*\s*$/i.exec(txt);
@@ -1994,11 +2007,13 @@ function joinDone() {
   if (!JOIN) return;
   var j = JOIN; JOIN = null; clearTimeout(JOIN_TM);
   if (now() - j.t >= 40000) joinProb('join_slow', j);
+  if (!j.loc) f1Send('f1_in', 'sec=' + Math.round((now() - j.t) / 1000) + ' ip=' + j.ip);
 }
 function joinAbort() {
   if (!JOIN) return;
   var j = JOIN; JOIN = null; clearTimeout(JOIN_TM);
   if (now() - j.t >= 8000) joinProb('join_fail', j);   // yuklanishda chiqib ketdi / uzildi
+  if (!j.loc && (!DB.f1s || !DB.f1s.f1_in)) f1Send('f1_fail', joinX(j));
 }
 function onConnectEvt(addr, inGame) {
   if (inGame) joinDone();
@@ -3764,6 +3779,7 @@ setInterval(function () {
   if (!CONNECTED || DEMO_PLAY || !playing()) { HITCH_LAST = ''; if (HITCH) HITCH.lt = t; return; }
   if (!HITCH || HITCH.ip !== CONNECTED) HITCH = { ip: CONNECTED, t0: t, lt: t, a: [], max: 0 };
   var gap = t - HITCH.lt - 250; HITCH.lt = t;
+  if (gap > 30000) return;   // 30 s dan uzun - kompyuter uyqu rejimida bo'lgan / oyna to'xtatilgan, o'yin qotishi emas (hisobotda '16 soat' chiqardi)
   if (gap >= 500) { HITCH.max = Math.max(HITCH.max, gap); if (HITCH.a.length < 12) HITCH.a.push(Math.round((t - HITCH.t0) / 1000) + 's:' + gap + 'ms' + (HITCH_API && t - gap - HITCH_API.t < 2000 ? '[api:' + HITCH_API.a + ']' : '') + (HITCH_LAST ? '(' + HITCH_LAST.replace(/\s+/g, ' ').slice(0, 40) + ')' : '')); }
 }, 250);
 function hitchSend() {
