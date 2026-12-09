@@ -107,9 +107,43 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .dl:after, .eyebrow:before, .hero h1 span { animation: none; } .hero h1 span { color: var(--text); background: none; } }
 .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.cols .card b { font-size: 16px; margin-bottom: 8px; }
-.cols ul { margin: 0; padding-left: 18px; color: var(--mut); font-size: 14px; }
-.cols li { margin-bottom: 5px; }
+.cols .card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.cols .gh { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, var(--glow), transparent 75%); }
+.cols .gh i { margin: 0; flex: none; width: 40px; height: 40px; }
+.cols .gh i svg { width: 20px; height: 20px; }
+.cols .gh b { margin: 0; font-size: 17px; font-family: "Russo One", Manrope, sans-serif; font-weight: 400; letter-spacing: .3px; flex: 1; min-width: 0; }
+.cols .gh em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--red); background: var(--glow); border: 1px solid var(--line2); border-radius: 999px; padding: 2px 9px; }
+.cols ul { list-style: none; margin: 0; padding: 14px 18px 18px; display: grid; gap: 9px; }
+.cols li { position: relative; padding-left: 26px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.cols li:before { content: ""; position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border-radius: 5px; background: var(--glow); border: 1px solid var(--line2); }
+.cols li:after { content: ""; position: absolute; left: 6px; top: 5px; width: 4px; height: 8px; border: solid var(--red); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* Android */
+.hbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.dl2 { display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border-radius: 12px; border: 1.5px solid var(--line2); background: var(--panel); color: var(--text); text-decoration: none; font-weight: 800; font-size: 16px; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.dl2:hover { transform: translateY(-2px); border-color: #3ddc84; box-shadow: 0 10px 28px rgba(61, 220, 132, .18); }
+.dl2 svg { width: 22px; height: 22px; color: #3ddc84; flex: none; }
+.dl2 small { display: block; font-size: 11px; font-weight: 600; color: var(--mut); letter-spacing: .3px; }
+.andr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 30px; align-items: center; background: radial-gradient(500px 300px at 85% 50%, rgba(61, 220, 132, .10), transparent 70%), linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 22px; padding: 36px; }
+.andr .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #2fbf71; background: rgba(61, 220, 132, .12); border: 1px solid rgba(61, 220, 132, .3); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+.andr h2 { padding-left: 0; } .andr h2:before { display: none; }
+.andr ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.andr li { position: relative; padding-left: 26px; font-size: 15px; }
+.andr li:before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(61, 220, 132, .16); }
+.andr li:after { content: ""; position: absolute; left: 6px; top: 7px; width: 4px; height: 8px; border: solid #2fbf71; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.andr .apk { background: linear-gradient(180deg, #45e08e, #1fa35b); box-shadow: 0 12px 34px rgba(47, 191, 113, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.andr .apk:hover { box-shadow: 0 18px 44px rgba(47, 191, 113, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.andr .note { margin-top: 12px; color: var(--mut); font-size: 13px; max-width: 60ch; }
+.phone { justify-self: center; position: relative; width: 230px; max-width: 100%; aspect-ratio: 9 / 18.5; border-radius: 34px; background: #0b080c; border: 8px solid #1d171f; box-shadow: 0 30px 60px rgba(0, 0, 0, .45), 0 0 0 1px #33282c, 0 0 60px rgba(61, 220, 132, .15); overflow: hidden; animation: lfl 6s ease-in-out infinite; }
+.phone:before { content: ""; position: absolute; top: 8px; left: 50%; width: 70px; height: 18px; margin-left: -35px; border-radius: 10px; background: #000; z-index: 2; }
+.phone .scr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(circle at 50% 38%, rgba(255, 59, 59, .35), transparent 60%), #0e0a0f; color: #f4eff1; text-align: center; padding: 20px; }
+.phone .scr img { width: 72%; filter: drop-shadow(0 10px 26px rgba(255, 40, 40, .5)); }
+.phone .scr b { font-family: "Russo One", sans-serif; font-weight: 400; font-size: 15px; letter-spacing: 1px; }
+.phone .scr span { font-size: 11px; color: #a69ca2; }
+.phone .scr i { display: block; width: 70%; height: 6px; border-radius: 3px; background: #2a2026; overflow: hidden; position: relative; }
+.phone .scr i:after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, #ff3b3b, #ff7a5c); border-radius: 3px; animation: pbar 2.4s ease-in-out infinite; }
+@keyframes pbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (max-width: 900px) { .andr { grid-template-columns: 1fr; padding: 24px 18px; } .andr ul { grid-template-columns: 1fr; } .phone { width: 190px; order: -1; } .hbtns { justify-content: center; } }
+@media (max-width: 480px) { .dl2 { width: 100%; justify-content: center; } }
 .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .perk { background: linear-gradient(180deg, var(--glow), transparent 70%), var(--panel); border: 1px solid var(--line2); border-radius: 16px; padding: 20px; transition: transform .25s, border-color .25s, box-shadow .25s; }
 .perk i { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: rgba(255, 59, 59, .15); color: var(--red); font-style: normal; font-size: 18px; margin-bottom: 10px; }
@@ -217,10 +251,13 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
       <div class="eyebrow" data-t="eb">Bepul · Windows 7/8/10/11</div>
       <h1><b>X</b> CLIENT<br><span data-t="h1">Counter-Strike 1.6 uchun</span></h1>
       <p class="lead" data-t="lead">Zamonaviy menyu, F10 bilan video yozish va kliplarni Telegram'ga ulashish, VIP/admin avtomatik kirish, pro sozlamalar, do'stlar va kunlik vazifalar — hammasi bitta launcherda.</p>
+<div class="hbtns">
       <a class="dl" id="dl" href="https://github.com/jamic2922220-alt/xclient-pc/releases/download/xclient-latest/X-Client-Setup.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
         <span data-t="dl">Bepul yuklab olish</span>
       </a>
+      <a class="dl2" href="#android"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22A11.4 11.4 0 0 0 12 8.1c-1.74 0-3.38.38-4.88 1.02L5.26 5.9a.4.4 0 0 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span><span data-t="and_b">Android (APK)</span><small data-t="and_bs">telefon uchun</small></span></a>
+      </div>
       <div class="meta"><span id="ver">Windows 7/8/10/11</span> · <span data-t="free">bepul</span></div>
       <div class="smg">
         <h4 data-t="sm_t">Windows ko'k oyna chiqarsa — 2 ta bosish</h4>
@@ -257,6 +294,24 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   <div class="marq"><div class="mtrack" id="mtrack"></div></div>
 </section>
 <div class="cmod" id="cmod" hidden><div class="cbox"><a class="cx" id="cx">✕</a><video id="cvid" controls playsinline></video><div class="cn" id="cn"></div></div></div>
+
+<section id="android"><div class="wrap"><div class="andr">
+  <div>
+    <div class="tag">● Android</div>
+    <h2 data-t="a_t">X CLIENT endi telefonda ham</h2>
+    <p class="sub" data-t="a_s">Counter-Strike 1.6 ni telefoningizda o'ynang — kompyuterdagi serverlarga kiring, X CLIENT akkauntingiz bilan.</p>
+    <ul>
+      <li data-t="a1">Serverlar ro'yxati — bir bosishda kirish</li>
+      <li data-t="a2">X CLIENT akkaunti, daraja va do'stlar</li>
+      <li data-t="a3">Tiniq grafika, kuchsiz telefonda ham qotmaydi</li>
+      <li data-t="a4">O'zbek, rus va boshqa tillar</li>
+    </ul>
+    <a class="dl apk" href="https://mmb.boost-top.com/mobile/X-CLIENT.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg><span data-t="a_dl">APK yuklab olish</span></a>
+    <div class="meta"><span data-t="a_m">Android 5.0+ · ≈50 MB · bepul</span></div>
+    <p class="note" data-t="a_n">O'rnatishda telefon «noma'lum manba» deb so'rasa — «Ruxsat berish» ni bosing. Birinchi ochilishda o'yin fayllari (≈265 MB) bir marta yuklanadi, Wi-Fi tavsiya etiladi.</p>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="scr"><img src="spray_logo.png" alt=""><b>X CLIENT</b><span>Counter-Strike 1.6</span><i></i></div></div>
+</div></div></section>
 
 <section><div class="wrap">
   <h2 data-t="f_t">Imkoniyatlar</h2>
@@ -338,6 +393,11 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 (function () {
   var RU = {
     eb: 'Бесплатно · Windows 7/8/10/11',
+    and_b: 'Android (APK)', and_bs: 'для телефона',
+    a_t: 'X CLIENT теперь и на телефоне', a_s: 'Играйте в Counter-Strike 1.6 на телефоне — заходите на те же серверы, что и с компьютера, со своим аккаунтом X CLIENT.',
+    a1: 'Список серверов — вход в один клик', a2: 'Аккаунт X CLIENT, уровень и друзья', a3: 'Чёткая графика без лагов даже на слабых телефонах', a4: 'Русский, узбекский и другие языки',
+    a_dl: 'Скачать APK', a_m: 'Android 5.0+ · ≈50 МБ · бесплатно',
+    a_n: 'Если телефон спросит про «неизвестный источник» — нажмите «Разрешить». При первом запуске один раз скачаются файлы игры (≈265 МБ), лучше по Wi-Fi.',
     h1: 'для Counter-Strike 1.6', lead: 'Современное меню, запись видео на F10 и клипы в Telegram, автоматический VIP/админ вход, про-настройки, друзья и ежедневные задания — всё в одном лаунчере.',
     sm_t: 'Если Windows показала синее окно — 2 нажатия', sm_i: 'У X CLIENT пока нет цифровой подписи, поэтому Windows его не узнаёт. BitDefender проверил файл и подтвердил, что он чистый; Microsoft Defender тоже не считает его вирусом.',
     sm_1: 'Нажмите «Подробнее»', sm_2: 'Нажмите кнопку «Выполнить в любом случае»',
@@ -490,7 +550,10 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     var h = '';
     PERKS[l].forEach(function (x) { h += '<div class="perk"><i>' + x[0] + '</i><b>' + x[1] + '</b><span>' + x[2] + '</span></div>'; });
     document.getElementById('perks').innerHTML = h; h = '';
-    FULL[l].forEach(function (g) { h += '<div class="card"><b>' + g[0] + '</b><ul>' + g[1].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; });
+    var FIC = ['<path d="M3 11l9-7 9 7M5 10v10h14V10"/>', '<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', '<path d="M3 10h13l3-3 2 2-3 3v3H8l-2 4H3l2-5z"/>',
+      '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>', '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>'];
+    FULL[l].forEach(function (g, gi) { h += '<div class="card"><div class="gh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (FIC[gi] || FIC[0]) + '</svg></i><b>' + g[0] + '</b><em>' + g[1].length + '</em></div><ul>' + g[1].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; });
     document.getElementById('full').innerHTML = h;
   }
   var UZ = {};
