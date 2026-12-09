@@ -798,6 +798,8 @@ function daily_report() {
         . "\nServerga kirish: qotdi " . $pc('join_stuck') . ", kirolmay chiqdi " . $pc('join_fail') . ", sekin " . $pc('join_slow')
         . "\nYangilarning 1-o'yini: serverga urindi " . $pc('f1_join') . ", kirdi " . $pc('f1_in') . ", kira olmadi " . $pc('f1_fail') . ", qotdi " . $pc('f1_stuck')
         . "\nTelefon: yiqildi " . ($pc('mob_crash') + $pc('mob_anr')) . ", kira olmadi " . $pc('mob_join')
+        . call_user_func(function () use ($y) { $sd = rd('sitedl', array()); $q = isset($sd[$y]) ? $sd[$y] : array(); $g = function ($k) use ($q) { return isset($q[$k]) ? (int)$q[$k] : 0; };
+            return "\nxclient.uz: kirdi " . $g('visit') . ", PC yuklab oldi " . $g('pc') . ", APK " . $g('apk') . ", Instagram " . $g('ig'); })
         . "\nFaol (7 kun): $act7" . ($lv !== '' ? ", eski launcherda: $old7 (oxirgisi $lv)" : '');
     if ($top) { $t .= "\nHafta qotillari:"; foreach (array_slice($top, 0, 3) as $i => $r) $t .= "\n" . ($i + 1) . ". " . $r[0] . " - " . $r[1] . " kill"; }
     tg_notify('daily', $t);
@@ -1291,7 +1293,7 @@ case 'probrep':                                         // faqat o'qish: Muammol
             'wkk' => (isset($x['wkkid']) && $x['wkkid'] === $wkn) ? (int)$x['wkk'] : 0, 'last' => $ls, 'seen' => (int)@$x['seen'], 'cr' => (int)@$x['created'], 'cd' => isset($x['cdiag']) ? $x['cdiag'] : null); }
     $act['users_st'] = $us; $act['week'] = $wkn;
     $act['daily'] = $dl; $act['users'] = count((array)glob(XC_DIR . '/users/*.php'));
-    out(array('ok' => true, 'now' => date('Y-m-d H:i'), 'days' => $days, 'act' => $act, 'x' => rd('probs_x', array()), 'jserr' => $js, 'crash' => array_slice($cr, 0, 60), 'fb' => $fb, 'rep' => $rp, 'jshour' => rd('jserr_hour', array()), 'perf' => array_slice(rd('perflog', array()), 0, 120)));
+    out(array('ok' => true, 'now' => date('Y-m-d H:i'), 'days' => $days, 'act' => $act, 'x' => rd('probs_x', array()), 'jserr' => $js, 'crash' => array_slice($cr, 0, 60), 'fb' => $fb, 'rep' => $rp, 'jshour' => rd('jserr_hour', array()), 'perf' => array_slice(rd('perflog', array()), 0, 120), 'sitedl' => array_slice(rd('sitedl', array()), 0, 30, true)));
 case 'login_check':
     if (rl_count('lc' . client_ip(), 60) >= 60) out(array('ok' => false));
     rl_add('lc' . client_ip(), 60);
@@ -2439,6 +2441,18 @@ case 'gsshare':
         if (empty($r['ok'])) tg_send($cf['tg_clips'], $cap . "\n" . $img);
     }
     out(array('ok' => true, 'url' => 'https://mmb.boost-top.com/g.php?g=' . $id, 'img' => $img));   // havola - sahifa (karta + cssborka.uz yuklab olish tugmasi)
+
+case 'sdl':                                              // xclient.uz: kirish va yuklab olish tugmalari hisobi (kunlik, IP bo'yicha cheklangan)
+    header('Access-Control-Allow-Origin: *');
+    $k = p('k'); if (!in_array($k, array('visit', 'pc', 'apk', 'ig'), true)) out(array('ok' => false));
+    $rk = 'sdl' . $k . client_ip();
+    if (rl_count($rk, 3600) >= 3) out(array('ok' => true));
+    rl_add($rk, 3600);
+    lock(); $sd = rd('sitedl', array()); $day = date('Y-m-d');
+    if (!isset($sd[$day])) $sd[$day] = array();
+    $sd[$day][$k] = (isset($sd[$day][$k]) ? (int)$sd[$day][$k] : 0) + 1;
+    krsort($sd); wr('sitedl', array_slice($sd, 0, 120, true)); unlock();
+    out(array('ok' => true));
 
 case 'clips':                                            // ulashilgan kliplar (clips.php va yuklab olish sahifasidagi lenta)
     header('Access-Control-Allow-Origin: *');            // ochiq ma'lumot: cssborka.uz dagi yuklab olish sahifasi ham o'qiydi
