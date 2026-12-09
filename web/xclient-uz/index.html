@@ -456,10 +456,11 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
                ['Фон радара', 'Контрастный фон для классического радара: точки и бомба хорошо видны.', ['Чёрный — чёрный фон, белая рамка (по умолчанию)', 'Чёрный + кольца — дистанция и направление', 'Зелёный — стандартный радар', 'С NextClient 2.6 — радар с картой и вращением']]]
   ];
   TOUR = TOUR.filter(function (t) { return t[1] !== 'h'; }).concat(TOUR.filter(function (t) { return t[1] === 'h'; }));
+  var IMGB = /(^|\.)mmb\.boost-top\.com$|^127\.|^localhost$/.test(location.hostname) ? '' : 'https://mmb.boost-top.com/';   // rasmlar asosiy saytda (xclient.uz da img/ yo'q)
   var TI = 0, TL = 'uz';
   function tshow(i) {
     TI = (i + TOUR.length) % TOUR.length;
-    var t = TOUR[TI], d = t[TL === 'ru' ? 3 : 2], src = 'img/m/' + t[0] + '.jpg';
+    var t = TOUR[TI], d = t[TL === 'ru' ? 3 : 2], src = IMGB + 'img/m/' + t[0] + '.jpg';
     document.getElementById('timg').src = src; document.getElementById('timg').alt = d[0];
     document.getElementById('tph').href = src;
     document.getElementById('tpath').textContent = G[TL][t[1]];
@@ -483,7 +484,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     var r = document.getElementById('menyu').getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
     if (e.key === 'ArrowLeft') tshow(TI - 1); else if (e.key === 'ArrowRight') tshow(TI + 1);
   });
-  (function () { var im = new Image(); TOUR.forEach(function (t, i) { if (i < 3) { im = new Image(); im.src = 'img/m/' + t[0] + '.jpg'; } }); })();
+  (function () { var im = new Image(); TOUR.forEach(function (t, i) { if (i < 3) { im = new Image(); im.src = IMGB + 'img/m/' + t[0] + '.jpg'; } }); })();
   function render(l) {
     tnav(l);
     var h = '';
