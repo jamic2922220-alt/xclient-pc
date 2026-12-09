@@ -25,6 +25,7 @@
 <link rel="icon" href="spray_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap">
+<script>try { if (sessionStorage.getItem('xc_sp')) document.documentElement.className += ' nosp'; sessionStorage.setItem('xc_sp', '1'); } catch (e) {}</script>
 <script>try { var _t = localStorage.getItem('xc_theme'); if (_t === 'light' || _t === 'dark') document.documentElement.setAttribute('data-theme', _t); } catch (e) {}</script>
 <style>
 :root { --bg: #0b080c; --panel: #151017; --panel2: #1c151f; --line: #2a2026; --line2: #43262c; --text: #f4eff1; --mut: #a69ca2; --red: #ff3b3b; --red2: #c4262e;
@@ -177,6 +178,51 @@ footer .igl:hover { color: #e1306c; }
 @keyframes kfo { to { opacity: 0; transform: translateX(20px); } }
 @media (max-width: 760px) { .kf { display: none; } }
 @media (prefers-reduced-motion: reduce) { .kf { display: none; } }
+/* ochilish ekrani - faqat CSS bilan yopiladi (JS ishlamasa ham sahifa to'sib qolmaydi) */
+.splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(255, 50, 40, .28), transparent 55%), #0b080c; animation: spo .45s ease-in 1.35s forwards; }
+.splash .sw { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(320px, 80vw); }
+.splash img { width: 150px; filter: drop-shadow(0 10px 40px rgba(255, 40, 40, .7)); animation: spl 1s ease-in-out infinite alternate; }
+.splash .sb { width: 100%; height: 6px; border-radius: 3px; background: #2a2026; overflow: hidden; }
+.splash .sb i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c4262e, #ff3b3b, #ffb04a); box-shadow: 0 0 12px #ff3b3b; animation: spb 1.25s cubic-bezier(.4, .1, .3, 1) forwards; }
+.splash .st { font: 400 13px/1 "Russo One", Manrope, sans-serif; letter-spacing: 4px; color: #a69ca2; }
+@keyframes spo { to { opacity: 0; visibility: hidden; } }
+@keyframes spl { from { transform: scale(.94); } to { transform: scale(1.04); } }
+@keyframes spb { to { width: 100%; } }
+html.nosp .splash { display: none; }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+/* taqqoslash jadvali */
+.cmpw { overflow-x: auto; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); }
+.cmp { width: 100%; min-width: 560px; border-collapse: collapse; }
+.cmp th, .cmp td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font: 400 16px/1.2 "Russo One", Manrope, sans-serif; letter-spacing: .3px; }
+.cmp th:not(:first-child), .cmp td:not(:first-child) { text-align: center; width: 24%; }
+.cmp .xc { background: linear-gradient(180deg, var(--glow), transparent 140%); box-shadow: inset 1px 0 0 var(--line2), inset -1px 0 0 var(--line2); }
+.cmp thead .xc { color: var(--red); position: relative; }
+.cmp thead .xc em { display: block; font: 800 10px/1 Manrope, sans-serif; letter-spacing: 1.5px; color: var(--mut); margin-top: 4px; }
+.cmp tbody tr { transition: background .2s; } .cmp tbody tr:hover { background: var(--hov); }
+.ck, .no, .pt { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: 14px; }
+.ck { background: rgba(61, 220, 132, .16); color: #2fbf71; } .no { background: var(--hov); color: var(--mut); } .pt { background: rgba(255, 176, 74, .16); color: #e09a2c; }
+.cmp td small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
+/* hafta qahramonlari */
+.pod { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: end; max-width: 900px; margin: 0 auto; }
+.hero3 { position: relative; text-align: center; padding: 26px 18px 0; border-radius: 20px 20px 0 0; border: 1px solid var(--line); border-bottom: 0; background: linear-gradient(180deg, var(--panel2), var(--panel)); overflow: hidden; }
+.hero3 .cup { width: 64px; height: 64px; margin: 0 auto 10px; filter: drop-shadow(0 8px 18px var(--cg)); animation: lfl 4s ease-in-out infinite; }
+.hero3.p1 .cup { width: 84px; height: 84px; }
+.hero3 .nm { font: 400 20px/1.2 "Russo One", Manrope, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero3 .kk { font: 400 34px/1 "Russo One", Manrope, sans-serif; color: var(--cc); margin: 10px 0 2px; }
+.hero3 .kl { color: var(--mut); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; }
+.hero3 .mt2 { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; flex-wrap: wrap; }
+.hero3 .mt2 span { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--hov); }
+.hero3 .base { margin: 18px -18px 0; height: 54px; display: grid; place-items: center; font: 400 26px/1 "Russo One", sans-serif; color: #fff; background: linear-gradient(180deg, var(--cc), var(--cd)); }
+.hero3.p1 .base { height: 84px; font-size: 34px; }
+.hero3.p2 .base { height: 64px; }
+.hero3.p1 { --cc: #f5b82e; --cd: #b8820c; --cg: rgba(245, 184, 46, .55); border-color: rgba(245, 184, 46, .45); }
+.hero3.p2 { --cc: #b8c2cc; --cd: #7d8892; --cg: rgba(184, 194, 204, .5); }
+.hero3.p3 { --cc: #d9864a; --cd: #9a5626; --cg: rgba(217, 134, 74, .5); }
+.hero3.p1:after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 230, 150, .25) 50%, transparent 60%); background-size: 250% 100%; animation: lsh 4s ease-in-out infinite; pointer-events: none; }
+.wkn { text-align: center; color: var(--mut); font-size: 14px; margin-top: 18px; }
+@media (max-width: 700px) { .pod { grid-template-columns: 1fr; gap: 12px; } .hero3 { border-radius: 18px; border-bottom: 1px solid var(--line); } .hero3.p1 { order: -1; } .hero3 .base, .hero3.p1 .base, .hero3.p2 .base { height: 44px; font-size: 22px; } }
 footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0 40px; border-top: 1px solid var(--line); }
 .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
 .rv.in { opacity: 1; transform: none; }
@@ -312,6 +358,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 </style>
 </head>
 <body>
+<div class="splash" aria-hidden="true"><div class="sw"><img src="spray_logo.png" alt=""><div class="sb"><i></i></div><div class="st">LOADING…</div></div></div>
 <div class="page">
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="hbar"><div class="sbar" id="sbar"></div><div class="wrap">
@@ -408,6 +455,22 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   </div>
 </div></section>
 
+<section id="cmpSec"><div class="wrap">
+  <h2 data-t="cm_t">Oddiy CS 1.6 va X CLIENT</h2>
+  <p class="sub" data-t="cm_s">Bir qarashda farqi — nega o'yinchilar X CLIENT ni tanlaydi.</p>
+  <div class="cmpw"><table class="cmp">
+    <thead><tr><th></th><th data-t="cm_c1">Oddiy CS 1.6</th><th class="xc">X CLIENT<em data-t="cm_c2">BEPUL</em></th></tr></thead>
+    <tbody id="cmpb"></tbody>
+  </table></div>
+</div></section>
+
+<section id="wkSec" hidden><div class="wrap">
+  <h2 data-t="wk_t">Hafta qahramonlari</h2>
+  <p class="sub" data-t="wk_s">Shu hafta eng ko'p kill qilgan X CLIENT o'yinchilari. Natijalar har dushanba yangilanadi — keyingi kubok sizniki bo'lishi mumkin!</p>
+  <div class="pod" id="pod"></div>
+  <div class="wkn" data-t="wk_n">Kill'lar faqat X CLIENT akkaunti bilan o'ynaganda hisoblanadi.</div>
+</div></section>
+
 <section><div class="wrap">
   <h2 data-t="pk_t">Imtiyozlar</h2>
   <p class="sub" data-t="pk_s">X CLIENT bilan o'ynaganlar oladigan qulayliklar.</p>
@@ -482,6 +545,8 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   var RU = {
     eb: 'Бесплатно · Windows 7/8/10/11',
     and_b: 'Android (APK)', and_bs: 'для телефона',
+    cm_t: 'Обычная CS 1.6 и X CLIENT', cm_s: 'Разница с первого взгляда — почему игроки выбирают X CLIENT.', cm_c1: 'Обычная CS 1.6', cm_c2: 'БЕСПЛАТНО',
+    wk_t: 'Герои недели', wk_s: 'Игроки X CLIENT с наибольшим числом убийств за неделю. Итоги обновляются каждый понедельник — следующий кубок может быть вашим!', wk_n: 'Убийства считаются только при игре с аккаунтом X CLIENT.',
     rv_t: 'Отзывы игроков', rv_s: 'Что говорят те, кто играет с X CLIENT.',
     ig_t: 'Следите в Instagram', ig_s: 'Новости, клипы, турниры и розыгрыши — @cssborka.uz',
     a_t: 'X CLIENT теперь и на телефоне', a_s: 'Играйте в Counter-Strike 1.6 на телефоне — заходите на те же серверы, что и с компьютера, со своим аккаунтом X CLIENT.',
@@ -835,6 +900,44 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     };
     setTimeout(function () { add(); setInterval(add, 2600); }, 2500);
   }
+})();
+</script>
+<script>
+(function () {   // taqqoslash jadvali va hafta qahramonlari
+  var API = /(^|\.)mmb\.boost-top\.com$|^127\.|^localhost$/.test(location.hostname) ? '' : 'https://mmb.boost-top.com/';
+  var Y = '<span class="ck">✓</span>', N = '<span class="no">✕</span>', P = function (t) { return '<span class="pt">~</span><small>' + t + '</small>'; };
+  var ROWS = {
+    uz: [['Zamonaviy menyu (6 rang mavzusi)', N, Y], ['Avtomatik yangilanish', N, Y], ['Serverlar: TOP, ping, bayroq, xarita rasmi', P('oddiy ro\'yxat'), Y], ['F10 — o\'yinni MP4 videoga yozish', N, Y],
+      ['Do\'stlar: kim qaysi serverda, bir bosishda kirish', N, Y], ['VIP / admin parol o\'zi qo\'yiladi', N, Y], ['PRO CFG — bir bosishda lag\'siz sozlama', N, Y], ['Sozlamalar bulutda (har kompyuterda bir xil)', N, Y],
+      ['Kunlik vazifalar, XP va daraja', N, Y], ['Telefon uchun versiya (Android)', N, Y], ['Narxi', 'bepul', 'bepul']],
+    ru: [['Современное меню (6 цветовых тем)', N, Y], ['Автообновление', N, Y], ['Серверы: TOP, пинг, флаги, картинки карт', P('обычный список'), Y], ['F10 — запись игры в MP4', N, Y],
+      ['Друзья: кто на каком сервере, вход в один клик', N, Y], ['VIP / админ пароль подставляется сам', N, Y], ['PRO CFG — настройка без лагов в один клик', N, Y], ['Настройки в облаке (одинаковые на любом ПК)', N, Y],
+      ['Ежедневные задания, XP и уровни', N, Y], ['Версия для телефона (Android)', N, Y], ['Цена', 'бесплатно', 'бесплатно']]
+  };
+  var TOP = [], CUP = '<svg class="cup" viewBox="0 0 64 64"><path d="M18 8h28v10a14 14 0 0 1-28 0z" fill="var(--cc)"/><path d="M18 12H9a2 2 0 0 0-2 2c0 8 5 13 12 13M46 12h9a2 2 0 0 1 2 2c0 8-5 13-12 13" fill="none" stroke="var(--cc)" stroke-width="4"/><path d="M28 32h8v10h-8z" fill="var(--cd)"/><path d="M20 46h24l2 8H18z" fill="var(--cc)"/><path d="M24 12l2 9" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></svg>';
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  function draw() {
+    var ru = document.documentElement.lang === 'ru';
+    document.getElementById('cmpb').innerHTML = ROWS[ru ? 'ru' : 'uz'].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="xc">' + r[2] + '</td></tr>'; }).join('');
+    if (!TOP.length) return;
+    var ord = TOP.length >= 3 ? [1, 0, 2] : TOP.length === 2 ? [1, 0] : [0], kl = ru ? 'убийств' : 'kill', lv = ru ? 'уровень' : 'daraja';
+    document.getElementById('pod').innerHTML = ord.map(function (i) { var t = TOP[i];
+      return '<div class="hero3 p' + (i + 1) + '">' + CUP + '<div class="nm">' + esc(t.name) + '</div><div class="kk" data-n="' + (+t.k) + '">0</div><div class="kl">' + kl + '</div>' +
+        '<div class="mt2"><span>K/D ' + esc(t.kd) + '</span><span>' + esc(t.lv) + '-' + lv + '</span>' + (t.vip ? '<span>VIP</span>' : '') + '</div><div class="base">' + (i + 1) + '</div></div>'; }).join('');
+    count();
+  }
+  function count() {   // kill soni 0 dan sanaladi - bo'lim ekranga kirganda
+    var els = document.querySelectorAll('#pod .kk'), go = function () { els.forEach(function (e) { var n = +e.getAttribute('data-n'), t0 = Date.now();
+      (function f() { var p = Math.min(1, (Date.now() - t0) / 1400); e.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(); }); };
+    if (!('IntersectionObserver' in window)) return go();
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }); io.observe(document.getElementById('pod'));
+  }
+  draw();
+  document.querySelectorAll('.lang a[data-l]').forEach(function (a) { a.addEventListener('click', function () { setTimeout(draw, 0); }); });
+  if (location.protocol === 'file:') return;
+  var x = new XMLHttpRequest(); x.open('GET', API + 'xc_api.php?a=wtop', true);
+  x.onload = function () { var r; try { r = JSON.parse(x.responseText); } catch (e) { return; } if (r && r.top && r.top.length) { TOP = r.top; document.getElementById('wkSec').hidden = false; draw(); } };
+  x.send();
 })();
 </script>
 <script>

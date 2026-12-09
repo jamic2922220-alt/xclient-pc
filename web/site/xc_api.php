@@ -2454,6 +2454,22 @@ case 'sdl':                                              // xclient.uz: kirish v
     krsort($sd); wr('sitedl', array_slice($sd, 0, 120, true)); unlock();
     out(array('ok' => true));
 
+case 'wtop':                                             // xclient.uz "hafta qahramonlari": TOP-3 kill (faqat ism, kill, K/D, daraja - login berilmaydi)
+    header('Access-Control-Allow-Origin: *');
+    $c = rd('wtopcache', null);
+    if ($c && time() - $c['t'] < 300) out(array('ok' => true, 'top' => $c['top'], 'wk' => $c['wk']));
+    $top = array(); $wk = week_id();
+    foreach (glob(XC_DIR . '/users/*.php') as $f) {
+        $x = rd('users/' . basename($f, '.php'), null);
+        if (!$x || !isset($x['wkkid']) || $x['wkkid'] !== $wk || empty($x['wkk'])) continue;
+        $sx = isset($x['st']) ? $x['st'] : array();
+        $top[] = array('name' => (string)$x['name'], 'k' => (int)$x['wkk'], 'kd' => !empty($sx['d']) ? round($sx['k'] / $sx['d'], 2) : (float)@$sx['k'], 'lv' => level(isset($x['xp']) ? $x['xp'] : 0), 'vip' => !empty($x['vip']));
+    }
+    usort($top, function ($a, $b) { return $b['k'] - $a['k']; });
+    $top = array_slice($top, 0, 3);
+    wr('wtopcache', array('t' => time(), 'top' => $top, 'wk' => $wk));
+    out(array('ok' => true, 'top' => $top, 'wk' => $wk));
+
 case 'clips':                                            // ulashilgan kliplar (clips.php va yuklab olish sahifasidagi lenta)
     header('Access-Control-Allow-Origin: *');            // ochiq ma'lumot: cssborka.uz dagi yuklab olish sahifasi ham o'qiydi
     $l = rd('clips', array()); $out = array();

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 — X CLIENT</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/spray_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f6f2f3; --panel: #fff; --line: #e6dde0; --text: #1c1418; --mut: #6f6469; --red: #d8262f; --lcd: #1a2a12; --lcdt: #9dff6a; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b080c; --panel: #161115; --line: #2a2026; --text: #f3ecef; --mut: #a69ca2; --red: #ff3b3b; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0b080c; --panel: #161115; --line: #2a2026; --text: #f3ecef; --mut: #a69ca2; --red: #ff3b3b; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, rgba(255, 50, 40, .16), transparent 60%), var(--bg); color: var(--text); font: 16px/1.5 Manrope, system-ui, sans-serif; padding: 24px max(16px, env(safe-area-inset-left, 0px)); text-align: center; }
+.w { max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.big { font: 400 clamp(84px, 22vw, 150px)/1 "Russo One", sans-serif; color: var(--red); text-shadow: 0 10px 40px rgba(255, 40, 40, .35); letter-spacing: 4px; }
+.c4 { width: 230px; padding: 16px; border-radius: 14px; background: linear-gradient(180deg, #5a4b2e, #3b311d); border: 2px solid #2a2314; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); position: relative; }
+.c4 .lcd { background: var(--lcd); border-radius: 6px; padding: 10px; font: 400 34px/1 "Russo One", monospace; color: var(--lcdt); text-shadow: 0 0 10px var(--lcdt); letter-spacing: 3px; }
+.c4 .led { position: absolute; top: 8px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 10px #ff2a2a; animation: bl 1s steps(1) infinite; }
+.c4 .wires { display: flex; gap: 6px; margin-top: 10px; } .c4 .wires i { flex: 1; height: 6px; border-radius: 3px; }
+@keyframes bl { 50% { opacity: .15; } }
+h1 { font: 400 26px/1.2 "Russo One", sans-serif; margin: 0; text-wrap: balance; }
+p { margin: 0; color: var(--mut); }
+a.b { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 14px; background: var(--red); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 0 10px 30px rgba(255, 40, 40, .35); transition: transform .2s; }
+a.b:hover { transform: translateY(-2px); }
+.boom .c4 { animation: sh .08s linear infinite; }
+@keyframes sh { 50% { transform: translate(2px, -2px); } }
+.fl { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.fl.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="w" id="w">
+  <div class="big">404</div>
+  <div class="c4"><span class="led"></span><div class="lcd" id="t">00:40</div><div class="wires"><i style="background:#e33"></i><i style="background:#39f"></i><i style="background:#ee3"></i></div></div>
+  <h1 id="h">Bomba qo'yildi — sahifa topilmadi!</h1>
+  <p id="p">Siz qidirgan sahifa yo'q yoki o'chirilgan. Bomba portlashidan oldin bosh sahifaga qayting.</p>
+  <a class="b" href="/" id="a">✂ Bombani zararsizlantirish — bosh sahifa</a>
+</div>
+<div class="fl" id="fl"></div>
+<script>
+try { var th = localStorage.getItem('xc_theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+try { if (localStorage.getItem('xc_dl_lang') === 'ru' || /^ru/.test(navigator.language || '')) {
+  document.documentElement.lang = 'ru'; document.title = '404 — X CLIENT';
+  document.getElementById('h').textContent = 'Бомба заложена — страница не найдена!';
+  document.getElementById('p').textContent = 'Страницы, которую вы ищете, нет или она удалена. Вернитесь на главную, пока бомба не взорвалась.';
+  document.getElementById('a').textContent = '✂ Обезвредить бомбу — на главную'; } } catch (e) {}
+var s = 40, el = document.getElementById('t');
+var iv = setInterval(function () { s--; el.textContent = '00:' + (s < 10 ? '0' : '') + s;
+  if (s <= 3) document.body.classList.add('boom');
+  if (s <= 0) { clearInterval(iv); document.getElementById('fl').classList.add('on'); setTimeout(function () { location.href = '/'; }, 600); } }, 1000);
+</script>
+</body>
+</html>
