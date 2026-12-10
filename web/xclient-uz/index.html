@@ -81,6 +81,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .dl:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(255, 59, 59, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .dl svg { width: 22px; height: 22px; }
 .meta { margin-top: 12px; color: var(--mut); font-size: 14px; }
+.stt { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.stt .si { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; color: var(--mut); }
+.stt .si svg { width: 18px; height: 18px; color: var(--red); flex: none; }
+.stt .si b { font: 400 19px/1 "Russo One", Manrope, sans-serif; color: var(--text); font-variant-numeric: tabular-nums; }
 .ss { margin-top: 10px; max-width: 520px; color: var(--mut); font-size: 13px; line-height: 1.45; border-left: 3px solid var(--red, #ff3b3b); padding-left: 10px; }
 .hero .lw { position: relative; width: 100%; max-width: 440px; justify-self: center; aspect-ratio: 360 / 337; perspective: 900px; }
 .hero .lw .tilt { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .25s ease-out; }
@@ -409,6 +413,10 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
       <a class="dl2" href="#android"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22A11.4 11.4 0 0 0 12 8.1c-1.74 0-3.38.38-4.88 1.02L5.26 5.9a.4.4 0 0 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span><span data-t="and_b">Android (APK)</span><small data-t="and_bs">telefon uchun</small></span></a>
       </div>
       <div class="meta"><span id="ver">Windows 7/8/10/11</span> · <span data-t="free">bepul</span></div>
+      <div class="stt" id="stt" hidden>
+        <div class="si" id="si_dl" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg><b data-n="0">0</b><span data-t="st_dl">marta yuklab olindi</span></div>
+        <div class="si" id="si_acc" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><b data-n="0">0</b><span data-t="st_acc">o'yinchi akkaunti</span></div>
+      </div>
       <div class="smg">
         <h4 data-t="sm_t">Windows ko'k oyna chiqarsa — 2 ta bosish</h4>
         <p class="smi" data-t="sm_i">X CLIENT hali raqamli imzosiz, shuning uchun Windows uni tanimaydi. BitDefender faylni tekshirib, toza deb tasdiqlagan; Microsoft Defender ham uni virus demaydi.</p>
@@ -568,6 +576,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     <h3>Скачать КС 1.6 бесплатно</h3>
     <p>X CLIENT — бесплатный лаунчер для Counter-Strike 1.6 на Windows и Android. Скачайте CS 1.6 с современным меню, списком серверов, друзьями, записью видео по F10 и автообновлением. Если игры нет на компьютере — X CLIENT установит её сам.</p>
   </div>
+  <p><a href="/android/">CS 1.6 Android — telefon uchun</a> · <a href="/serverlar/">CS 1.6 serverlar O'zbekiston</a></p>
   <div class="kw" aria-label="Qidiruv so'zlari"><span>cs 1.6 yuklab olish</span><span>counter-strike 1.6</span><span>cs 1.6 skachat</span><span>кс 1.6 скачать</span><span>cs 1.6 android</span><span>кс 1.6 на телефон</span><span>cs 1.6 serverlar</span><span>cs 1.6 uzbekistan</span></div>
 </div></div></section>
 
@@ -583,7 +592,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 </div></div>
 
 </div>
-<footer><span>© X CLIENT</span> · <a class="igl" href="https://www.instagram.com/cssborka.uz/" target="_blank" rel="noopener" data-c="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg> cssborka.uz</a> · <a href="https://boost-top.com/">boost-top.com</a></footer>
+<footer><span>© X CLIENT</span> · <a href="/android/">Android</a> · <a href="/serverlar/">Serverlar</a> · <a class="igl" href="https://www.instagram.com/cssborka.uz/" target="_blank" rel="noopener" data-c="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg> cssborka.uz</a> · <a href="https://boost-top.com/">boost-top.com</a></footer>
 <div class="kf" id="kf" aria-hidden="true"></div>
 
 <script>
@@ -617,7 +626,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     q_t: 'Частые вопросы', q1: 'Windows предупреждает о «неизвестной программе»?', q4: 'Windows 11 пишет «Интеллектуальное управление приложениями заблокировало приложение»?', q4a: 'Это защита Smart App Control в Windows 11: она не запускает программы без цифровой подписи (это не вирус). Пуск → Безопасность Windows → Управление приложениями/браузером → Параметры интеллектуального управления приложениями → Выкл. Затем снова откройте X CLIENT. Внимание: после отключения Windows не позволит включить эту защиту обратно.', q1a: 'У лаунчера нет цифровой подписи, поэтому SmartScreen может предупредить. Нажмите «Подробнее» → «Выполнить в любом случае».',
     q2: 'Не будет бана или кика на серверах?', q2a: 'Нет. X CLIENT — не чит: он управляет только меню, настройками и обновлениями и использует обычные настройки игры.',
     pk_t: 'Преимущества', pk_s: 'Что получают игроки X CLIENT.', fl_t: 'Что внутри лаунчера', fl_s: 'Полный список возможностей.',
-    q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', q5: 'Где скачать CS 1.6?', q5a: 'Здесь: внутри X-Client-Setup.exe уже есть Counter-Strike 1.6. Если КС 1.6 на компьютере нет — установится автоматически, если есть — X CLIENT добавится в существующую папку.', q6: 'Можно ли играть в CS 1.6 на телефоне?', q6a: 'Да. Скачайте приложение X CLIENT для Android (5.0+). При первом запуске загрузятся файлы игры, дальше играете на одних серверах с игроками на ПК.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
+    st_dl: 'раз скачали', st_acc: 'аккаунтов игроков', q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', q5: 'Где скачать CS 1.6?', q5a: 'Здесь: внутри X-Client-Setup.exe уже есть Counter-Strike 1.6. Если КС 1.6 на компьютере нет — установится автоматически, если есть — X CLIENT добавится в существующую папку.', q6: 'Можно ли играть в CS 1.6 на телефоне?', q6a: 'Да. Скачайте приложение X CLIENT для Android (5.0+). При первом запуске загрузятся файлы игры, дальше играете на одних серверах с игроками на ПК.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
   };
   var PERKS = {
     uz: [['★', 'X CLIENT serverlarida VIP', 'X CLIENT orqali kirgan o\'yinchilarga serverlarimizda VIP bepul.'],
@@ -984,6 +993,14 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   var x = new XMLHttpRequest(); x.open('GET', API + 'xc_api.php?a=wtop', true);
   x.onload = function () { var r; try { r = JSON.parse(x.responseText); } catch (e) { return; } if (r && r.top && r.top.length) { TOP = r.top; document.getElementById('wkSec').hidden = false; draw(); } };
   x.send();
+  /* hisoblagich: saytdan yuklab olishlar va akkauntlar (haqiqiy sonlar; 100 dan kam bo'lsa ko'rsatilmaydi) */
+  var y = new XMLHttpRequest(); y.open('GET', API + 'xc_api.php?a=sstat', true);
+  y.onload = function () { var r; try { r = JSON.parse(y.responseText); } catch (e) { return; } if (!r || !r.ok) return;
+    var any = false, fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+    [['si_dl', +r.dl], ['si_acc', +r.acc]].forEach(function (q) { if (!(q[1] >= 100)) return; any = true; var el = document.getElementById(q[0]), b = el.querySelector('b'); el.hidden = false;
+      var t0 = Date.now(); (function f() { var p = Math.min(1, (Date.now() - t0) / 1600); b.textContent = fmt(Math.round(q[1] * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); })(); });
+    if (any) document.getElementById('stt').hidden = false; };
+  y.send();
 })();
 </script>
 <script>

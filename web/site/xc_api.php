@@ -2451,8 +2451,24 @@ case 'sdl':                                              // xclient.uz: kirish v
     lock(); $sd = rd('sitedl', array()); $day = date('Y-m-d');
     if (!isset($sd[$day])) $sd[$day] = array();
     $sd[$day][$k] = (isset($sd[$day][$k]) ? (int)$sd[$day][$k] : 0) + 1;
+    if ($k === 'pc' || $k === 'apk') {                    // umumiy hisob (120 kunlik jadvaldan farqli - o'chmaydi)
+        $tot = rd('sitedltot', null);
+        if (!$tot) { $tot = array('pc' => 0, 'apk' => 0); foreach ($sd as $dd) { $tot['pc'] += (int)@$dd['pc']; $tot['apk'] += (int)@$dd['apk']; } }
+        else $tot[$k] = (int)@$tot[$k] + 1;
+        wr('sitedltot', $tot);
+    }
     krsort($sd); wr('sitedl', array_slice($sd, 0, 120, true)); unlock();
     out(array('ok' => true));
+
+case 'sstat':                                            // xclient.uz: ochiq hisoblagich - saytdan yuklab olishlar va akkauntlar soni (10 daqiqa kesh)
+    header('Access-Control-Allow-Origin: *');
+    $c = rd('sstatcache', null);
+    if ($c && time() - $c['t'] < 600) out(array('ok' => true, 'dl' => $c['dl'], 'acc' => $c['acc']));
+    $tot = rd('sitedltot', null);
+    if (!$tot) { $tot = array('pc' => 0, 'apk' => 0); foreach (rd('sitedl', array()) as $dd) { $tot['pc'] += (int)@$dd['pc']; $tot['apk'] += (int)@$dd['apk']; } }
+    $dl = (int)$tot['pc'] + (int)$tot['apk']; $acc = count((array)glob(XC_DIR . '/users/*.php'));
+    wr('sstatcache', array('t' => time(), 'dl' => $dl, 'acc' => $acc));
+    out(array('ok' => true, 'dl' => $dl, 'acc' => $acc));
 
 case 'wtop':                                             // xclient.uz "hafta qahramonlari": TOP-3 kill (faqat ism, kill, K/D, daraja - login berilmaydi)
     header('Access-Control-Allow-Origin: *');
