@@ -21,7 +21,12 @@
 <meta name="twitter:title" content="X CLIENT — Counter-Strike 1.6">
 <meta name="twitter:description" content="CS 1.6 ni bepul yuklab oling — Windows va Android.">
 <meta name="twitter:image" content="https://xclient.uz/og.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"X CLIENT","applicationCategory":"GameApplication","operatingSystem":"Windows 7, Windows 8, Windows 10, Windows 11, Android 5.0+","url":"https://xclient.uz/","image":"https://xclient.uz/og.jpg","description":"Counter-Strike 1.6 launcher: zamonaviy menyu, serverlar, F10 video, do'stlar, VIP kirish. Windows va Android.","inLanguage":["uz","ru"],"offers":{"@type":"Offer","price":"0","priceCurrency":"UZS"},"sameAs":["https://www.instagram.com/cssborka.uz/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"X CLIENT","alternateName":["X CLIENT CS 1.6","Counter-Strike 1.6 X CLIENT","CS 1.6 yuklab olish","КС 1.6"],"applicationCategory":"GameApplication","operatingSystem":"Windows 7, Windows 8, Windows 10, Windows 11, Android 5.0+","url":"https://xclient.uz/","image":"https://xclient.uz/og.jpg","description":"Counter-Strike 1.6 launcher: zamonaviy menyu, serverlar, F10 video, do'stlar, VIP kirish. Windows va Android.","inLanguage":["uz","ru"],"offers":{"@type":"Offer","price":"0","priceCurrency":"UZS"},"sameAs":["https://www.instagram.com/cssborka.uz/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"CS 1.6 ni qayerdan yuklab olaman?","acceptedAnswer":{"@type":"Answer","text":"xclient.uz saytidan: X-Client-Setup.exe ichida Counter-Strike 1.6 ham bor. CS 1.6 bo'lmasa o'zi o'rnatadi."}},
+{"@type":"Question","name":"CS 1.6 ni telefonda o'ynasa bo'ladimi?","acceptedAnswer":{"@type":"Answer","text":"Ha. Android uchun X CLIENT ilovasini yuklab oling (Android 5.0+) va kompyuterdagi o'yinchilar bilan bir serverda o'ynang."}},
+{"@type":"Question","name":"X CLIENT pullikmi?","acceptedAnswer":{"@type":"Answer","text":"Yo'q, butunlay bepul."}},
+{"@type":"Question","name":"Serverlarda ban yoki kick bo'lmaydimi?","acceptedAnswer":{"@type":"Answer","text":"Yo'q. X CLIENT cheat emas: u faqat menyu, sozlamalar va yangilanishni boshqaradi."}}]}</script>
 <link rel="icon" href="spray_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap">
@@ -355,6 +360,28 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } .dl { width: 100%; justify-content: center; } }
 .brand span { white-space: nowrap; } .hr { flex-wrap: nowrap; } .lang { white-space: nowrap; }
 @media (max-width: 520px) { .lang a[data-t="clips"] { display: none; } .lang a { padding: 6px 8px; margin-left: 2px; font-size: 13px; } .brand { font-size: 17px; } .brand img { width: 30px; height: 30px; } .thm { margin-left: 4px; width: 34px; height: 34px; } .igb { margin-left: 4px; width: 34px; height: 34px; } .lang a[data-l] { padding: 6px 6px; } }
+/* telefon: jadval ekranga sig'adi, sarlavha kesilmaydi, bo'shliqlar ixcham */
+@media (max-width: 600px) {
+  section { padding: 40px 0; }
+  .cmpw { overflow-x: visible; }
+  .cmp { min-width: 0; table-layout: fixed; }
+  .cmp th, .cmp td { padding: 11px 8px; font-size: 13.5px; line-height: 1.35; }
+  .cmp th:first-child, .cmp td:first-child { padding-left: 14px; }
+  .cmp th { font-size: 13px; }
+  .cmp th:not(:first-child), .cmp td:not(:first-child) { width: 72px; }
+  .cmp thead .xc em { font-size: 9px; letter-spacing: 1px; }
+  .cmp td small { display: block; font-size: 11px; }
+}
+@media (max-width: 400px) { .igb { display: none; } .lang a[data-l] { padding: 6px 5px; font-size: 12.5px; } .brand { font-size: 16px; gap: 7px; } .thm { margin-left: 2px; } }
+.seo { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); padding: 26px 24px; display: grid; gap: 22px; }
+.seo h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 10px; }
+.seo h3 { font-size: 18px; margin: 0 0 8px; }
+.seo p { margin: 0 0 10px; color: var(--mut); max-width: 72ch; }
+.seo ul { margin: 0; padding-left: 18px; color: var(--mut); }
+.seo li { margin-bottom: 4px; }
+.seo .kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.seo .kw span { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--mut); }
+@media (max-width: 600px) { .seo { padding: 20px 16px; } }
 </style>
 </head>
 <body>
@@ -407,7 +434,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
         </div>
       </div>
     </div>
-    <div class="lw" id="lw"><div class="aura"></div><div class="tilt" id="ltilt"><div class="fl"><img class="logo" src="spray_logo.png" alt="X CLIENT"><div class="shine"></div></div></div><i class="emb" style="left:22%;animation-delay:0.0s;--dx:-18px"></i><i class="emb" style="left:35%;animation-delay:1.3s;--dx:12px"></i><i class="emb" style="left:48%;animation-delay:0.6s;--dx:-6px"></i><i class="emb" style="left:60%;animation-delay:2.1s;--dx:20px"></i><i class="emb" style="left:72%;animation-delay:0.9s;--dx:-14px"></i><i class="emb" style="left:40%;animation-delay:2.8s;--dx:8px"></i><i class="emb" style="left:66%;animation-delay:3.2s;--dx:-10px"></i></div>
+    <div class="lw" id="lw"><div class="aura"></div><div class="tilt" id="ltilt"><div class="fl"><img class="logo" src="spray_logo.png" alt="X CLIENT — CS 1.6 launcher"><div class="shine"></div></div></div><i class="emb" style="left:22%;animation-delay:0.0s;--dx:-18px"></i><i class="emb" style="left:35%;animation-delay:1.3s;--dx:12px"></i><i class="emb" style="left:48%;animation-delay:0.6s;--dx:-6px"></i><i class="emb" style="left:60%;animation-delay:2.1s;--dx:20px"></i><i class="emb" style="left:72%;animation-delay:0.9s;--dx:-14px"></i><i class="emb" style="left:40%;animation-delay:2.8s;--dx:8px"></i><i class="emb" style="left:66%;animation-delay:3.2s;--dx:-10px"></i></div>
   </div>
 </div>
 
@@ -515,6 +542,8 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
       <details><summary data-t="q4">Windows 11 "Интеллектуальное управление приложениями" deb bloklasa?</summary><p data-t="q4a">Bu Windows 11 ning Smart App Control himoyasi: u raqamli imzosiz dasturlarni ochmaydi (virus degani emas). Пуск → Безопасность Windows → Управление приложениями/браузером → Параметры интеллектуального управления приложениями → Выкл. Keyin X CLIENT ni qayta oching. Diqqat: bu himoyani o'chirgach Windows uni qayta yoqishga ruxsat bermaydi.</p></details>
       <details><summary data-t="q2">Serverlarda ban yoki kick bo'lmaydimi?</summary><p data-t="q2a">Yo'q. X CLIENT cheat emas: u faqat menyu, sozlamalar va yangilanishni boshqaradi, o'yinning o'z sozlamalaridan foydalanadi.</p></details>
       <details><summary data-t="q3">Pullikmi?</summary><p data-t="q3a">Yo'q, butunlay bepul.</p></details>
+      <details><summary data-t="q5">CS 1.6 ni qayerdan yuklab olaman?</summary><p data-t="q5a">Shu sahifadan: X-Client-Setup.exe ichida Counter-Strike 1.6 ham bor. Kompyuteringizda CS 1.6 bo'lmasa — o'zi o'rnatadi, bo'lsa — mavjud papkaga X CLIENT qo'shiladi.</p></details>
+      <details><summary data-t="q6">CS 1.6 ni telefonda o'ynasa bo'ladimi?</summary><p data-t="q6a">Ha. Android uchun X CLIENT ilovasini yuklab oling (Android 5.0+). Birinchi ochilishda o'yin fayllari yuklanadi, keyin kompyuterdagi o'yinchilar bilan bir serverda o'ynaysiz.</p></details>
     </div>
   </div>
 </div></section>
@@ -524,6 +553,23 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   <p class="sub" data-t="rv_s">X CLIENT bilan o'ynayotganlar nima deydi.</p>
   <div class="revs" id="revs"></div>
 </div></section>
+
+<section id="cs16"><div class="wrap"><div class="seo">
+  <div>
+    <h2>CS 1.6 yuklab olish — X CLIENT</h2>
+    <p>X CLIENT — Counter-Strike 1.6 uchun bepul launcher. Bitta faylni yuklab olasiz va CS 1.6 zamonaviy menyu, O'zbekiston serverlari ro'yxati, do'stlar, F10 video yozish va avtomatik yangilanish bilan ishga tushadi. Kompyuterda o'yin bo'lmasa, X CLIENT uni o'zi o'rnatadi.</p>
+    <ul>
+      <li>CS 1.6 Windows 7, 8, 10 va 11 uchun — bepul</li>
+      <li>CS 1.6 Android telefon uchun — kompyuter o'yinchilari bilan bir serverda</li>
+      <li>Toza, viruslarsiz o'rnatuvchi; cheat yo'q, serverlarda ban bo'lmaydi</li>
+    </ul>
+  </div>
+  <div lang="ru">
+    <h3>Скачать КС 1.6 бесплатно</h3>
+    <p>X CLIENT — бесплатный лаунчер для Counter-Strike 1.6 на Windows и Android. Скачайте CS 1.6 с современным меню, списком серверов, друзьями, записью видео по F10 и автообновлением. Если игры нет на компьютере — X CLIENT установит её сам.</p>
+  </div>
+  <div class="kw" aria-label="Qidiruv so'zlari"><span>cs 1.6 yuklab olish</span><span>counter-strike 1.6</span><span>cs 1.6 skachat</span><span>кс 1.6 скачать</span><span>cs 1.6 android</span><span>кс 1.6 на телефон</span><span>cs 1.6 serverlar</span><span>cs 1.6 uzbekistan</span></div>
+</div></div></section>
 
 <section><div class="wrap"><div class="igs">
   <div><h3 data-t="ig_t">Instagram'da kuzating</h3><p data-t="ig_s">Yangiliklar, kliplar, turnirlar va sovg'alar — @cssborka.uz</p></div>
@@ -571,7 +617,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     q_t: 'Частые вопросы', q1: 'Windows предупреждает о «неизвестной программе»?', q4: 'Windows 11 пишет «Интеллектуальное управление приложениями заблокировало приложение»?', q4a: 'Это защита Smart App Control в Windows 11: она не запускает программы без цифровой подписи (это не вирус). Пуск → Безопасность Windows → Управление приложениями/браузером → Параметры интеллектуального управления приложениями → Выкл. Затем снова откройте X CLIENT. Внимание: после отключения Windows не позволит включить эту защиту обратно.', q1a: 'У лаунчера нет цифровой подписи, поэтому SmartScreen может предупредить. Нажмите «Подробнее» → «Выполнить в любом случае».',
     q2: 'Не будет бана или кика на серверах?', q2a: 'Нет. X CLIENT — не чит: он управляет только меню, настройками и обновлениями и использует обычные настройки игры.',
     pk_t: 'Преимущества', pk_s: 'Что получают игроки X CLIENT.', fl_t: 'Что внутри лаунчера', fl_s: 'Полный список возможностей.',
-    q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
+    q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', q5: 'Где скачать CS 1.6?', q5a: 'Здесь: внутри X-Client-Setup.exe уже есть Counter-Strike 1.6. Если КС 1.6 на компьютере нет — установится автоматически, если есть — X CLIENT добавится в существующую папку.', q6: 'Можно ли играть в CS 1.6 на телефоне?', q6a: 'Да. Скачайте приложение X CLIENT для Android (5.0+). При первом запуске загрузятся файлы игры, дальше играете на одних серверах с игроками на ПК.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
   };
   var PERKS = {
     uz: [['★', 'X CLIENT serverlarida VIP', 'X CLIENT orqali kirgan o\'yinchilarga serverlarimizda VIP bepul.'],
@@ -777,7 +823,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     r.setAttribute('data-theme', nx); try { localStorage.setItem('xc_theme', nx); } catch (e) {}
   };
   // bo'limlar ekranga kirganda sekin paydo bo'ladi
-  if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!('IntersectionObserver' in window) || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine) and (min-width: 901px)').matches) return;
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
   var mark = function () {
     document.querySelectorAll('section h2, section .sub, .grid .card, .steps .card, .req .card, .perk, .cols .card, .tour, .cta').forEach(function (el, i) {
