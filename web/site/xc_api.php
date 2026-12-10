@@ -551,6 +551,17 @@ function tg_bot_answer($chat, $txt) {
         save_user($u); unset($codes[$m[1]]); wr('tglink', $codes); unlock(); $GLOBALS['tg_me'] = $u['login'];
         return "Ulandi! Salom, " . $u['name'] . "." . ($gift ? "\n\xF0\x9F\x8E\x81 Sovg'a: 1 ta sandiq - X CLIENT menyusida oching!" : '') . "\nKechqurun kunlik sovg'a va seriya haqida eslatib turaman (o'chirish: /stop).\n/me - statistikam\n/friends - onlayn do'stlar\n/top - hafta qotillari\n/online - hozir o'ynayotganlar";
     }
+    if (preg_match('/^\/start\s+site$/i', $txt)) {      // xclient.uz: "Telegram botga ulanish" - yangi versiya chiqqanda xabar
+        lock(); $sb = rd('tgsubs', array()); $sb[(string)$chat] = time(); wr('tgsubs', $sb); unlock();
+        if ($me) { lock(); $u = user($me['login']); if ($u && !empty($u['tgoff'])) { unset($u['tgoff']); save_user($u); } unlock(); }
+        return "Salom! \xF0\x9F\x8E\xAE Siz X CLIENT yangiliklariga obuna bo'ldingiz.\nYangi versiya, turnir va muhim e'lonlar chiqqanda shu yerga xabar beraman.\n\n"
+            . "\xF0\x9F\x93\xA5 Yuklab olish: xclient.uz\n\xF0\x9F\x93\xB1 Telefon uchun: xclient.uz/android\n/servers - serverlar\n/online - kim o'ynayapti\n/obuna_stop - xabarlarni o'chirish"
+            . ($me ? '' : "\n\nX CLIENT akkauntingiz bo'lsa - menyuda Sozlamalar > Akkaunt > \"Telegram'ni ulash\": statistika, do'stlar va sovg'alar ham shu yerda bo'ladi.");
+    }
+    if (strtolower($txt) === '/obuna_stop' || (!$me && strtolower($txt) === '/stop')) {
+        lock(); $sb = rd('tgsubs', array()); $was = isset($sb[(string)$chat]); unset($sb[(string)$chat]); wr('tgsubs', $sb); unlock();
+        return $was ? "Yangiliklar xabarlari o'chirildi. Qayta yoqish: xclient.uz dagi \"Telegram\" tugmasi yoki /start site" : "Siz yangiliklarga obuna emassiz.";
+    }
     if (!$me) return "Salom! Bu X CLIENT boti.\nAkkauntingizni ulash: X CLIENT menyusida Sozlamalar > Akkaunt > \"Telegram'ni ulash\" ni bosing va chiqqan 6 xonali kodni shu yerga yozing.";
     $cmd = strtolower(preg_replace('/@.*$/', '', $txt));
     if ($cmd === '/me' || $cmd === '/stats') {
@@ -799,7 +810,7 @@ function daily_report() {
         . "\nYangilarning 1-o'yini: serverga urindi " . $pc('f1_join') . ", kirdi " . $pc('f1_in') . ", kira olmadi " . $pc('f1_fail') . ", qotdi " . $pc('f1_stuck')
         . "\nTelefon: yiqildi " . ($pc('mob_crash') + $pc('mob_anr')) . ", kira olmadi " . $pc('mob_join')
         . call_user_func(function () use ($y) { $sd = rd('sitedl', array()); $q = isset($sd[$y]) ? $sd[$y] : array(); $g = function ($k) use ($q) { return isset($q[$k]) ? (int)$q[$k] : 0; };
-            return "\nxclient.uz: kirdi " . $g('visit') . ", PC yuklab oldi " . $g('pc') . ", APK " . $g('apk') . ", Instagram " . $g('ig'); })
+            return "\nxclient.uz: kirdi " . $g('visit') . ", PC yuklab oldi " . $g('pc') . ", APK " . $g('apk') . ", Instagram " . $g('ig') . ", Telegram bot " . $g('tg') . " (obunachilar: " . count((array)rd('tgsubs', array())) . ")"; })
         . "\nFaol (7 kun): $act7" . ($lv !== '' ? ", eski launcherda: $old7 (oxirgisi $lv)" : '');
     if ($top) { $t .= "\nHafta qotillari:"; foreach (array_slice($top, 0, 3) as $i => $r) $t .= "\n" . ($i + 1) . ". " . $r[0] . " - " . $r[1] . " kill"; }
     tg_notify('daily', $t);
@@ -2444,7 +2455,7 @@ case 'gsshare':
 
 case 'sdl':                                              // xclient.uz: kirish va yuklab olish tugmalari hisobi (kunlik, IP bo'yicha cheklangan)
     header('Access-Control-Allow-Origin: *');
-    $k = p('k'); if (!in_array($k, array('visit', 'pc', 'apk', 'ig'), true)) out(array('ok' => false));
+    $k = p('k'); if (!in_array($k, array('visit', 'pc', 'apk', 'ig', 'tg'), true)) out(array('ok' => false));
     $rk = 'sdl' . $k . client_ip();
     if (rl_count($rk, 3600) >= 3) out(array('ok' => true));
     rl_add($rk, 3600);
@@ -2459,6 +2470,10 @@ case 'sdl':                                              // xclient.uz: kirish v
     }
     krsort($sd); wr('sitedl', array_slice($sd, 0, 120, true)); unlock();
     out(array('ok' => true));
+
+case 'tgbot':                                            // xclient.uz: "Telegram botga ulanish" tugmasi uchun bot nomi (ochiq ma'lumot)
+    header('Access-Control-Allow-Origin: *');
+    $c = xc_cfg(); out(array('ok' => true, 'bot' => !empty($c['tg_bot']) ? tg_botname() : ''));
 
 case 'sstat':                                            // xclient.uz: ochiq hisoblagich - saytdan yuklab olishlar va akkauntlar soni (10 daqiqa kesh)
     header('Access-Control-Allow-Origin: *');

@@ -164,6 +164,9 @@ details p { color: var(--mut); margin: 10px 0 0; }
 .igs h3 { margin: 0 0 4px; font-size: 22px; }
 .igs p { margin: 0; color: var(--mut); }
 .igc { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 800; background: linear-gradient(45deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4); box-shadow: 0 10px 28px rgba(221, 42, 123, .3); transition: transform .2s, box-shadow .2s; }
+.tgs { background: linear-gradient(120deg, rgba(42, 171, 238, .16), rgba(34, 158, 217, .08) 60%), var(--panel); }
+.tgc { background: linear-gradient(180deg, #37aee2, #1e96c8); box-shadow: 0 12px 30px rgba(34, 158, 217, .32); }
+.tgc:hover { box-shadow: 0 16px 36px rgba(34, 158, 217, .42) !important; }
 .igc:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(221, 42, 123, .42); }
 footer .igl { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; font-weight: 700; }
 footer .igl:hover { color: #e1306c; }
@@ -576,8 +579,13 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     <h3>Скачать КС 1.6 бесплатно</h3>
     <p>X CLIENT — бесплатный лаунчер для Counter-Strike 1.6 на Windows и Android. Скачайте CS 1.6 с современным меню, списком серверов, друзьями, записью видео по F10 и автообновлением. Если игры нет на компьютере — X CLIENT установит её сам.</p>
   </div>
-  <p><a href="/android/">CS 1.6 Android — telefon uchun</a> · <a href="/serverlar/">CS 1.6 serverlar O'zbekiston</a></p>
+  <p><a href="/android/">CS 1.6 Android — telefon uchun</a> · <a href="/serverlar/">CS 1.6 serverlar O'zbekiston</a> · <a href="/sozlamalar/">CS 1.6 sozlamalari va config</a></p>
   <div class="kw" aria-label="Qidiruv so'zlari"><span>cs 1.6 yuklab olish</span><span>counter-strike 1.6</span><span>cs 1.6 skachat</span><span>кс 1.6 скачать</span><span>cs 1.6 android</span><span>кс 1.6 на телефон</span><span>cs 1.6 serverlar</span><span>cs 1.6 uzbekistan</span></div>
+</div></div></section>
+
+<section id="tgSec" hidden><div class="wrap"><div class="igs tgs">
+  <div><h3 data-t="tg_t">Telegram botga ulaning</h3><p data-t="tg_s">Yangi versiya, turnir va muhim e'lonlar chiqqanda bot sizga xabar beradi. Bepul, istalgan payt o'chirsa bo'ladi.</p></div>
+  <a class="igc tgc" id="tgBtn" href="#" target="_blank" rel="noopener" data-c="tg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg><span data-t="tg_b">Botga ulanish</span></a>
 </div></div></section>
 
 <section><div class="wrap"><div class="igs">
@@ -592,7 +600,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 </div></div>
 
 </div>
-<footer><span>© X CLIENT</span> · <a href="/android/">Android</a> · <a href="/serverlar/">Serverlar</a> · <a class="igl" href="https://www.instagram.com/cssborka.uz/" target="_blank" rel="noopener" data-c="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg> cssborka.uz</a> · <a href="https://boost-top.com/">boost-top.com</a></footer>
+<footer><span>© X CLIENT</span> · <a href="/android/">Android</a> · <a href="/serverlar/">Serverlar</a> · <a href="/sozlamalar/">Sozlamalar</a> · <a class="igl" href="https://www.instagram.com/cssborka.uz/" target="_blank" rel="noopener" data-c="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg> cssborka.uz</a> · <a href="https://boost-top.com/">boost-top.com</a></footer>
 <div class="kf" id="kf" aria-hidden="true"></div>
 
 <script>
@@ -603,7 +611,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
     cm_t: 'Обычная CS 1.6 и X CLIENT', cm_s: 'Разница с первого взгляда — почему игроки выбирают X CLIENT.', cm_c1: 'Обычная CS 1.6', cm_c2: 'БЕСПЛАТНО',
     wk_t: 'Герои недели', wk_s: 'Игроки X CLIENT с наибольшим числом убийств за неделю. Итоги обновляются каждый понедельник — следующий кубок может быть вашим!', wk_n: 'Убийства считаются только при игре с аккаунтом X CLIENT.',
     rv_t: 'Отзывы игроков', rv_s: 'Что говорят те, кто играет с X CLIENT.',
-    ig_t: 'Следите в Instagram', ig_s: 'Новости, клипы, турниры и розыгрыши — @cssborka.uz',
+    tg_t: 'Подключите Telegram-бота', tg_s: 'Бот сообщит о новой версии, турнирах и важных объявлениях. Бесплатно, отключить можно в любой момент.', tg_b: 'Подключить бота', ig_t: 'Следите в Instagram', ig_s: 'Новости, клипы, турниры и розыгрыши — @cssborka.uz',
     a_t: 'X CLIENT теперь и на телефоне', a_s: 'Играйте в Counter-Strike 1.6 на телефоне — заходите на те же серверы, что и с компьютера, со своим аккаунтом X CLIENT.',
     a1: 'Список серверов — вход в один клик', a2: 'Аккаунт X CLIENT, уровень и друзья', a3: 'Чёткая графика без лагов даже на слабых телефонах', a4: 'Русский, узбекский и другие языки',
     a_dl: 'Скачать APK', a_m: 'Android 5.0+ · ≈50 МБ · бесплатно',
@@ -925,7 +933,7 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   try { if (!sessionStorage.getItem('xc_v')) { sessionStorage.setItem('xc_v', '1'); hit('visit'); } } catch (e) { hit('visit'); }
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a') : null; if (!a) return;
-    if (a.getAttribute('data-c') === 'ig') hit('ig'); else if (/X-CLIENT\.apk/.test(a.href)) hit('apk'); else if (/X-Client-Setup\.exe/.test(a.href)) hit('pc');
+    if (a.getAttribute('data-c') === 'ig') hit('ig'); else if (a.getAttribute('data-c') === 'tg') hit('tg'); else if (/X-CLIENT\.apk/.test(a.href)) hit('apk'); else if (/X-Client-Setup\.exe/.test(a.href)) hit('pc');
   });
   /* 6. o'yinchilar fikrlari: faqat haqiqiy fikrlar (ism, daraja/izoh, matn uz, matn ru). Bo'sh bo'lsa bo'lim ko'rinmaydi */
   var REV = [
@@ -993,6 +1001,11 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
   var x = new XMLHttpRequest(); x.open('GET', API + 'xc_api.php?a=wtop', true);
   x.onload = function () { var r; try { r = JSON.parse(x.responseText); } catch (e) { return; } if (r && r.top && r.top.length) { TOP = r.top; document.getElementById('wkSec').hidden = false; draw(); } };
   x.send();
+  /* Telegram bot tugmasi: bot nomi serverdan (admin panelda o'zgarsa ham to'g'ri) */
+  var z = new XMLHttpRequest(); z.open('GET', API + 'xc_api.php?a=tgbot', true);
+  z.onload = function () { var r; try { r = JSON.parse(z.responseText); } catch (e) { return; } if (!r || !r.bot || !/^[A-Za-z0-9_]{3,40}$/.test(r.bot)) return;
+    document.getElementById('tgBtn').href = 'https://t.me/' + r.bot + '?start=site'; document.getElementById('tgSec').hidden = false; };
+  z.send();
   /* hisoblagich: saytdan yuklab olishlar va akkauntlar (haqiqiy sonlar; 100 dan kam bo'lsa ko'rsatilmaydi) */
   var y = new XMLHttpRequest(); y.open('GET', API + 'xc_api.php?a=sstat', true);
   y.onload = function () { var r; try { r = JSON.parse(y.responseText); } catch (e) { return; } if (!r || !r.ok) return;

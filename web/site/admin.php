@@ -363,7 +363,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($act === 'wn_save') {
         $items = array(); foreach (preg_split('/\r?\n/', (string)pp('items')) as $x) { $x = trim($x); if ($x !== '') $items[] = mb_substr($x, 0, 300, 'UTF-8'); }
         wr('whatsnew', $items ? array('id' => substr(rnd(4), 0, 8), 'title' => mb_substr(pp('title'), 0, 80, 'UTF-8'), 'ver' => mb_substr(pp('ver'), 0, 40, 'UTF-8'), 'items' => array_slice($items, 0, 20), 't' => time()) : null);
-        flash($items ? '"Nima yangi" saqlandi - har o\'yinchida bir marta chiqadi' : '"Nima yangi" o\'chirildi'); go('?p=upd');
+        $bcn = 0;
+        if ($items && pp('to_tg')) {                     // yangi versiya haqida bot xabari: akkaunt ulaganlar + xclient.uz obunachilari
+            $txt = "\xF0\x9F\x86\x95 " . (trim(pp('title')) !== '' ? trim(pp('title')) : 'X CLIENT yangilandi!') . (trim(pp('ver')) !== '' ? ' (' . trim(pp('ver')) . ')' : '') . "\n\n";
+            foreach (array_slice($items, 0, 20) as $x) $txt .= "• " . $x . "\n";
+            $txt .= "\nX CLIENT o'zi yangilanadi - menyuni oching.\nYuklab olish: xclient.uz";
+            $ids = tg_bc_ids(); wr('tgbcq', array('text' => mb_substr($txt, 0, 3500, 'UTF-8'), 'q' => $ids, 'ok' => 0, 't' => time())); $bcn = count($ids);
+        }
+        flash($items ? '"Nima yangi" saqlandi - har o\'yinchida bir marta chiqadi' . ($bcn ? '. Telegram: ' . $bcn . ' kishiga navbatga qo\'yildi' : '') : '"Nima yangi" o\'chirildi'); go('?p=upd');
     }
     if ($act === 'rel_check') { rel_latest('stable', true); rel_latest('beta', true); flash('GitHub tekshirildi'); go('?p=upd'); }
     if ($act === 'pack_all') {
@@ -400,8 +407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($act === 'tg_bc') {                               // bot orqali hammaga e'lon - navbatga qo'yiladi, xc_api.php 20 tadan yuboradi
         $txt = trim(mb_substr((string)pp('text'), 0, 2000, 'UTF-8'));
         if ($txt === '' || !pp('sure')) { flash('Matnni yozing va «Ha, yuborilsin» belgisini qo\'ying'); go('?p=tg'); }
-        $ids = array(); foreach ((array)glob(XC_DIR . '/users/*.php') as $f) { $x = rd('users/' . basename($f, '.php'), null); if ($x && !empty($x['tgid']) && empty($x['tgoff'])) $ids[] = $x['tgid']; }
-        $ids = array_values(array_unique($ids));
+        $ids = tg_bc_ids();
         wr('tgbcq', array('text' => $txt, 'q' => $ids, 'ok' => 0, 't' => time()));
         flash('E\'lon navbatga qo\'yildi: ' . count($ids) . ' kishi. Bir necha daqiqada hammaga yetib boradi');
         go('?p=tg');
@@ -820,10 +826,16 @@ if ($P === 'upd') {
     $wn = rd('whatsnew', null);
     echo '<div class="panel"><div class="ph">"Nima yangi" oynasi</div><div class="mut small" style="margin-bottom:8px">Yangilanishdan keyin har o\'yinchining menyusida bir marta chiqadi. Har qatorga bitta yangilik. Bo\'sh qoldirib saqlasangiz - o\'chadi.</div>'
         . '<form method="post" class="frm">' . csrf_in() . '<input type="hidden" name="act" value="wn_save"><div class="row"><input name="title" value="' . h($wn ? $wn['title'] : '') . '" placeholder="Sarlavha (masalan: X CLIENT yangilandi!)"><input name="ver" value="' . h($wn ? $wn['ver'] : '') . '" placeholder="Versiya (masalan: v1.0.46)"></div>'
-        . '<textarea name="items" rows="7" placeholder="Menyu ovozlari qo\'shildi&#10;Pritsel eng kichik o\'lchami (x1)&#10;Kunlik vazifalar va XP">' . h($wn ? implode("\n", $wn['items']) : '') . '</textarea><button class="btn red">Saqlash va tarqatish</button>'
+        . '<textarea name="items" rows="7" placeholder="Menyu ovozlari qo\'shildi&#10;Pritsel eng kichik o\'lchami (x1)&#10;Kunlik vazifalar va XP">' . h($wn ? implode("\n", $wn['items']) : '') . '</textarea><label class="chk"><input type="checkbox" name="to_tg" value="1"> Telegram botga ham yuborilsin (akkaunt ulaganlar va xclient.uz obunachilari)</label><button class="btn red">Saqlash va tarqatish</button>'
         . ($wn ? ' <span class="mut small">Oxirgi: ' . dt($wn['t']) . '</span>' : '') . '</form></div>';
 }
 
+/* bot e'lonlari kimga boradi: akkaunt ulagan (eslatmani o'chirmagan) o'yinchilar + xclient.uz dan obuna bo'lganlar */
+function tg_bc_ids() {
+    $ids = array(); foreach ((array)glob(XC_DIR . '/users/*.php') as $f) { $x = rd('users/' . basename($f, '.php'), null); if ($x && !empty($x['tgid']) && empty($x['tgoff'])) $ids[] = (string)$x['tgid']; }
+    foreach (array_keys((array)rd('tgsubs', array())) as $c) $ids[] = (string)$c;
+    return array_values(array_unique($ids));
+}
 /* ===== TELEGRAM ===== */
 /* ===== STATISTIKA: o'yinchilar jang statistikasi, serverlar, klanlar ===== */
 if ($P === 'stats') {
@@ -1169,10 +1181,10 @@ if ($P === 'tg') {
         . '<button class="btn red">Saqlash</button></form><form method="post" style="margin-top:10px">' . csrf_in() . '<input type="hidden" name="act" value="tg_test"><button class="btn">Sinov xabarini yuborish</button></form></div>'
         . '<div class="panel"><div class="ph">Qanday ulash</div><ol class="help"><li>Telegram\'da <b>@BotFather</b> ga yozing → <b>/newbot</b> → bot nomini bering. U <b>token</b> beradi.</li><li>Yaratilgan botingizga <b>/start</b> yozing.</li><li><b>@userinfobot</b> ga yozing - u sizning <b>Chat ID</b> raqamingizni beradi.</li><li>Ikkalasini shu yerga yozib, Saqlash va "Sinov xabari"ni bosing.</li></ol></div></div>';
     /* hammaga e'lon: botga ulangan va eslatmalarni o'chirmagan o'yinchilar (navbat bilan, 20 tadan) */
-    $q = rd('tgbcq', null); $nlink = 0; $nsend = 0;
-    foreach ((array)glob(XC_DIR . '/users/*.php') as $f) { $x = rd('users/' . basename($f, '.php'), null); if ($x && !empty($x['tgid'])) { $nlink++; if (empty($x['tgoff'])) $nsend++; } }
+    $q = rd('tgbcq', null); $nlink = 0; $nsend = count(tg_bc_ids()); $nsite = count((array)rd('tgsubs', array()));
+    foreach ((array)glob(XC_DIR . '/users/*.php') as $f) { $x = rd('users/' . basename($f, '.php'), null); if ($x && !empty($x['tgid'])) $nlink++; }
     echo '<div class="panel" style="margin-top:16px"><div class="ph">Hammaga e\'lon (botga ulangan o\'yinchilar)</div>'
-        . '<div class="mut small" style="margin-bottom:8px">Botga ulangan: <b>' . $nlink . '</b> · xabar oladi (eslatmalarni o\'chirmaganlar): <b>' . $nsend . '</b>'
+        . '<div class="mut small" style="margin-bottom:8px">Botga ulangan: <b>' . $nlink . '</b> · xclient.uz obunachilari: <b>' . $nsite . '</b> · xabar oladi (eslatmalarni o\'chirmaganlar): <b>' . $nsend . '</b>'
         . ($q && !empty($q['q']) ? ' · <span style="color:#f5c518">yuborilmoqda: yana ' . count($q['q']) . ' ta (yuborildi: ' . (int)@$q['ok'] . ')</span>' : ($q ? ' · oxirgi e\'lon ' . date('d.m H:i', (int)$q['t']) . ' da yuborildi: ' . (int)@$q['ok'] . ' ta' : '')) . '</div>'
         . '<form method="post" class="frm">' . csrf_in() . '<input type="hidden" name="act" value="tg_bc"><textarea name="text" rows="4" maxlength="2000" placeholder="Masalan: Bugun 20:00 da turnir! Sovrin - 100 000 so\'m. Ro\'yxatdan o\'tish: X CLIENT menyusida"></textarea>'
         . '<label class="chk"><input type="checkbox" name="sure" value="1"> Ha, ' . $nsend . ' kishiga yuborilsin</label><button class="btn red">Hammaga yuborish</button></form></div>';
