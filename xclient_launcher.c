@@ -2692,6 +2692,94 @@ static void dbg_probe(const wchar_t *exe, const wchar_t *cmd, char *out, size_t 
     out[cap - 1] = 0;
 }
 
+/* ---- O'yin ichidagi yiqilish kuzatuvchisi (1.0.223) ----
+ * Yiqilishlarning ~90% "noevent": o'yinning o'zi xatoni ushlab yopiladi, Windows jurnalida modul yo'q, damp ham yozilmaydi.
+ * Shu kompyuterda avval sababsiz yiqilish bo'lgan bo'lsa (gcw), keyingi o'yinga launcher kuzatuvchi bo'lib ulanadi
+ * (DebugActiveProcess). O'yin odatdagidek ishlaydi: PEB.BeingDebugged qaytadan 0 qilinadi, kuzatuvchi faqat xatoni yozib
+ * o'tkazib yuboradi. Yiqilish (ikkinchi imkoniyat) paytida: kod, modul+offset, stek va minidamp. Kuniga ko'pi bilan 3 seans.
+ * Launcher yopilib qolsa ham o'yin yopilmaydi (DebugSetProcessKillOnExit FALSE). */
+typedef LONG (WINAPI *NTQIP)(HANDLE, int, PVOID, ULONG, PULONG);
+static char g_gcw[520] = "";                  /* kuzatuv natijasi - game_crash hisobotiga */
+static char g_gcw_mod[64] = "";              /* kuzatuvchi topgan aybdor modul (aqlli tuzatish uchun) */
+static volatile LONG g_gcw_on = 0;
+static void gcw_unflag(HANDLE proc)           /* PEB.BeingDebugged = 0: o'yin va Windows heap kuzatuvsiz holatdagidek ishlaydi */
+{
+    NTQIP q = (NTQIP)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQueryInformationProcess");
+    struct { LONG ExitStatus; PVOID PebBaseAddress; ULONG_PTR a, b, c, d; } pbi; ULONG rl = 0;
+    if (!q || q(proc, 0, &pbi, sizeof(pbi), &rl) < 0 || !pbi.PebBaseAddress) return;
+    BYTE z = 0; SIZE_T w = 0;
+    WriteProcessMemory(proc, (BYTE *)pbi.PebBaseAddress + 2, &z, 1, &w);
+}
+static DWORD WINAPI gcw_thread(LPVOID arg)
+{
+    DWORD pid = (DWORD)(ULONG_PTR)arg;
+    static DbgMod mods[400]; int nm = 0, nex = 0;
+    char fc[120] = "", lc[120] = "", sc[120] = "", stk[300] = "", acc[40] = "";
+    if (!DebugActiveProcess(pid)) { _snprintf(g_gcw, sizeof(g_gcw), "w=att%lu", GetLastError()); g_gcw[sizeof(g_gcw) - 1] = 0; InterlockedExchange(&g_gcw_on, 0); return 0; }
+    DebugSetProcessKillOnExit(FALSE);
+    HANDLE proc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+    if (proc) gcw_unflag(proc);
+    BOOL first_bp = TRUE, done = FALSE; DWORD exitc = 0;
+    while (!done) {
+        DEBUG_EVENT de;
+        if (!WaitForDebugEvent(&de, INFINITE)) break;
+        DWORD cont = DBG_CONTINUE;
+        switch (de.dwDebugEventCode) {
+        case CREATE_PROCESS_DEBUG_EVENT:
+            if (nm < 400) { mods[nm].base = (ULONG_PTR)de.u.CreateProcessInfo.lpBaseOfImage; dbg_name(de.u.CreateProcessInfo.hFile, mods[nm].name, sizeof(mods[nm].name)); nm++; }
+            if (de.u.CreateProcessInfo.hFile) CloseHandle(de.u.CreateProcessInfo.hFile);
+            break;
+        case LOAD_DLL_DEBUG_EVENT:
+            if (nm < 400) { mods[nm].base = (ULONG_PTR)de.u.LoadDll.lpBaseOfDll; dbg_name(de.u.LoadDll.hFile, mods[nm].name, sizeof(mods[nm].name)); nm++; }
+            if (de.u.LoadDll.hFile) CloseHandle(de.u.LoadDll.hFile);
+            break;
+        case UNLOAD_DLL_DEBUG_EVENT:
+            for (int i = 0; i < nm; i++) if (mods[i].base == (ULONG_PTR)de.u.UnloadDll.lpBaseOfDll) { mods[i] = mods[--nm]; break; }
+            break;
+        case EXCEPTION_DEBUG_EVENT: {
+            EXCEPTION_RECORD *er = &de.u.Exception.ExceptionRecord;
+            DWORD code = er->ExceptionCode;
+            if (code == EXCEPTION_BREAKPOINT && first_bp) { first_bp = FALSE; break; }   /* ulanish to'xtashi */
+            cont = DBG_EXCEPTION_NOT_HANDLED;        /* o'yin o'zi ushlasin - xuddi kuzatuvsizdek */
+            if (code == 0x4000001F || code == 0x406D1388 || code == 0xE06D7363 || code == 0x40010006 || code == 0x4001000A) break;   /* oqim nomi, C++, debug matni */
+            ULONG_PTR a = (ULONG_PTR)er->ExceptionAddress; int bi = -1;
+            for (int i = 0; i < nm; i++) if (mods[i].base <= a && (bi < 0 || mods[i].base > mods[bi].base)) bi = i;
+            char one[120]; _snprintf(one, sizeof(one), "%08lx mod=%s+%lx", code, bi >= 0 ? mods[bi].name : "?", bi >= 0 ? (unsigned long)(a - mods[bi].base) : (unsigned long)a); one[119] = 0;
+            if (de.u.Exception.dwFirstChance) { nex++; if (!fc[0]) lstrcpynA(fc, one, sizeof(fc)); lstrcpynA(lc, one, sizeof(lc)); break; }
+            if (!sc[0]) {                            /* haqiqiy yiqilish: hech kim ushlamadi */
+                lstrcpynA(sc, one, sizeof(sc));
+                if (bi >= 0) lstrcpynA(g_gcw_mod, mods[bi].name, sizeof(g_gcw_mod));
+                if (code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2) {
+                    _snprintf(acc, sizeof(acc), " acc=%c@%lx", er->ExceptionInformation[0] == 0 ? 'r' : er->ExceptionInformation[0] == 1 ? 'w' : 'x', (unsigned long)er->ExceptionInformation[1]); acc[sizeof(acc) - 1] = 0; }
+                if (proc) { dbg_stack(proc, de.dwThreadId, mods, nm, stk, sizeof(stk)); dbg_dump(proc, pid, de.dwThreadId, er); }
+            }
+            break; }
+        case EXIT_PROCESS_DEBUG_EVENT: exitc = de.u.ExitProcess.dwExitCode; done = TRUE; break;
+        default: break;
+        }
+        ContinueDebugEvent(de.dwProcessId, de.dwThreadId, cont);
+    }
+    if (proc) CloseHandle(proc);
+    _snprintf(g_gcw, sizeof(g_gcw), "w=1%s%s%s%s ex=%d fc=%s lc=%s exit=%08lx stk=%s", sc[0] ? " dbg=" : "", sc, acc, sc[0] ? "" : " nosc", nex, fc[0] ? fc : "-", lc[0] ? lc : "-", (unsigned long)exitc, stk[0] ? stk : "-");
+    g_gcw[sizeof(g_gcw) - 1] = 0;
+    InterlockedExchange(&g_gcw_on, 0);
+    return 0;
+}
+/* o'yin ochilgach: kuzatuv kerakmi (avval sababsiz yiqilgan, statistika yoqiq, bugun 3 tadan kam) - ishga tushiradi */
+static HANDLE gcw_start(DWORD pid)
+{
+    g_gcw[0] = 0; g_gcw_mod[0] = 0;
+    if (!tele_on() || ini_int(L"gcw") < 1 || ini_int(L"gcwoff")) return NULL;
+    int d = day_now(); if (ini_int(L"gcwd") != d) { ini_set_int(L"gcwd", d); ini_set_int(L"gcwn", 0); }
+    if (ini_int(L"gcwn") >= 3) return NULL;
+    ini_set_int(L"gcwn", ini_int(L"gcwn") + 1);
+    g_dmp[0] = 0;                                    /* eski (ishga tushish) dampi yuborilib bo'lgan - yangisi uchun joy */
+    InterlockedExchange(&g_gcw_on, 1);
+    HANDLE t = CreateThread(NULL, 0, gcw_thread, (LPVOID)(ULONG_PTR)pid, 0, NULL);
+    if (!t) InterlockedExchange(&g_gcw_on, 0);
+    return t;
+}
+
 /* ---- Aqlli tuzatish: yiqilgan modulga qarab o'yinchiga aniq yo'l-yo'riq (har tur kuniga 1 marta) ----
  * 1 Intel / 2 NVIDIA / 3 AMD videokarta drayveri, 4 ekran yozuvchi/overlay, 5 antivirus, 6 o'yin fayli, 7 Windows 7 SP1 yo'q */
 static int crash_kind(BOOL startup)
@@ -3164,6 +3252,7 @@ static BOOL run_game(void)
         if (!ini_int(L"snd_warm_off")) { HANDLE sw = CreateThread(NULL, 0, snd_warm_thread, NULL, 0, NULL); if (sw) CloseHandle(sw); }   /* ovozlar Windows keshiga - birinchi otishda qotmasin */
         tune_begin();                                /* quvvat rejimi, sichqoncha, fon dasturlari - o'yin yopilguncha */
         perf_begin(pi.hProcess);                     /* lag sababi: o'yin protsessorni qancha band qilyapti */
+        HANDLE gcw = gcw_start(pi.dwProcessId);      /* avval sababsiz yiqilgan kompyuter: yiqilish sababini ushlash */
         /* o'yin davomida launcher orqada turadi (F10, Windows sozlamalari). Uning ishlatmayotgan xotirasini Windows'ga qaytaramiz -
          * 2-4 GB li kompyuterlarda o'yinga ko'proq RAM qoladi. 20 soniyadan keyin (o'yin yuklanib bo'lgach), keyin 5 daqiqada bir;
          * video yozilayotganda tegmaymiz. Kerakli sahifalar so'ralganda Windows ularni o'zi qaytaradi */
@@ -3173,6 +3262,7 @@ static BOOL run_game(void)
             if (WaitForSingleObject(pi.hProcess, 60000) == WAIT_TIMEOUT && !g_rec_run) { HeapCompact(GetProcessHeap(), 0); SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1); }
             WaitForSingleObject(pi.hProcess, INFINITE);
         }
+        if (gcw) { WaitForSingleObject(gcw, 20000); CloseHandle(gcw); }   /* kuzatuvchi yiqilish ma'lumotini yozib bo'lsin */
         tune_end();
         DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
         rec_session_end();
@@ -3215,6 +3305,7 @@ static BOOL run_game(void)
             if (CreateProcessW(g_self, pc, NULL, NULL, FALSE, CREATE_NO_WINDOW | IDLE_PRIORITY_CLASS, NULL, g_dir, &psi, &ppi)) { CloseHandle(ppi.hThread); CloseHandle(ppi.hProcess); }
         }
         BOOL crashed = game_crashed(code, t0);
+        if (!strncmp(g_gcw, "w=1", 3) && played < 30 && code != 0 && !strstr(g_gcw, " dbg=")) ini_set_int(L"gcwoff", 1);   /* kuzatuv ostida o'yin darrov yopildi - bu kompyuterda kuzatuv o'chadi */
         /* ochilishdayoq yiqildi (o'yin oynasi umuman paydo bo'lmadi, xotira xatosi): bu o'yin ichidagi xato emas - exe bu Windows'da ishga tushmayapti */
         if (crashed && code == 0xC0000005 && !g_game_seen && played < 300) {
             { FILETIME fe; GetSystemTimeAsFileTime(&fe);   /* jurnal yozilishiga ulgursin */
@@ -3289,8 +3380,16 @@ static BOOL run_game(void)
         if (crashed) {                               /* o'yin ichidagi yiqilish: Windows jurnalidan qaysi modulda yiqilganini olib, admin > Muammolar > Tafsilotlar ga */
             DWORD since = (DWORD)((t0 / 10000000ULL) - 11644473600ULL);
             g_cmod[0] = 0; Sleep(1500); crash_detail(g_probx, sizeof(g_probx), since);
+            BOOL noev = !strcmp(g_probx, "noevent");
+            if (g_gcw[0]) {                          /* kuzatuvchi natijasi (modul, stek) - jurnal bo'sh bo'lsa ham sabab ko'rinadi */
+                char ge[700]; url_escape(ge, sizeof(ge), g_gcw);
+                size_t pl = strlen(g_probx); _snprintf(g_probx + pl, sizeof(g_probx) - pl, "%%20%s", ge); g_probx[sizeof(g_probx) - 1] = 0;
+                if (strstr(g_gcw, " dbg=")) noev = FALSE;
+                if (!g_cmod[0] && g_gcw_mod[0]) lstrcpynA(g_cmod, g_gcw_mod, sizeof(g_cmod));
+            }
+            if (noev) ini_set_int(L"gcw", ini_int(L"gcw") + 1); else if (g_gcw[0]) ini_set_int(L"gcw", 0);   /* sabab topildi - kuzatuv to'xtaydi, yana sababsiz yiqilsa qaytadan */
             if (g_gmem) { size_t pl = strlen(g_probx); _snprintf(g_probx + pl, sizeof(g_probx) - pl, "%%20gmem=%luMB", (unsigned long)g_gmem); g_probx[sizeof(g_probx) - 1] = 0; }   /* yiqilish oldidan o'yin xotirasi */
-            BOOL gd = game_dump_find(t0);           /* o'yin o'zi yozgan damp bo'lsa - qo'shib yuboramiz */
+            BOOL gd = game_dump_find(t0) || (g_gcw[0] && g_dmp[0]);   /* o'yin o'zi yozgan yoki kuzatuvchi yozgan damp - qo'shib yuboramiz */
             if (gd) { size_t pl = strlen(g_probx); _snprintf(g_probx + pl, sizeof(g_probx) - pl, "%%20dmp=1"); g_probx[sizeof(g_probx) - 1] = 0; }
             prob_send("game_crash", 3000); g_probx[0] = 0;
             if (gd) { dmp_upload("game"); g_dmp[0] = 0; }
