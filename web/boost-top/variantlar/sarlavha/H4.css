@@ -8,10 +8,15 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box>.bt-clock-label,h
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk{display:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-ms{display:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{flex-direction:column!important;align-items:flex-end!important;gap:8px!important;padding:16px 22px!important;border-radius:14px!important;width:auto!important;
- background:color-mix(in srgb,var(--boost-text,#111827) 92%,var(--boost-accent,#ff6a00))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--boost-accent,#ff6a00) 40%,transparent),0 14px 30px -18px var(--boost-accent,#ff6a00)!important}
+ background:color-mix(in srgb,#0b1020 88%,var(--boost-accent,#ff6a00))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--boost-accent,#ff6a00) 40%,transparent),0 14px 30px -18px var(--boost-accent,#ff6a00)!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-label{color:var(--boost-accent,#ff6a00)!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:44px!important;color:var(--boost-surface,#fff)!important;letter-spacing:.04em;text-shadow:0 0 18px color-mix(in srgb,var(--boost-accent,#ff6a00) 60%,transparent)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:44px!important;color:#fff!important;letter-spacing:.04em;text-shadow:0 0 18px color-mix(in srgb,var(--boost-accent,#ff6a00) 60%,transparent)}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time i{color:var(--boost-accent,#ff6a00)!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-date{color:color-mix(in srgb,var(--boost-surface,#fff) 70%,transparent)!important;font-weight:700!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-date{color:rgba(255,255,255,.72)!important;font-weight:700!important}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{flex-direction:column;align-items:stretch;padding:20px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:32px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{align-items:flex-start!important;width:100%!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:34px!important}}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box>.bt-clock{flex-direction:column;align-items:inherit}
+/* umumiy tuzatish: maqoladagi eski chap chiziqni yashirish, raqamli soat bir qatorda */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-page::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock{width:auto!important;max-width:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{flex-wrap:nowrap!important;white-space:nowrap!important;width:auto!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time>*{flex:none!important;width:auto!important;min-width:0!important;white-space:nowrap!important}

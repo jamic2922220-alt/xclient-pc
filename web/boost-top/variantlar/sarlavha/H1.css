@@ -15,3 +15,8 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time i{
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-date{color:rgba(255,255,255,.85)!important;font-weight:700!important}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{flex-direction:column;align-items:flex-start;padding:24px 20px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:32px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{align-items:flex-start!important;width:100%!important}}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box>.bt-clock{flex-direction:column;align-items:inherit}
+/* umumiy tuzatish: maqoladagi eski chap chiziqni yashirish, raqamli soat bir qatorda */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-page::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock{width:auto!important;max-width:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{flex-wrap:nowrap!important;white-space:nowrap!important;width:auto!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time>*{flex:none!important;width:auto!important;min-width:0!important;white-space:nowrap!important}
