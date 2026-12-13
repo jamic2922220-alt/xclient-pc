@@ -1,0 +1,16 @@
+/* S4 — Rangli plitkalar: to'liq rangli kartalar, katta narx */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{gap:16px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{overflow:hidden;color:#fff;border:0!important;border-radius:22px!important;padding:24px 22px;background:linear-gradient(150deg,var(--s2) -20%,var(--s) 45%,color-mix(in srgb,var(--s) 70%,#000) 120%)!important;box-shadow:0 22px 40px -24px var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{display:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic{position:absolute;right:-26px;bottom:62px;width:150px;height:150px;background:none!important;box-shadow:none!important;opacity:.16;transform:rotate(-12deg)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic svg{width:150px;height:150px;stroke-width:1.4}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{color:#fff!important;font-size:15px!important;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{color:rgba(255,255,255,.85);font-size:13px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{position:relative;font-size:46px;letter-spacing:-.02em;margin:6px 0 4px;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-from{color:rgba(255,255,255,.85)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl{color:rgba(255,255,255,.9)}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl b{color:#fff}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{background:rgba(255,255,255,.22);color:#fff}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i{background:rgba(255,255,255,.28)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i.on{background:#fff!important;box-shadow:0 0 8px rgba(255,255,255,.8)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{position:relative;background:#fff!important;color:color-mix(in srgb,var(--s) 80%,#000)!important;font-weight:800;box-shadow:0 10px 20px -10px rgba(0,0,0,.4)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pop{background:rgba(0,0,0,.25);color:#fff;backdrop-filter:blur(4px)}

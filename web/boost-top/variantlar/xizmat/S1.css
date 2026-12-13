@@ -1,0 +1,23 @@
+/* S1 — Narx jadvali: bitta panel, ustunlar, TOP ko'tarilgan */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{gap:0;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;padding:22px 0 10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{text-align:center;align-items:center;gap:14px;padding:30px 22px 24px;border-radius:0!important;border:1px solid var(--boost-line,#e5e9f2);border-left-width:0;box-shadow:none!important;background:var(--boost-surface,#fff)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:first-child{border-left-width:1px;border-radius:18px 0 0 18px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:last-child{border-radius:0 18px 18px 0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{inset:auto 22% 0;height:3px;border-radius:3px 3px 0 0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=top]{z-index:2;margin:-18px 0;padding-top:46px;border:2px solid var(--s);border-radius:18px!important;box-shadow:0 30px 60px -30px color-mix(in srgb,var(--s) 70%,transparent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=top]+.btr-pc{border-left-width:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:hover{transform:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pop{top:0;left:50%;right:auto;transform:translate(-50%,-50%);padding:5px 14px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic{width:62px;height:62px;border-radius:50%!important;margin:0 auto}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic svg{width:28px;height:28px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{font-size:20px!important;letter-spacing:.04em}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{font-size:38px;padding:14px 0;width:100%;border-block:1px dashed var(--boost-line,#e5e9f2);color:var(--s)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{color:var(--boost-muted,#64748b)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl{flex-direction:column;gap:8px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{justify-content:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{width:100%;background:transparent!important;color:var(--s)!important;border:2px solid var(--s)!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=top] .btr-order,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order:hover{background:linear-gradient(135deg,var(--s),var(--s2))!important;color:#fff!important}
+@media(max-width:1000px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:first-child,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:last-child,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=top]+.btr-pc{border-width:1px;border-radius:18px!important;margin:0}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=top]{border-width:2px;margin:0}}
+@media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{grid-template-columns:1fr;padding-top:12px}}
