@@ -1,0 +1,2 @@
+/* K6 Palitra rangi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{--k:var(--boost-accent,#2563eb)!important;--k2:color-mix(in oklab,var(--boost-accent,#2563eb) 55%,#fff)!important;--kt:var(--bt-on-accent,#fff)!important}
