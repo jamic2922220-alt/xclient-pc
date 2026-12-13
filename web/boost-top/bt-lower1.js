@@ -380,3 +380,9 @@
  function run(){if(!document.body)return;tr()}
  document.addEventListener('DOMContentLoaded',function(){run();var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},1200)});
 })();
+
+/* podium: xarita rasmi yo'q bo'lsa radar fon */
+(function(){function chk(){document.querySelectorAll('.btx-pod:not([data-btnm])').forEach(function(p){p.setAttribute('data-btnm','1');
+ var m=(p.getAttribute('style')||'').match(/url\(["']?([^"')]+)/);if(!m){p.classList.add('btn-nomap');return}
+ var i=new Image();i.onerror=function(){p.classList.add('btn-nomap')};i.src=m[1]})}
+ setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk)})();

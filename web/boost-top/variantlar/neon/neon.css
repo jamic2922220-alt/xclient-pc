@@ -113,3 +113,28 @@ html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .bt-sb-b
  html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .btr-g3d canvas{filter:drop-shadow(0 0 50px color-mix(in srgb,var(--boost-accent) 40%,transparent))!important}
 }
 @media(min-width:761px) and (max-width:1200px){html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .bt-globe{right:10px!important;width:460px!important;height:460px!important}}
+
+/* --- Podium v3: har bir o'rin o'z medal rangida --- */
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btx-silver{--pc:#94a3b8;--pc2:#f1f5f9;--pd:#475569;--pb:linear-gradient(90deg,#475569,#64748b 50%,#475569);--pbt:#fff}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btx-gold{--pd:#b45309;--pb:linear-gradient(90deg,#f59e0b,#fbbf24 50%,#f59e0b);--pbt:#1c1400}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btx-bronze{--pc:#ea580c;--pc2:#fdba74;--pd:#c2410c;--pb:linear-gradient(90deg,#c2410c,#f97316 50%,#c2410c);--pbt:#fff}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod{border:1.5px solid color-mix(in srgb,var(--pc) 55%,transparent)!important;
+ background:linear-gradient(180deg,var(--nb1) 0,var(--nb1) 55%,color-mix(in srgb,var(--pc) 12%,var(--nb1)) 100%)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-btn-primary{background:var(--pb)!important;background-size:200% 100%!important;color:var(--pbt)!important;border:0!important;
+ box-shadow:0 10px 24px -12px var(--pc),inset 0 1px 0 rgba(255,255,255,.45)!important;transition:background-position .4s,transform .2s!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-btn-primary:hover{background-position:100% 0!important;transform:translateY(-1px)}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-btn-primary :is(svg,span){color:var(--pbt)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .bt-xc{border:1px solid color-mix(in srgb,var(--pc) 45%,transparent)!important;background:color-mix(in srgb,var(--pc) 7%,transparent)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .bt-xc .bt-xc-t{color:var(--pd)!important;-webkit-text-fill-color:currentColor!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html)[data-theme=dark].btr-home body .btx-pod .bt-xc .bt-xc-t{color:var(--pc2)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-pod-ip{border-color:color-mix(in srgb,var(--pc) 40%,transparent)!important;background:color-mix(in srgb,var(--pc) 9%,transparent)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-bar{background:color-mix(in srgb,var(--pc) 16%,transparent)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod .btx-bar i{background:linear-gradient(90deg,var(--pd),var(--pc),var(--pc2))!important}
+/* xaritasi yo'q server: radar uslubidagi fon */
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btn-nomap::before{background:linear-gradient(180deg,transparent 0,transparent 50%,var(--nb1) 100%),
+ radial-gradient(circle at 50% 58%,transparent 0 18px,color-mix(in srgb,var(--pc) 55%,transparent) 18px 19.5px,transparent 20px 40px,color-mix(in srgb,var(--pc) 40%,transparent) 40px 41.5px,transparent 42px 64px,color-mix(in srgb,var(--pc) 28%,transparent) 64px 65.5px,transparent 66px),
+ linear-gradient(90deg,transparent calc(50% - .75px),color-mix(in srgb,var(--pc) 35%,transparent) calc(50% - .75px) calc(50% + .75px),transparent 0),
+ linear-gradient(0deg,transparent calc(42% - .75px),color-mix(in srgb,var(--pc) 35%,transparent) calc(42% - .75px) calc(42% + .75px),transparent 0),
+ conic-gradient(from 20deg at 50% 58%,color-mix(in srgb,var(--pc) 45%,transparent),transparent 60deg),
+ linear-gradient(180deg,color-mix(in srgb,var(--pc) 30%,var(--nb2)),var(--nb2))!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btn-nomap .btx-pod-place b{text-shadow:0 2px 8px rgba(0,0,0,.4)}
