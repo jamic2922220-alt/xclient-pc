@@ -577,11 +577,11 @@ html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .boost-s
 html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .bt-sb-bar i{background:linear-gradient(90deg,var(--n1),var(--n2))!important}
 /* --- globus: kichikroq, to'liq ko'rinadi, orbitali --- */
 @media(min-width:761px){
- html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .bt-globe{right:36px!important;top:50%!important;width:600px!important;height:600px!important;transform:translateY(-50%)!important}
- html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .bt-globe-stage{background:radial-gradient(closest-side,color-mix(in srgb,var(--boost-accent) 22%,transparent) 0,transparent 100%)!important}
+ html:is(#n1,html):is(#n2,html):is(#n3,html):is(.btr-home,:root) body .bt-top .bt-globe{right:36px!important;top:50%!important;width:600px!important;height:600px!important;transform:translateY(-50%)!important}
+ html:is(#n1,html):is(#n2,html):is(#n3,html):is(.btr-home,:root) body .bt-top .bt-globe-stage{background:radial-gradient(closest-side,color-mix(in srgb,var(--boost-accent) 22%,transparent) 0,transparent 100%)!important}
  html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .btr-g3d canvas{filter:drop-shadow(0 0 50px color-mix(in srgb,var(--boost-accent) 40%,transparent))!important}
 }
-@media(min-width:761px) and (max-width:1200px){html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .bt-globe{right:10px!important;width:460px!important;height:460px!important}}
+@media(min-width:761px) and (max-width:1200px){html:is(#n1,html):is(#n2,html):is(#n3,html):is(.btr-home,:root) body .bt-top .bt-globe{right:10px!important;width:460px!important;height:460px!important}}
 
 /* --- Podium v3: har bir o'rin o'z medal rangida --- */
 html:is(#n1,html):is(#n2,html):is(#n3,html):is(#n4,html):is(#n5,html):is(#n6,html).btr-home body .btx-pod.btx-silver{--pc:#94a3b8;--pc2:#f1f5f9;--pd:#475569;--pb:linear-gradient(90deg,#475569,#64748b 50%,#475569);--pbt:#fff}
@@ -789,3 +789,9 @@ html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btl-top-on) body{padding-top:51
 /* === Telefon tezligi: LIVE nuqtasi yengil (faqat shaffoflik) animatsiya bilan === */
 @keyframes btqBlink{0%,100%{opacity:1}50%{opacity:.35}}
 html.btq-lite body #btlTop .btl-b-live::before{animation:btqBlink 1.4s ease-in-out infinite!important}
+/* === LIVE chizig'idagi yugurik nur: left o'rniga transform (sahifa "sakrashi" deb hisoblanmasin, videokarta chizadi) === */
+@keyframes btlShoot2{0%{transform:translateX(-100%);opacity:0}15%{opacity:1}70%{opacity:1}85%{transform:translateX(334%);opacity:0}100%{transform:translateX(334%);opacity:0}}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-top-on body #btlTop .btl-line i{left:0!important;animation-name:btlShoot2!important}
+/* === Kompyuterda bosh sahifa ro'yxati joyiga tushguncha ko'rinmaydi (sakramasin). Faqat kuchli qurilmada, 2.5 s dan keyin baribir chiqadi === */
+@keyframes btqShow{to{visibility:visible}}
+@media (min-width:1025px) and (pointer:fine) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-side) body .boost-home-layout{visibility:hidden;animation:btqShow 0s 2.5s forwards}}
