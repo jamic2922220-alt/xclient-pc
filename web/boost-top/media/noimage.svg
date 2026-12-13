@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">
+<defs><radialGradient id="bg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#3f1d0b"/><stop offset=".7" stop-color="#140904"/><stop offset="1" stop-color="#050302"/></radialGradient>
+<radialGradient id="red" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ef4444" stop-opacity=".6"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>
+<linearGradient id="blk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6c08a"/><stop offset="1" stop-color="#8f7a48"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#bg)"/><g stroke="#f59e0b" stroke-opacity=".08"><path d="M0 0V300"/><path d="M20 0V300"/><path d="M40 0V300"/><path d="M60 0V300"/><path d="M80 0V300"/><path d="M100 0V300"/><path d="M120 0V300"/><path d="M140 0V300"/><path d="M160 0V300"/><path d="M180 0V300"/><path d="M200 0V300"/><path d="M220 0V300"/><path d="M240 0V300"/><path d="M260 0V300"/><path d="M280 0V300"/><path d="M300 0V300"/><path d="M320 0V300"/><path d="M340 0V300"/><path d="M360 0V300"/><path d="M380 0V300"/></g>
+<circle cx="200" cy="150" r="130" fill="url(#red)"/>
+<g transform="translate(200 165) rotate(-8)">
+<rect x="-110" y="-45" width="220" height="95" rx="8" fill="#0f0f0f"/>
+<rect x="-100" y="-40" width="46" height="85" rx="5" fill="url(#blk)" stroke="#5c4a24" stroke-width="2"/><path d="M-94 -30H-60M-94 35H-60" stroke="#5c4a24" stroke-width="2"/><rect x="-50" y="-40" width="46" height="85" rx="5" fill="url(#blk)" stroke="#5c4a24" stroke-width="2"/><path d="M-44 -30H-10M-44 35H-10" stroke="#5c4a24" stroke-width="2"/><rect x="0" y="-40" width="46" height="85" rx="5" fill="url(#blk)" stroke="#5c4a24" stroke-width="2"/><path d="M6 -30H40M6 35H40" stroke="#5c4a24" stroke-width="2"/><rect x="50" y="-40" width="46" height="85" rx="5" fill="url(#blk)" stroke="#5c4a24" stroke-width="2"/><path d="M56 -30H90M56 35H90" stroke="#5c4a24" stroke-width="2"/>
+<rect x="-110" y="-10" width="220" height="16" fill="#1f2937"/><rect x="-110" y="-10" width="220" height="16" fill="none" stroke="#000" stroke-width="2"/>
+<rect x="-55" y="-78" width="110" height="52" rx="6" fill="#1f2937" stroke="#0b0b0b" stroke-width="3"/>
+<rect x="-45" y="-70" width="90" height="26" rx="3" fill="#052e16"/><text x="0" y="-50" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="22" fill="#4ade80" style="filter:drop-shadow(0 0 4px #22c55e)">00:35</text>
+<circle cx="35" cy="-34" r="5" fill="#ef4444" style="filter:drop-shadow(0 0 6px #ef4444)"/>
+<rect x="-40" y="-39" width="9" height="7" rx="1.5" fill="#6b7280"/><rect x="-28" y="-39" width="9" height="7" rx="1.5" fill="#6b7280"/><rect x="-16" y="-39" width="9" height="7" rx="1.5" fill="#6b7280"/><rect x="-4" y="-39" width="9" height="7" rx="1.5" fill="#6b7280"/><rect x="8" y="-39" width="9" height="7" rx="1.5" fill="#6b7280"/>
+<path d="M-55 -60C-90 -70 -100 -30 -95 -10" stroke="#ef4444" stroke-width="4" fill="none"/><path d="M55 -60C90 -75 100 -35 96 -10" stroke="#3b82f6" stroke-width="4" fill="none"/><path d="M-50 -40C-75 -30 -70 0 -60 -8" stroke="#facc15" stroke-width="3" fill="none"/></g>
+<text x="200" y="52" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" letter-spacing="3">CS 1.6</text>
+<rect x="175" y="62" width="50" height="4" rx="2" fill="#ef4444"/></svg>
