@@ -34,3 +34,35 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Server nomlaridagi belgilarni (██ ▅▅▅ ...) saqlab, qayta ko'rsatadi.
+   Bu fayl bt-redesign.js dan OLDIN ulanadi: asl nomlarni u tozalashidan avval eslab qoladi. */
+(function () {
+  var BLK = /[▀-▟■-◿]/;
+  var ORIG = {};
+  function ipOf(a) { var m = (a.getAttribute('href') || '').match(/\/servers\/([^\/]+)\//); return m ? decodeURIComponent(m[1]) : ''; }
+  function grab() {
+    document.querySelectorAll('td.boost-server-name a[href*="/servers/"]').forEach(function (a) {
+      var ip = ipOf(a), t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      if (ip && t && BLK.test(t) && !ORIG[ip]) ORIG[ip] = t;
+    });
+  }
+  var st = document.createElement('style');
+  st.textContent = '[data-btn]{font-size:0!important}[data-btn]>*{display:none!important}[data-btn]::before{content:attr(data-btn);font-size:var(--btn-fs,inherit)}';
+  (document.head || document.documentElement).appendChild(st);
+  function apply() {
+    document.querySelectorAll('td.boost-server-name a[href*="/servers/"], a.btx-pod-name, a.boost-side-item[href*="/servers/"] .boost-side-item-name').forEach(function (a) {
+      var link = a.closest('a[href*="/servers/"]') || a, n = ORIG[ipOf(link)];
+      if (!n || a.getAttribute('data-btn') === n) return;
+      if (a.querySelector('[data-btn]')) return;
+      var fs = getComputedStyle(a).fontSize;
+      a.style.setProperty('--btn-fs', fs);
+      a.setAttribute('data-btn', n);
+      a.title = n;
+    });
+  }
+  grab();
+  function run() { grab(); apply(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  var k = 0, iv = setInterval(function () { run(); if (++k > 25) clearInterval(iv); }, 400);
+})();

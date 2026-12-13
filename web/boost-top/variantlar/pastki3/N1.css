@@ -21,3 +21,4 @@ html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name .bt-inline-addr{white-space:nowrap;overflow:hidden}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a{display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;-webkit-line-clamp:unset}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a *{white-space:nowrap!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name .bt-inline-addr *{white-space:nowrap!important}
