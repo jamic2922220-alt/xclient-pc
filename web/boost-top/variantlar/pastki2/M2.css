@@ -1,0 +1,24 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:bt}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{counter-increment:bt;display:grid!important;grid-template-columns:64px 170px minmax(0,1fr) 200px auto auto;grid-template-areas:"rk map name pl con vote";align-items:center;column-gap:18px;min-height:86px;padding-right:16px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr::before{content:counter(bt,decimal-leading-zero);grid-area:rk;align-self:stretch;display:flex;align-items:center;justify-content:center;font:400 26px/1 'Russo One',sans-serif;color:var(--boost-muted);background:rgba(var(--bt-accent-rgb),.07);border-right:1px solid var(--boost-line)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:nth-child(-n+3)::before{color:var(--bt-on-accent);background:linear-gradient(180deg,var(--boost-accent),var(--boost-accent-dark))}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{grid-area:map;align-self:stretch;display:flex!important;align-items:flex-end;padding:8px!important;background:linear-gradient(90deg,rgba(0,0,0,0) 50%,var(--boost-surface)),var(--btx-map,linear-gradient(135deg,rgba(var(--bt-accent-rgb),.4),transparent)) center/cover!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map span{color:#fff!important;font:700 11px/1 'JetBrains Mono',monospace;background:rgba(0,0,0,.6);padding:5px 7px;border-radius:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name{grid-area:name}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-players{grid-area:pl}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-connect{grid-area:con}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-votes{grid-area:vote}
+@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:48px 110px minmax(0,1fr);grid-template-areas:"rk map name" "rk map pl" "rk con vote";row-gap:6px;padding:10px 12px 10px 0}}
+/* podium: gold full width banner, silver+bronze below */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-areas:"g g" "s b";gap:14px!important;align-items:stretch!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{grid-area:g;transform:none!important;display:grid!important;grid-template-columns:auto minmax(0,1fr) 260px;grid-template-areas:"pl nm ld" "pl mt bt" "pl mt xc";column-gap:28px;row-gap:10px;align-items:center;padding:28px 32px!important;background:linear-gradient(90deg,rgba(var(--bt-accent-rgb),.30),var(--boost-surface) 70%)!important;border:1px solid var(--boost-accent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place{grid-area:pl}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place b{font:400 110px/1 'Russo One',sans-serif!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-name{grid-area:nm;font-size:24px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-meta{grid-area:mt;justify-content:flex-start!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-load{grid-area:ld}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-btn{grid-area:bt}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .bt-xc{grid-area:xc}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-silver{grid-area:s}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-bronze{grid-area:b}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{grid-template-columns:1fr!important;grid-template-areas:"g" "s" "b"}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pl nm" "pl mt" "ld ld" "bt bt" "xc xc";padding:20px!important}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place b{font-size:64px!important}}

@@ -1,0 +1,24 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{gap:0!important;border-radius:22px;overflow:hidden;border:1px solid var(--boost-line);align-items:stretch!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{border-radius:0!important;border:0!important;border-right:1px solid var(--boost-line)!important;box-shadow:none!important;transform:none!important;background:var(--boost-surface)!important;padding:26px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{background:linear-gradient(180deg,rgba(var(--bt-accent-rgb),.22),var(--boost-surface))!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-crown{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-load{flex-direction:column-reverse;align-items:flex-start!important;gap:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-load strong{font:400 54px/1 'Russo One',sans-serif!important;color:var(--boost-text)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-load strong{color:var(--boost-accent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-load .btx-bar{width:100%}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--boost-line);border-radius:18px;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{display:grid!important;grid-template-columns:110px minmax(0,1fr) auto auto 220px;grid-template-areas:"pl name con vote map";align-items:center;column-gap:20px;border-radius:0!important;border:0!important;border-bottom:1px solid var(--boost-line)!important;min-height:78px;padding-left:18px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:nth-child(even){background:var(--boost-surface-soft)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:hover{transform:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-players{grid-area:pl}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers .bt-pl{flex-direction:column-reverse;align-items:flex-start!important;gap:5px!important;font:400 26px/1 'Russo One',sans-serif!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers .bt-pl .bt-bar{width:100%!important;flex:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name{grid-area:name}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-connect{grid-area:con}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-votes{grid-area:vote}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{grid-area:map;align-self:stretch;display:flex!important;align-items:center;justify-content:flex-end;padding-right:16px!important;background:linear-gradient(90deg,var(--boost-surface),rgba(0,0,0,.15)),var(--btx-map,none) center/cover!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:nth-child(even) td.btx-map{background:linear-gradient(90deg,var(--boost-surface-soft),rgba(0,0,0,.15)),var(--btx-map,none) center/cover!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map span{color:#fff!important;font:700 12px/1 'JetBrains Mono',monospace;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:7px}
+@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:80px minmax(0,1fr);grid-template-areas:"pl name" "pl con" "map vote";row-gap:6px;padding:10px 12px}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{min-height:40px;border-radius:8px}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{border-right:0!important;border-bottom:1px solid var(--boost-line)!important}}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map:not([style*="--btx-map"]){background:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map:not([style*="--btx-map"]) span{background:var(--boost-surface-soft);color:var(--boost-muted)!important}

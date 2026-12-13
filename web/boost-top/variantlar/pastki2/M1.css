@@ -1,0 +1,17 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{grid-template-columns:repeat(3,minmax(0,1fr))}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"map map" "name name" "pl pl" "con vote";row-gap:12px;padding-bottom:14px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{grid-area:map;height:130px;display:flex!important;align-items:flex-end;padding:12px 14px!important;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.75)),var(--btx-map,linear-gradient(135deg,rgba(var(--bt-accent-rgb),.5),rgba(var(--bt-accent-rgb),.08))) center/cover!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map span{color:#fff!important;font:700 12px/1 'JetBrains Mono',monospace;background:rgba(0,0,0,.55);padding:6px 9px;border-radius:8px;backdrop-filter:blur(4px)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name{grid-area:name;padding:0 16px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-players{grid-area:pl;padding:0 16px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-connect{grid-area:con;padding-left:16px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-votes{grid-area:vote;padding-right:16px!important;display:flex!important;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name .servers{position:absolute;top:12px;right:12px;z-index:2}
+@media(max-width:1200px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{grid-template-columns:minmax(0,1fr)}}
+/* podium: big number watermark */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{position:relative;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place b{position:absolute;right:-6px;bottom:-34px;font:400 190px/1 'Russo One',sans-serif!important;color:rgba(var(--bt-accent-rgb),.10)!important;-webkit-text-fill-color:rgba(var(--bt-accent-rgb),.10)!important;pointer-events:none;z-index:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod>*{position:relative;z-index:1}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place{position:static!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{background:linear-gradient(160deg,rgba(var(--bt-accent-rgb),.28),var(--boost-surface) 60%)!important;border-color:var(--boost-accent)!important}
