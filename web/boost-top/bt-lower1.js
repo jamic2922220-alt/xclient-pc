@@ -268,7 +268,6 @@
 (function(){
   if(!/^\/listing\/?/.test(location.pathname)) return;
   function run(){
-  var AM={};[].forEach.call(document.querySelectorAll('tr[data-boost-map]'),function(tr){var a=tr.querySelector('.boost-server-address span');if(a)AM[a.textContent.trim()]=tr.getAttribute('data-boost-map')});
     var box=document.querySelector('.btr-prices'); if(!box) return false;
     var L={ru:['Услуга','Цена','Занято','Места',''],uz:['Xizmat','Narx','Band',"O'rinlar",''],en:['Service','Price','Taken','Slots','']};
     var lang='ru'; try{lang=localStorage.getItem('boost_lang')||'ru'}catch(e){}
@@ -429,6 +428,7 @@
  function isNo(src){return !src||/noimage/i.test(src)||bad[src]}
  function test(src){if(!src||src in bad)return;bad[src]=false;var i=new Image();i.onerror=function(){bad[src]=true;run()};i.src=src}
  function run(){
+  var AM={};[].forEach.call(document.querySelectorAll('tr[data-boost-map]'),function(tr){var a=tr.querySelector('.boost-server-address span');if(a)AM[a.textContent.trim()]=tr.getAttribute('data-boost-map')});
   [].forEach.call(document.querySelectorAll('tr[data-map-image]'),function(tr){var td=tr.querySelector('td.boost-server-map');if(!td)return;
    var src=tr.getAttribute('data-map-image');if(src&&!/noimage/i.test(src))test('/'+src.replace(/^\//,''));
    if(!isNo(src&&'/'+src.replace(/^\//,''))&&!/noimage/i.test(src||''))return;
@@ -442,3 +442,10 @@
  }
  document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);setInterval(run,2000);
 })();
+
+/* server sahifasi: banner balandligi va xarita rasmi */
+(function(){function run(){var m=document.querySelector('.boost-server-page .boost-server-main');if(!m)return;var h=m.querySelector(':scope>h1'),r=m.querySelector(':scope>.boost-server-meta-row');if(!h||!r)return;
+ var hero=m.closest('.boost-server-hero'),st=hero&&hero.getAttribute('style')||'',u=st.match(/url\(["']?([^"')]+)/);
+ if(u&&!/noimage/i.test(u[1]))m.style.setProperty('--bth-map','url("'+u[1]+'")');else if(window.btMapPh){var mp=document.querySelector('.boost-server-map-card .boost-server-map-name, .boost-server-map-card [class*=map-name]');m.style.setProperty('--bth-map','url("'+window.btMapPh(mp?mp.textContent:'')+'")')}
+ var hh=r.getBoundingClientRect().bottom-m.getBoundingClientRect().top;if(hh>40)m.style.setProperty('--bth-h',Math.round(hh)+'px')}
+ document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);window.addEventListener('resize',run);var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},800)})();

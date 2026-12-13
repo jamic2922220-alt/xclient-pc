@@ -16,15 +16,15 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::befor
  background:linear-gradient(180deg,var(--s2),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:12px;font-weight:600;color:var(--boost-muted,#64748b)}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{display:none}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{gap:7px;align-items:center;background:color-mix(in srgb,#22c55e 10%,var(--boost-surface,#fff));border:1px solid rgba(34,197,94,.35)}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok::before{content:"";width:7px;height:7px;border-radius:50%!important;background:#22c55e;animation:btxPulse 1.8s infinite}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{gap:7px;align-items:center;background:color-mix(in srgb,#22c55e 10%,var(--boost-surface,#fff));border:1px solid rgba(34,197,94,.35)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok::before{content:"";width:7px;height:7px;border-radius:50%!important;background:#22c55e;animation:btxPulse 1.8s infinite}
 @keyframes btxPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-full .btr-ok{color:#ef4444;background:color-mix(in srgb,#ef4444 10%,var(--boost-surface,#fff));border-color:rgba(239,68,68,.35)}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-full .btr-ok::before{background:#ef4444;animation:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btx-full .btr-ok{color:#ef4444;background:color-mix(in srgb,#ef4444 10%,var(--boost-surface,#fff));border-color:rgba(239,68,68,.35)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btx-full .btr-ok::before{background:#ef4444;animation:none}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{height:42px;background:linear-gradient(135deg,var(--s),var(--s2))!important;color:#fff!important;box-shadow:0 10px 22px -12px var(--s)!important;font-weight:800}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order:hover{filter:brightness(1.08)}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{grid-template-areas:"ic nm pr" "bd bd ok" "or or or"}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child{flex-direction:row;align-items:baseline;gap:8px}}
-@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok::before{animation:none}}
+@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok::before{animation:none}}
 /* --- Palitra: xizmat ranglari o'z rangida, tugma/sarlavha/hover — tanlangan aksent rangida --- */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s]{--sv:#10b981;--s:var(--sv);--s2:color-mix(in oklab,var(--sv) 62%,#fff);--r:14px;--fa:30%;--glow:.55}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=boost]{--sv:#0ea5e9}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=vip]{--sv:#f59e0b}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=gamemenu]{--sv:#8b5cf6}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=befirst]{--sv:#ec4899}
@@ -57,7 +57,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{font-size:21px!impor
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-from{font-size:13px!important;font-weight:700!important;color:color-mix(in srgb,var(--boost-text,#111827) 60%,var(--boost-muted,#64748b))!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::before{font-size:32px!important;font-weight:800!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:13.5px!important;font-weight:800!important;color:color-mix(in srgb,var(--boost-text,#111827) 70%,var(--boost-muted,#64748b))!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{font-size:13px!important;font-weight:800!important;padding:6px 12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{font-size:13px!important;font-weight:800!important;padding:6px 12px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc .btr-order{font-size:14.5px!important;font-weight:800!important;letter-spacing:.02em;height:44px}
 /* telefon: nom to'liq kenglikda, narx — foiz qatorida o'ngda */
 @media(max-width:760px){
@@ -65,5 +65,5 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc .btr-order{font-size:14
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{font-size:17px!important;white-space:normal}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{font-size:12.5px;white-space:normal}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{align-self:center;text-align:right}
- html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{justify-self:start}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{justify-self:start}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::before{font-size:28px!important}}

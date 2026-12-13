@@ -217,7 +217,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{display:inline
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl{display:contents}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child{grid-area:bd;align-self:end;font-size:0}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:15px}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{grid-area:ok;justify-self:start}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{grid-area:ok;justify-self:start}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{grid-area:dt;align-self:start;max-width:200px;flex-wrap:nowrap;gap:2px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots.sm i{flex:1;width:auto;height:4px;border-radius:0!important;box-shadow:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{grid-area:or;height:36px;margin:0;font-size:12.5px;border-radius:8px!important}
@@ -225,7 +225,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order::after{display:none}
 @media(max-width:760px){
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh{display:none}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic nm pr" "bd bd ok" "dt dt dt" "or or or";row-gap:8px;padding:14px 14px}
- html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{max-width:none}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{justify-self:end}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{text-align:right}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{display:block;margin:2px 0 0}}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{max-width:none}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{justify-self:end}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{text-align:right}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{display:block;margin:2px 0 0}}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{white-space:normal}}
 /* J4+ asosi: to'lish qatlami alohida element (::before), chekkada nur (::after) */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{gap:10px}
@@ -245,15 +245,15 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::befor
  background:linear-gradient(180deg,var(--s2),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:12px;font-weight:600;color:var(--boost-muted,#64748b)}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{display:none}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{gap:7px;align-items:center;background:color-mix(in srgb,#22c55e 10%,var(--boost-surface,#fff));border:1px solid rgba(34,197,94,.35)}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok::before{content:"";width:7px;height:7px;border-radius:50%!important;background:#22c55e;animation:btxPulse 1.8s infinite}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{gap:7px;align-items:center;background:color-mix(in srgb,#22c55e 10%,var(--boost-surface,#fff));border:1px solid rgba(34,197,94,.35)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok::before{content:"";width:7px;height:7px;border-radius:50%!important;background:#22c55e;animation:btxPulse 1.8s infinite}
 @keyframes btxPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-full .btr-ok{color:#ef4444;background:color-mix(in srgb,#ef4444 10%,var(--boost-surface,#fff));border-color:rgba(239,68,68,.35)}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-full .btr-ok::before{background:#ef4444;animation:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btx-full .btr-ok{color:#ef4444;background:color-mix(in srgb,#ef4444 10%,var(--boost-surface,#fff));border-color:rgba(239,68,68,.35)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btx-full .btr-ok::before{background:#ef4444;animation:none}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{height:42px;background:linear-gradient(135deg,var(--s),var(--s2))!important;color:#fff!important;box-shadow:0 10px 22px -12px var(--s)!important;font-weight:800}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order:hover{filter:brightness(1.08)}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{grid-template-areas:"ic nm pr" "bd bd ok" "or or or"}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child{flex-direction:row;align-items:baseline;gap:8px}}
-@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok::before{animation:none}}
+@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok::before{animation:none}}
 /* --- Palitra: xizmat ranglari o'z rangida, tugma/sarlavha/hover — tanlangan aksent rangida --- */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s]{--sv:#10b981;--s:var(--sv);--s2:color-mix(in oklab,var(--sv) 62%,#fff);--r:14px;--fa:30%;--glow:.55}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=boost]{--sv:#0ea5e9}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=vip]{--sv:#f59e0b}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=gamemenu]{--sv:#8b5cf6}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc[data-s=befirst]{--sv:#ec4899}
@@ -286,7 +286,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{font-size:21px!impor
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-from{font-size:13px!important;font-weight:700!important;color:color-mix(in srgb,var(--boost-text,#111827) 60%,var(--boost-muted,#64748b))!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::before{font-size:32px!important;font-weight:800!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:13.5px!important;font-weight:800!important;color:color-mix(in srgb,var(--boost-text,#111827) 70%,var(--boost-muted,#64748b))!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{font-size:13px!important;font-weight:800!important;padding:6px 12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{font-size:13px!important;font-weight:800!important;padding:6px 12px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc .btr-order{font-size:14.5px!important;font-weight:800!important;letter-spacing:.02em;height:44px}
 /* telefon: nom to'liq kenglikda, narx — foiz qatorida o'ngda */
 @media(max-width:760px){
@@ -294,7 +294,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc .btr-order{font-size:14
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{font-size:17px!important;white-space:normal}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{font-size:12.5px;white-space:normal}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{align-self:center;text-align:right}
- html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{justify-self:start}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{justify-self:start}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::before{font-size:28px!important}}
 /* J4a — Nur: to'lgan qism ustidan yaltiroq o'tib turadi */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--s) 6%,transparent),color-mix(in srgb,var(--s) 34%,transparent));animation:btxShine 3.4s linear infinite}
@@ -723,3 +723,61 @@ html:is(#t1,html):is(#t2,html):is(#t3,html):is(#t4,html):is(#t5,html):is(#t6,htm
 @media (prefers-reduced-motion:reduce){html:is(#t1,html):is(#t2,html):is(#t3,html):is(#t4,html):is(#t5,html):is(#t6,html) body .tm-top-a .top-box,html:is(#t1,html):is(#t2,html):is(#t3,html):is(#t4,html):is(#t5,html):is(#t6,html) body .btt-head::after{animation:none!important}}
 /* === Karta rasmi yo'q: chizilgan fon === */
 html:is(#m1,html):is(#m2,html):is(#m3,html) body td.boost-server-map.btph{background-size:cover!important;background-position:center!important}
+/* === Xizmatlar jadvali: bandlik chizig'i pastda (yozuvni kesmaydi) === */
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc{overflow:hidden}
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc::before{inset:auto auto 0 0!important;top:auto!important;height:4px!important;width:max(var(--pct,0%),6px)!important;z-index:0!important;border-radius:0 4px 4px 0!important;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--s) 55%,transparent),var(--s))!important;animation:none!important}
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc::after{top:auto!important;bottom:-3px!important;width:10px!important;height:10px!important;border-radius:50%!important;margin-left:-5px;z-index:0!important}
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc .btr-order{background:linear-gradient(90deg,color-mix(in srgb,var(--s) 78%,#000),var(--s))!important;color:#fff!important;border:0!important;
+ box-shadow:0 10px 22px -12px var(--s),inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc .btr-order:hover{filter:brightness(1.08);transform:translateY(-1px)}
+html:is(#j1,html):is(#j2,html):is(#j3,html):is(#j4,html) body .btr-prices .btr-pc{background:linear-gradient(90deg,color-mix(in srgb,var(--s) 7%,var(--boost-surface,#fff)),var(--boost-surface,#fff) 45%)!important}
+/* === Server sahifasi: banner, yorqin tugmalar, rangli xizmatlar === */
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main{position:relative;isolation:isolate}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main::before{content:"";position:absolute!important;display:block!important;border-radius:18px!important;left:0;right:0;top:0;height:var(--bth-h,150px);border-radius:18px;z-index:-1;
+ background:linear-gradient(90deg,rgba(6,10,22,.94) 0,rgba(6,10,22,.78) 45%,rgba(6,10,22,.35) 100%),var(--bth-map,none) center 40%/cover no-repeat,#0b1020;
+ box-shadow:0 18px 40px -24px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main::after{content:"";position:absolute;left:0;right:0;top:calc(var(--bth-h,150px) - 3px);height:3px;border-radius:0 0 18px 18px;z-index:-1;
+ background:linear-gradient(90deg,var(--boost-accent),color-mix(in srgb,var(--boost-accent) 40%,#8b5cf6),transparent)}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>h1{padding:22px 24px 0!important;margin:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.55);
+ font-size:clamp(22px,3vw,36px)!important;line-height:1.15!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>.boost-server-meta-row{padding:0 24px 22px!important;margin-top:0!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>.boost-server-meta-row .boost-server-detail-address{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;backdrop-filter:blur(6px)}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>.boost-server-meta-row .boost-server-detail-address span{color:#fff!important}
+/* chap karta: Ulanish tugmasi yonib turadi */
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .btr-side .btx-btn-primary{position:relative;height:56px!important;font-size:17px!important;font-weight:900!important;border-radius:14px!important;
+ background:linear-gradient(90deg,var(--boost-accent),color-mix(in srgb,var(--boost-accent) 60%,#8b5cf6))!important;color:var(--bt-on-accent,#fff)!important;
+ box-shadow:0 14px 30px -12px var(--boost-accent),inset 0 1px 0 rgba(255,255,255,.35)!important;animation:bthPulse 2.4s ease-in-out infinite}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .btr-side .btx-btn-primary :is(svg,span){color:var(--bt-on-accent,#fff)!important}
+@keyframes bthPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--boost-accent) 20%,transparent),0 16px 34px -10px var(--boost-accent),inset 0 1px 0 rgba(255,255,255,.35)}}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-map-card{box-shadow:0 18px 40px -26px var(--boost-accent)!important;border:1px solid color-mix(in srgb,var(--boost-accent) 30%,var(--boost-line,#e5e7eb))!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-map-image img{transition:transform .5s}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-map-image:hover img{transform:scale(1.05)}
+/* xizmatlar: har biri o'z rangida */
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item{--sv:#64748b;border:1px solid color-mix(in srgb,var(--sv) 35%,transparent)!important;border-left:4px solid var(--sv)!important;
+ background:linear-gradient(100deg,color-mix(in srgb,var(--sv) 14%,var(--boost-surface,#fff)),var(--boost-surface,#fff) 70%)!important;box-shadow:0 10px 24px -18px var(--sv)!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item--top{--sv:#f59e0b}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item--vip{--sv:#a855f7}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item--color{--sv:#10b981}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item--boost{--sv:#0ea5e9}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-icon{background:linear-gradient(135deg,color-mix(in srgb,var(--sv) 30%,#fff),color-mix(in srgb,var(--sv) 60%,#fff))!important;box-shadow:0 0 16px -4px var(--sv)!important;border-radius:12px!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-text strong{color:var(--boost-text)!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-service-item .boost-countdown{color:color-mix(in srgb,var(--sv) 65%,#000)!important;background:color-mix(in srgb,var(--sv) 12%,transparent)!important;border-radius:8px}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html)[data-theme=dark] body .boost-server-page .boost-server-service-item .boost-countdown{color:color-mix(in srgb,var(--sv) 55%,#fff)!important}
+/* o'yinchilar: 1-3 o'rin oltin/kumush/bronza */
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr.boost-player-row--top1{--rc:245,158,11}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr.boost-player-row--top2{--rc:148,163,184}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr.boost-player-row--top3{--rc:234,88,12}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr:is(.boost-player-row--top1,.boost-player-row--top2,.boost-player-row--top3)>td:first-child{box-shadow:inset 4px 0 0 rgb(var(--rc))!important;background:rgba(var(--rc),.16)!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr:is(.boost-player-row--top1,.boost-player-row--top2,.boost-player-row--top3)>td.boost-player-name{background:linear-gradient(90deg,rgba(var(--rc),.16),transparent 85%)!important}
+html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page tr:is(.boost-player-row--top1,.boost-player-row--top2,.boost-player-row--top3) td.boost-player-name{font-weight:900!important}
+@media(max-width:700px){html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>h1{white-space:normal;font-size:22px!important;padding:16px 16px 0!important}html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .boost-server-main>.boost-server-meta-row{padding:0 16px 16px!important}}
+@media (prefers-reduced-motion:reduce){html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html) body .boost-server-page .btr-side .btx-btn-primary{animation:none}}
+/* === Kontaktlar va Qoidalar: telefon va yorliq tuzatishlari === */
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero .boost-contact-side-badge{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;
+ padding:6px 14px 6px 12px!important;width:max-content!important;max-width:100%;align-items:center;gap:8px;font-size:14px!important;font-weight:800!important;backdrop-filter:blur(6px);box-shadow:none!important;white-space:nowrap}
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero .boost-contact-side-badge::before{content:""!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#4ade80!important;box-shadow:0 0 0 3px rgba(74,222,128,.3)!important;position:static!important;display:block!important;flex:none}
+@media(max-width:700px){
+ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero>*{grid-column:1/-1!important;grid-row:auto!important;width:auto!important}
+ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero .btr-cstat{grid-template-columns:1fr 1fr!important}
+ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-chero .btr-cstat b{white-space:normal!important}
+}
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .boost-rule-card li.btr-ok{white-space:normal!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .boost-rule-card li.btr-ok span{white-space:normal!important;min-width:0;overflow-wrap:anywhere}
+@media(max-width:440px){html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .tm-headerbar .boost-lang-dropdown{margin-left:10px!important}
+ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .tm-headerbar .tm-logo.boost-logo{flex-shrink:0}}
