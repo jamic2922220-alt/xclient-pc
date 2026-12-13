@@ -268,6 +268,7 @@
 (function(){
   if(!/^\/listing\/?/.test(location.pathname)) return;
   function run(){
+  var AM={};[].forEach.call(document.querySelectorAll('tr[data-boost-map]'),function(tr){var a=tr.querySelector('.boost-server-address span');if(a)AM[a.textContent.trim()]=tr.getAttribute('data-boost-map')});
     var box=document.querySelector('.btr-prices'); if(!box) return false;
     var L={ru:['Услуга','Цена','Занято','Места',''],uz:['Xizmat','Narx','Band',"O'rinlar",''],en:['Service','Price','Taken','Slots','']};
     var lang='ru'; try{lang=localStorage.getItem('boost_lang')||'ru'}catch(e){}
@@ -371,14 +372,17 @@
  wrap();document.addEventListener('DOMContentLoaded',wrap);window.addEventListener('load',wrap);setTimeout(wrap,1500);
  var D={'Избранное':{uz:'Tanlangan',en:'Featured'},'Коннекты':{uz:'Ulanishlar',en:'Connects'},'Статистика':{uz:'Statistika',en:'Statistics'},
   'Контакты':{uz:'Kontaktlar',en:'Contacts'}};
+ var GC={'Germany':'Germaniya','Uzbekistan':"O'zbekiston",'Russia':'Rossiya','Ukraine':'Ukraina','Poland':'Polsha','Bulgaria':'Bolgariya','Romania':'Ruminiya','Kazakhstan':"Qozog'iston",'Kyrgyzstan':"Qirg'iziston",'Tajikistan':'Tojikiston','Turkey':'Turkiya','France':'Fransiya','Netherlands':'Niderlandiya','Lithuania':'Litva','Latvia':'Latviya','Belarus':'Belarus','United States':'AQSH','Finland':'Finlandiya','Czechia':'Chexiya','Moldova':'Moldova','Georgia':'Gruziya','Azerbaijan':'Ozarbayjon','Armenia':'Armaniston','Serbia':'Serbiya','Spain':'Ispaniya','Italy':'Italiya','Sweden':'Shvetsiya','United Kingdom':'Buyuk Britaniya'};
  function tr(){var l=lang();if(l=='ru')return;var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,a=[];
   while(n=tw.nextNode())a.push(n);
   a.forEach(function(n){var p=n.parentElement;if(!p||p.closest('script,style,.boost-lang-option,.boost-player-name,.boost-server-name'))return;
    var t=n.nodeValue,s=t.trim();if(!s)return;var x=D[s];
    if(x&&x[l]){n.nodeValue=t.replace(s,x[l]);return}
+   if(l=='uz'&&p.closest('.bt-globe,.btr-g3d,.bt-globe-stage')&&GC[s]){n.nodeValue=t.replace(s,GC[s]);return}
+   if(p.closest('.bt-globe,.btr-g3d,.bt-globe-stage')&&/игрок|сервер/.test(t)){n.nodeValue=t.replace(/игрок(ов|а)?/g,l=='uz'?"o'yinchi":'players').replace(/сервер(ов|а)?/g,l=='uz'?'server':'servers');return}
    var m=s.match(/^Место №\s*(\d+)$/);if(m)n.nodeValue=t.replace(s,l=='uz'?m[1]+'-o‘rin':'Place #'+m[1])})}
  function run(){if(!document.body)return;tr()}
- document.addEventListener('DOMContentLoaded',function(){run();var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},1200)});
+ document.addEventListener('DOMContentLoaded',function(){run();var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},1200);setInterval(function(){if(lang()!='ru'&&document.querySelector('.bt-globe'))tr()},2500)});
 })();
 
 /* podium: xarita rasmi yo'q bo'lsa radar fon */
@@ -386,3 +390,55 @@
  var m=(p.getAttribute('style')||'').match(/url\(["']?([^"')]+)/);if(!m){p.classList.add('btn-nomap');return}
  var i=new Image();i.onerror=function(){p.classList.add('btn-nomap')};i.src=m[1]})}
  setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk)})();
+
+/* TOP-5 sarlavha + podium "onlayn TOP-3" belgisi */
+(function(){var T={ru:['ТОП-5 · Премиум места','Платные места — всегда первыми на главной','занято','Занять место →','ОНЛАЙН ТОП-3'],
+ uz:['TOP-5 · Premium joylar',"Pullik joylar — bosh sahifada doim birinchi",'band',"Joyni olish →",'ONLAYN TOP-3'],
+ en:['TOP-5 · Premium spots','Paid spots — always first on the home page','taken','Get a spot →','ONLINE TOP-3']};
+ function L(){var l;try{l=localStorage.getItem('boost_lang')}catch(e){}return T[l]?l:'ru'}
+ var CR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>';
+ function run(){var t=T[L()],s=document.querySelector('.tm-top-a');
+  if(s&&!document.querySelector('.btt-head')){var n=0,all=s.querySelectorAll('.top-box');all.forEach(function(b){if(!b.classList.contains('bt-fix-promo-box')&&!b.querySelector('.top-free-hostname'))n++});
+   var h=document.createElement('div');h.className='btt-head';h.innerHTML='<span class="btt-crown">'+CR+'</span><span class="btt-tt"><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span class="btt-cnt"><span>'+n+'/5 '+t[2]+'</span><a href="/listing/">'+t[3]+'</a></span>';
+   s.parentNode.insertBefore(h,s)}
+  var ph=document.querySelector('.btx-podium-head h2');if(ph&&!ph.querySelector('.btt-live')){var b=document.createElement('span');b.className='btt-live';b.innerHTML='<i></i>'+t[4];ph.insertBefore(b,ph.firstChild)}}
+ document.addEventListener('DOMContentLoaded',run);var k=0,iv=setInterval(function(){run();if(++k>10)clearInterval(iv)},1000)})();
+
+/* === Karta rasmi yo'q serverlar: o'zimiz chizgan CS uslubidagi rasm === */
+(function(){
+ var M=[[/^(zm|zombie|zp)_/,'ZM','#22c55e'],[/^awp_/,'AWP','#ef4444'],[/^aim_/,'AIM','#ec4899'],[/^fy_/,'FY','#a855f7'],[/^(jail|jb|ba_jail)/,'JAIL','#f97316'],
+  [/^surf_/,'SURF','#06b6d4'],[/^(kz|bkz|bhop|xc)_/,'KZ','#14b8a6'],[/^(dm|gg|35hp|he)_/,'DM','#e11d48'],[/^(deathrun|dr)_/,'DR','#8b5cf6'],
+  [/^css_/,'CSS','#0ea5e9'],[/^de_/,'DE','#f59e0b'],[/^cs_/,'CS','#3b82f6'],[/^as_/,'AS','#84cc16'],[/^(hns|hs)_/,'HNS','#d946ef']];
+ var cache={};
+ function ph(name){name=(name||'').toLowerCase().trim();if(cache[name])return cache[name];var m=['CS 1.6','#64748b'];
+  for(var i=0;i<M.length;i++)if(M[i][0].test(name)){m=[M[i][1],M[i][2]];break}
+  var c=m[1],t=m[0],fs=t.length>3?17:23;
+  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">'+
+   '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset=".55" stop-color="#101827"/><stop offset="1" stop-color="#070b14"/></linearGradient>'+
+   '<radialGradient id="r" cx=".74" cy=".42" r=".55"><stop offset="0" stop-color="'+c+'" stop-opacity=".5"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>'+
+   '<pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#fff" stroke-opacity=".07"/></pattern></defs>'+
+   '<rect width="160" height="90" fill="#0b1020"/><rect width="160" height="90" fill="url(#g)"/><rect width="160" height="90" fill="url(#p)"/><rect width="160" height="90" fill="url(#r)"/>'+
+   '<g transform="translate(120 38)" fill="none" stroke="'+c+'"><circle r="9" stroke-opacity=".95" stroke-width="1.6"/><circle r="19" stroke-opacity=".6"/><circle r="29" stroke-opacity=".35"/>'+
+   '<path d="M-38 0H-12M12 0H38M0-38V-12M0 12V38" stroke-opacity=".7" stroke-width="1.4"/><path d="M0 0L27-12A29 29 0 0 1 29 4Z" fill="'+c+'" fill-opacity=".3" stroke="none"/><circle r="2" fill="'+c+'" stroke="none"/>'+
+   '<circle cx="-14" cy="-16" r="2" fill="#fff" stroke="none" fill-opacity=".8"/><circle cx="17" cy="11" r="2" fill="'+c+'" stroke="none"/></g>'+
+   '<text x="11" y="34" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="'+fs+'" fill="#fff" fill-opacity=".95" letter-spacing="1">'+t+'</text>'+
+   '<rect x="11" y="41" width="26" height="3" rx="1.5" fill="'+c+'"/></svg>';
+  return cache[name]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
+ window.btMapPh=ph;
+ var bad={};
+ function isNo(src){return !src||/noimage/i.test(src)||bad[src]}
+ function test(src){if(!src||src in bad)return;bad[src]=false;var i=new Image();i.onerror=function(){bad[src]=true;run()};i.src=src}
+ function run(){
+  [].forEach.call(document.querySelectorAll('tr[data-map-image]'),function(tr){var td=tr.querySelector('td.boost-server-map');if(!td)return;
+   var src=tr.getAttribute('data-map-image');if(src&&!/noimage/i.test(src))test('/'+src.replace(/^\//,''));
+   if(!isNo(src&&'/'+src.replace(/^\//,''))&&!/noimage/i.test(src||''))return;
+   var u=ph(tr.getAttribute('data-boost-map')||td.textContent);if(td.getAttribute('data-btph')===u)return;
+   td.classList.add('btx-map','btph');td.style.setProperty('--btx-map','url("'+u+'")');td.style.backgroundImage='url("'+u+'")';td.setAttribute('data-btph',u)});
+  [].forEach.call(document.querySelectorAll('img.btn-th, .tm-top-a .top-image, img.top-image'),function(im){var s=im.getAttribute('src')||'';
+   if(im.closest('.bt-fix-promo-box'))return;if(s.indexOf('data:')===0)return;
+   var nm='';var box=im.closest('.top-box');if(box){var mn=box.querySelector('.map-name');nm=mn?mn.textContent:''}
+   if(/noimage/i.test(s)||(im.complete&&im.naturalWidth===0&&s)){if(!nm){var it=im.closest('.boost-side-item'),ad=it&&it.querySelector('.boost-side-item-address');nm=ad&&AM[ad.textContent.trim()]||''}
+    im.src=ph(nm)}});
+ }
+ document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);setInterval(run,2000);
+})();
