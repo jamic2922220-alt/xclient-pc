@@ -1,14 +1,13 @@
 /* H5 — Nur ramka: aylanib yuruvchi rangli chegara, soat ham yonadi */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{position:relative;isolation:isolate;align-items:center;padding:30px 34px!important;border-radius:22px!important;background:var(--boost-surface,#fff)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{position:relative;isolation:isolate;align-items:center;padding:30px 34px!important;border-radius:22px!important;background:var(--boost-surface,#fff);box-shadow:0 0 40px -14px var(--boost-accent,#ff6a00),0 0 60px -20px #8b5cf6}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head::before{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;z-index:-1;
  background:conic-gradient(from var(--btxa,0deg),var(--boost-accent,#ff6a00),#ec4899,#8b5cf6,#22b8e0,var(--boost-accent,#ff6a00));animation:btxRot 6s linear infinite;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head::after{content:"";position:absolute;inset:8px;border-radius:inherit;z-index:-2;background:conic-gradient(from var(--btxa,0deg),var(--boost-accent,#ff6a00),#ec4899,#8b5cf6,#22b8e0,var(--boost-accent,#ff6a00));filter:blur(22px);opacity:.28;animation:btxRot 6s linear infinite}
 @property --btxa{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes btxRot{to{--btxa:360deg}}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box{background:none!important;border:0!important;padding:0!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box::before{display:none!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:48px!important;background:linear-gradient(90deg,var(--boost-text,#111827) 40%,var(--boost-accent,#ff6a00));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:48px!important;background:linear-gradient(90deg,var(--boost-text,#111827) 35%,var(--boost-accent,#ff6a00))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;color:transparent!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head p{font-weight:600}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk .tk.on{filter:drop-shadow(0 0 3px var(--boost-accent,#ff6a00))}
 @media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{flex-direction:column;padding:22px 20px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:32px!important}}
