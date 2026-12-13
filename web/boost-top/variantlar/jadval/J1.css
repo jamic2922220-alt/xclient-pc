@@ -1,0 +1,15 @@
+/* J1 — Klassik: rasmdagidek qorong'i panel */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{background:var(--boost-surface,#fff);border:1px solid var(--boost-line,#e5e9f2);border-radius:14px!important;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh{padding:14px 20px;font:700 11px/1 'IBM Plex Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--boost-muted,#64748b);border-bottom:1px solid var(--boost-line,#e5e9f2)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{background:transparent!important;border:0!important;border-top:1px solid var(--boost-line,#e5e9f2)!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh+.btr-pc{border-top:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:hover{background:color-mix(in srgb,var(--boost-text,#111) 3%,transparent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic{background:color-mix(in srgb,var(--s) 18%,transparent)!important;color:var(--s)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{font-weight:700}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{background:none;padding:0;color:#22c55e;gap:8px;align-items:center;font-weight:600}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-full .btr-ok{color:var(--boost-muted,#64748b)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i{background:color-mix(in srgb,var(--boost-muted,#64748b) 25%,transparent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i.on{background:var(--boost-text,#111827)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{background:color-mix(in srgb,var(--boost-text,#111) 8%,transparent)!important;color:var(--boost-text,#111827)!important;font:800 11.5px/1 'IBM Plex Sans',sans-serif!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order:hover{background:var(--s)!important;color:#fff!important}

@@ -1,0 +1,9 @@
+/* J2 — Zebra: yo'l-yo'l qatorlar, rangli chap chiziq */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{border-radius:16px!important;overflow:hidden;box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh{padding:13px 20px 13px 24px;background:color-mix(in srgb,var(--boost-accent,#ff6a00) 12%,var(--boost-surface,#fff));color:var(--boost-accent,#ff6a00);font:800 12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{padding-left:24px;background:var(--boost-surface,#fff)!important;border:0!important;box-shadow:inset 4px 0 0 var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:nth-of-type(even){background:color-mix(in srgb,var(--s) 6%,var(--boost-surface,#fff))!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{color:var(--s);font-size:19px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{gap:3px}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots.sm i{height:9px;border-radius:2px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i.on{background:var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{background:linear-gradient(135deg,var(--s),var(--s2))!important;color:#fff!important}

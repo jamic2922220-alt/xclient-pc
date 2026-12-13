@@ -1,0 +1,28 @@
+/* Jadval asosi: kartalar -> qatorlar */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{display:grid!important;grid-template-columns:1fr!important;gap:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{display:grid;grid-template-columns:44px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr) 136px;column-gap:16px;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh span:first-child{grid-column:1/3}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{grid-template-areas:"ic nm pr bd ok or" "ic nm pr dt ok or";row-gap:6px;padding:12px 20px;margin:0;border-radius:0!important;transform:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:hover{transform:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{display:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pop{position:static;grid-area:nm;justify-self:start;align-self:start;margin-left:auto;display:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic{grid-area:ic;width:40px;height:40px;border-radius:10px!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic svg{width:20px;height:20px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc>div:not([class]){grid-area:nm;min-width:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{font-size:15.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{grid-area:pr;font-size:17px;white-space:nowrap}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{display:inline;margin:0 0 0 4px;font-size:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl{display:contents}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child{grid-area:bd;align-self:end;font-size:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:15px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{grid-area:ok;justify-self:start}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{grid-area:dt;align-self:start;max-width:200px;flex-wrap:nowrap;gap:2px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots.sm i{flex:1;width:auto;height:4px;border-radius:0!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{grid-area:or;height:36px;margin:0;font-size:12.5px;border-radius:8px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order::after{display:none}
+@media(max-width:760px){
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh{display:none}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic nm pr" "bd bd ok" "dt dt dt" "or or or";row-gap:8px;padding:14px 14px}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{max-width:none}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{justify-self:end}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{text-align:right}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small{display:block;margin:2px 0 0}}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{white-space:normal}}

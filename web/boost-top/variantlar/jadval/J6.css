@@ -1,0 +1,12 @@
+/* J6 — Elektron jadval: katakli to'r, rangli sarlavha */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices{border:1px solid var(--boost-line,#e5e9f2);border-radius:12px!important;overflow:hidden;background:var(--boost-line,#e5e9f2)!important;gap:1px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btx-jh{padding:14px 20px;background:linear-gradient(90deg,var(--boost-accent,#ff6a00),color-mix(in srgb,var(--boost-accent,#ff6a00) 60%,#ff2d55));color:#fff;font:800 12px/1 'IBM Plex Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{background:var(--boost-surface,#fff)!important;border:0!important;box-shadow:none!important;padding-block:14px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:hover{background-color:color-mix(in srgb,var(--s) 7%,var(--boost-surface,#fff))!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ic{background:transparent!important;color:var(--s);border:1.5px solid var(--s)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{display:inline-block;justify-self:start;padding:6px 10px;border-radius:8px!important;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--s);font-size:15px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-from{color:inherit!important;opacity:.75}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots.sm i{height:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i.on{background:var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order{background:transparent!important;color:var(--boost-accent,#ff6a00)!important;border:1.5px solid var(--boost-accent,#ff6a00)!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-order:hover{background:var(--boost-accent,#ff6a00)!important;color:#fff!important}
