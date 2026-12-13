@@ -59,3 +59,11 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::befor
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child b{font-size:13.5px!important;font-weight:800!important;color:color-mix(in srgb,var(--boost-text,#111827) 70%,var(--boost-muted,#64748b))!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{font-size:13px!important;font-weight:800!important;padding:6px 12px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc .btr-order{font-size:14.5px!important;font-weight:800!important;letter-spacing:.02em;height:44px}
+/* telefon: nom to'liq kenglikda, narx — foiz qatorida o'ngda */
+@media(max-width:760px){
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-pc[data-s]{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"ic nm nm" "bd bd pr" "ok ok ok" "or or or";row-gap:10px}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc h4{font-size:17px!important;white-space:normal}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-desc{font-size:12.5px;white-space:normal}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-price{align-self:center;text-align:right}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-ok{justify-self:start}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-sl>span:first-child::before{font-size:28px!important}}
