@@ -491,3 +491,12 @@
   [1200, 3000, 6000, 12000].forEach(function (d) { setTimeout(cut, d); });
   window.addEventListener('load', cut);
 })();
+
+/* Shriftlar yuklanib bo'lganini belgilaydi (kompyuterda bosh sahifa ro'yxati shrift almashganda sakramasin) */
+(function () {
+  var h = document.documentElement;
+  function on() { h.classList.add('btq-fonts'); }
+  function wait() { requestAnimationFrame(function () { try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(on, on); else on(); } catch (e) { on(); } }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait); else wait();
+  setTimeout(on, 4000);
+})();

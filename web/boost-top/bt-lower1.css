@@ -794,4 +794,5 @@ html.btq-lite body #btlTop .btl-b-live::before{animation:btqBlink 1.4s ease-in-o
 html:is(#l1,html):is(#l2,html):is(#l3,html).btl-top-on body #btlTop .btl-line i{left:0!important;animation-name:btlShoot2!important}
 /* === Kompyuterda bosh sahifa ro'yxati joyiga tushguncha ko'rinmaydi (sakramasin). Faqat kuchli qurilmada, 2.5 s dan keyin baribir chiqadi === */
 @keyframes btqShow{to{visibility:visible}}
-@media (min-width:1025px) and (pointer:fine) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-side) body .boost-home-layout{visibility:hidden;animation:btqShow 0s 2.5s forwards}}
+@media (min-width:1025px) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):is(:not(.btr-side),:not(.btq-fonts)) body .boost-home-layout{visibility:hidden;animation:btqShow 0s 4s forwards}}
+@media (min-width:1025px) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-home) body .bt-top .bt-globe{visibility:hidden;animation:btqShow 0s 4s forwards}}
