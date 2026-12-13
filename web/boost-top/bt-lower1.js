@@ -67,52 +67,53 @@
   var k = 0, iv = setInterval(function () { run(); if (++k > 25) clearInterval(iv); }, 400);
 })();
 
-/* Bosh sahifa: hero ostidagi bo'sh joyga "Сейчас в топе" — eng ko'p o'yinchili 3 server (jadvaldan olinadi). */
+/* Bosh sahifa: hero ostidagi bo'sh joyga sayt haqida qisqa ma'lumot (3 tilda). */
 (function () {
   if (!/^\/(index\.php)?$/.test(location.pathname)) return;
+  var T = {
+    ru: { t: 'Что умеет BOOST TOP', d: 'Мониторинг серверов Counter-Strike 1.6: онлайн, карта и заполненность каждого сервера обновляются сами — выбирай, где играть прямо сейчас.',
+      f: [['Живой мониторинг', 'Онлайн и карта серверов в реальном времени'], ['Продвижение', 'VIP, TOP и Boost поднимают сервер выше'], ['Игра в 1 клик', 'Подключение через Steam или X CLIENT'], ['Голоса игроков', 'Игроки сами поднимают любимые серверы']],
+      a: 'Добавить сервер', b: 'Услуги' },
+    uz: { t: 'BOOST TOP nimalar qila oladi', d: "Counter-Strike 1.6 serverlari monitoringi: har bir serverning onlayni, xaritasi va bandligi o'zi yangilanadi — hozir qayerda o'ynashni tanlang.",
+      f: [['Jonli monitoring', "Serverlarning onlayni va xaritasi real vaqtda"], ['Reklama', "VIP, TOP va Boost serverni yuqoriga chiqaradi"], ["1 bosishda o'yin", "Steam yoki X CLIENT orqali ulanish"], ["O'yinchilar ovozi", "O'yinchilar sevimli serverlarini ko'taradi"]],
+      a: "Server qo'shish", b: 'Xizmatlar' },
+    en: { t: 'What BOOST TOP does', d: 'Counter-Strike 1.6 server monitoring: players online, map and fill rate of every server update on their own — pick where to play right now.',
+      f: [['Live monitoring', 'Players and maps in real time'], ['Promotion', 'VIP, TOP and Boost lift a server higher'], ['One-click play', 'Join via Steam or X CLIENT'], ['Player votes', 'Players push their favourite servers up']],
+      a: 'Add server', b: 'Services' }
+  };
+  var IC = [
+    '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    '<path d="M7 4v16l13-8z"/>',
+    '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+  ];
+  function lg() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] ? l : 'ru'; }
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
-  var last = '';
+  var cur = '';
   function render() {
-    var hero = document.querySelector('.bt-hero'), tb = document.querySelector('#all_servers tbody');
-    if (!hero || !tb) return;
-    var rows = Array.prototype.filter.call(tb.children, function (r) { return r.tagName === 'TR' && r.id !== 'empty'; });
-    var data = rows.map(function (r) {
-      var a = r.querySelector('td.boost-server-name a'), pl = (r.querySelector('.boost-server-players') || {}).textContent || '';
-      var m = pl.match(/(\d+)\s*\/\s*(\d+)/), c = r.querySelector('a.btx-connect'), x = r.querySelector('a.bt-xc');
-      return { n: a ? (a.getAttribute('data-btn') || a.textContent.replace(/\s+/g, ' ').trim()) : '', h: a ? a.getAttribute('href') : '#',
-        p: m ? +m[1] : 0, mx: m ? +m[2] : 0, c: c ? c.getAttribute('href') : '', x: x ? x.getAttribute('href') : '',
-        map: (r.getAttribute('data-boost-map') || '') };
-    }).filter(function (d) { return d.n && d.p > 0; }).sort(function (a, b) { return b.p - a.p || b.mx - a.mx; }).slice(0, 3);
-    if (!data.length) return;
-    var key = JSON.stringify(data); var ex = hero.querySelector('.btl-now'), kp0 = hero.querySelector('.bt-kpis'); if (key === last && ex && (!kp0 || kp0.nextSibling === ex)) return; last = key;
-    var box = hero.querySelector('.btl-now');
-    if (!box) box = el('div', 'btl-now');
-    var kp = hero.querySelector('.bt-kpis');
-    if (kp && kp.nextSibling !== box) hero.insertBefore(box, kp.nextSibling); else if (!kp && box.parentNode !== hero) hero.appendChild(box);
-    box.textContent = '';
-    var head = el('div', 'btl-now-h'); head.appendChild(el('b', null, 'Сейчас в топе')); head.appendChild(el('span', 'btl-live', 'LIVE'));
-    box.appendChild(head);
-    var list = el('div', 'btl-now-l');
-    data.forEach(function (d, i) {
-      var it = el('div', 'btl-now-i btl-m' + (i + 1));
-      it.appendChild(el('span', 'btl-rk', String(i + 1)));
-      var tx = el('a', 'btl-tx'); tx.href = d.h;
-      tx.appendChild(el('span', 'btl-nm', d.n));
-      tx.appendChild(el('small', 'btl-mp', d.map));
-      it.appendChild(tx);
-      var pc = Math.min(100, d.mx ? Math.round(d.p / d.mx * 100) : 0);
-      var pl = el('span', 'btl-pl'); pl.appendChild(el('strong', null, d.p + '/' + d.mx));
-      var bar = el('i', 'btl-bar'); var f = el('i'); f.style.width = pc + '%'; bar.appendChild(f); pl.appendChild(bar);
-      it.appendChild(pl);
-      if (d.c) { var go = el('a', 'btl-go', 'Играть'); go.href = d.c; go.title = 'Подключиться'; it.appendChild(go); }
-      list.appendChild(it);
+    var hero = document.querySelector('.bt-hero'); if (!hero) return;
+    var l = lg(), box = hero.querySelector('.btl-about'), kp = hero.querySelector('.bt-kpis');
+    if (box && cur === l && (!kp || kp.nextSibling === box)) return;
+    if (!box) box = el('div', 'btl-about');
+    if (kp) { if (kp.nextSibling !== box) hero.insertBefore(box, kp.nextSibling); } else if (box.parentNode !== hero) hero.appendChild(box);
+    if (cur === l && box.firstChild) return;
+    cur = l; var t = T[l]; box.textContent = '';
+    var hd = el('div', 'btl-ab-h'); hd.appendChild(el('b', null, t.t)); hd.appendChild(el('p', null, t.d)); box.appendChild(hd);
+    var g = el('div', 'btl-ab-g');
+    t.f.forEach(function (f, i) {
+      var it = el('div', 'btl-ab-i');
+      var ic = el('span', 'btl-ab-ic'); ic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[i] + '</svg>';
+      it.appendChild(ic); var tx = el('span', 'btl-ab-tx'); tx.appendChild(el('strong', null, f[0])); tx.appendChild(el('small', null, f[1])); it.appendChild(tx);
+      g.appendChild(it);
     });
-    box.appendChild(list);
+    box.appendChild(g);
+    var ac = el('div', 'btl-ab-a');
+    var a1 = el('a', 'btl-ab-b1', t.a); a1.href = '/cabinet/'; var a2 = el('a', 'btl-ab-b2', t.b + ' →'); a2.href = '/listing/';
+    ac.appendChild(a1); ac.appendChild(a2); box.appendChild(ac);
   }
-  function start() { render(); var k = 0, iv = setInterval(function () { render(); if (++k > 30) clearInterval(iv); }, 500); setInterval(render, 30000); }
+  function start() { render(); var k = 0, iv = setInterval(function () { render(); if (++k > 30) clearInterval(iv); }, 500); document.addEventListener('click', function () { setTimeout(render, 300); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
-
 /* Qidiruv: yozganda topilgan serverlar qidiruv maydonining ostida alohida ro'yxat bo'lib chiqadi. */
 (function () {
   if (!/^\/(index\.php)?$/.test(location.pathname)) return;
