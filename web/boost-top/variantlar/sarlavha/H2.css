@@ -1,0 +1,15 @@
+/* H2 — Minimal: ramkasiz katta sarlavha, aksent chiziq, kichik raqamli soat */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{align-items:flex-end;padding:8px 0 22px!important;border-bottom:1px solid var(--boost-line,#e5e9f2);position:relative}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head::after{content:"";position:absolute;left:0;bottom:-1px;width:140px;height:3px;border-radius:3px;background:var(--boost-accent,#ff6a00)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box{background:none!important;border:0!important;padding:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:56px!important;letter-spacing:-.01em}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head p{font-weight:600;font-size:17px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box>.bt-clock-label,html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box>.bt-clock{display:flex!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-ms{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{flex-direction:row!important;align-items:center!important;gap:14px!important;padding:10px 16px!important;border-radius:999px!important;border:1px solid var(--boost-line,#e5e9f2)!important;background:var(--boost-surface,#fff)!important;width:auto!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock{flex-direction:row;align-items:baseline;gap:10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:22px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-date{margin:0!important;font-weight:700!important}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{flex-direction:column;align-items:flex-start}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:34px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{flex-wrap:wrap}}

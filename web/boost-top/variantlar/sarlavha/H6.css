@@ -1,0 +1,11 @@
+/* H6 — Markazda: soat tepada kichik, sarlavha o'rtada katta */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head{flex-direction:column;align-items:center!important;text-align:center;gap:10px!important;padding:26px 20px 30px!important;
+ background:radial-gradient(50% 80% at 50% 0,color-mix(in srgb,var(--boost-accent,#ff6a00) 14%,transparent),transparent 70%)!important;border-radius:22px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box{order:2;background:none!important;border:0!important;padding:0!important;margin:0 auto}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head .boost-page-title-box::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:52px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head p{font-weight:600;margin:0 auto!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{order:1;width:auto!important;margin:0 auto}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk{width:120px!important;height:120px!important;margin:0 auto!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk-hm{font-size:22px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .btr-clk-l{font-size:7.5px!important}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-page-head h1{font-size:32px!important}}
