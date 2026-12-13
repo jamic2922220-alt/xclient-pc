@@ -20,3 +20,5 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-page::before{dis
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock{width:auto!important;max-width:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{flex-wrap:nowrap!important;white-space:nowrap!important;width:auto!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time>*{flex:none!important;width:auto!important;min-width:0!important;white-space:nowrap!important}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:32px!important}}
+@media(max-width:400px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box .bt-clock-time{font-size:26px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-clock-box{padding:14px 16px!important}}
