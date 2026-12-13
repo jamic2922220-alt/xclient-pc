@@ -783,3 +783,6 @@ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .boost-rule-card l
  html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .tm-headerbar .tm-logo.boost-logo{flex-shrink:0}}
 /* Kabinet: kirish oynasidagi logo "TOP" */
 html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-au-logo b em{background:#fff!important;color:color-mix(in srgb,var(--boost-accent,#2563eb) 75%,#000)!important;-webkit-text-fill-color:currentColor!important;border-radius:6px!important;padding:1px 7px!important;margin-left:4px;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+/* === CLS: LIVE lenta joyi oldindan band qilinadi (sahifa sakramasin) === */
+html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btl-top-on) body{padding-top:51px}
+@media(max-width:760px){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btl-top-on) body{padding-top:47px}}
