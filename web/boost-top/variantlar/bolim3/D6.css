@@ -1,0 +1,15 @@
+/* D6 — Akkordeon: bo'limlar yig'iq qator, bosilganda ochiladi; yopiqda eng yaxshi server ko'rinadi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{padding:0!important;overflow:hidden;transition:box-shadow .2s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{cursor:pointer;padding:18px 22px!important;display:flex!important;align-items:center;gap:14px;user-select:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title:hover{background:color-mix(in srgb,var(--s) 6%,transparent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-sum{flex:1;min-width:0;display:flex;align-items:center;gap:10px;justify-content:flex-end;font:700 14px/1.2 'IBM Plex Sans',sans-serif;color:var(--boost-muted,#64748b);white-space:nowrap;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-sum b{color:var(--boost-text,#111827);overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-sum i{font-style:normal;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--s) 14%,transparent);color:var(--s);font:800 13px/1 'JetBrains Mono',monospace}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-ch{width:34px;height:34px;flex:none;border-radius:50%!important;display:grid;place-items:center;background:color-mix(in srgb,var(--s) 14%,transparent);color:var(--s);transition:transform .25s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-ch::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts.btx-open .btx-acc-ch{transform:rotate(180deg)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{display:none!important;padding:0 16px 16px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts.btx-open .bts-list{display:grid!important;animation:btxDrop .25s ease}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts.btx-open .btx-acc-sum{visibility:hidden}
+@keyframes btxDrop{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .btx-acc-sum span{display:none}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-state{display:none!important}}
