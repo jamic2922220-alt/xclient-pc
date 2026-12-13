@@ -446,22 +446,23 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
  background:var(--gl)!important;border:1px solid var(--gb)!important;color:var(--tx)!important;font:800 15px/1 'IBM Plex Mono',monospace!important;box-shadow:none!important;text-shadow:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-conn .uk-button:first-child{border-color:color-mix(in srgb,var(--k) 55%,transparent)!important;box-shadow:0 0 12px -6px var(--k)!important}
 @media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-act{flex-wrap:wrap}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-act-l{width:100%;justify-content:center}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-conn{grid-auto-flow:column;align-items:center;gap:10px}}
-@media(min-width:601px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-body{grid-template-columns:minmax(0,1fr) minmax(130px,200px) auto!important;column-gap:16px!important}
+@media(min-width:1400px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-body{grid-template-columns:minmax(220px,max-content) minmax(170px,1fr) auto!important;column-gap:18px!important}}
+@media(min-width:601px) and (max-width:1399px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-body{grid-template-columns:minmax(0,1fr) auto!important;column-gap:18px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-graph{grid-area:4/1/5/3!important;margin-top:8px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-act{grid-area:1/2/4/3!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-mid{flex-wrap:wrap!important;row-gap:4px}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-graph .bts-bars{height:44px!important}}
+@media(min-width:601px){
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-sb span{display:none!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-sb{padding:0 16px!important}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-top{flex-wrap:nowrap!important;min-width:0}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
- html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-mid{flex-wrap:nowrap!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{width:24px!important;height:24px!important}}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{width:24px!important;height:24px!important}}
 /* L7 Palitra rangi: urg'u palitradan, kunduz/tun mavzusiga mos */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{--k:var(--boost-accent,#2563eb)!important;--k2:color-mix(in oklab,var(--boost-accent,#2563eb) 55%,#fff)!important;--kt:var(--bt-on-accent,#fff)!important;
- --bg:linear-gradient(90deg,color-mix(in srgb,var(--boost-accent,#2563eb) 8%,#fff),color-mix(in srgb,var(--boost-accent,#2563eb) 14%,#fff) 50%,color-mix(in srgb,var(--boost-accent,#2563eb) 32%,#fff))!important;
- --tx:#0f172a!important;--mu:#334155!important;--gl:rgba(255,255,255,.75)!important;--gb:color-mix(in srgb,var(--boost-accent,#2563eb) 25%,transparent)!important;--sh:transparent!important}
+ --bg:linear-gradient(90deg,color-mix(in srgb,var(--boost-accent,#2563eb) 6%,var(--boost-surface,#fff)),color-mix(in srgb,var(--boost-accent,#2563eb) 12%,var(--boost-surface,#fff)) 50%,color-mix(in srgb,var(--boost-accent,#2563eb) 28%,var(--boost-surface,#fff)))!important;
+ --tx:var(--boost-text,#0f172a)!important;--mu:var(--boost-muted,#334155)!important;--gl:color-mix(in srgb,var(--boost-surface,#fff) 80%,transparent)!important;--gb:color-mix(in srgb,var(--boost-accent,#2563eb) 25%,transparent)!important;--sh:transparent!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-ring .bts-lbl{background:linear-gradient(180deg,color-mix(in srgb,var(--boost-accent,#2563eb) 70%,#000),color-mix(in srgb,var(--boost-accent,#2563eb) 25%,#000))!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .boost-listing-section.bts{--bg:linear-gradient(90deg,#111318,color-mix(in srgb,var(--boost-accent,#2563eb) 12%,#111318) 48%,color-mix(in srgb,var(--boost-accent,#2563eb) 55%,#111318) 82%,var(--boost-accent,#2563eb))!important;
- --tx:#fff!important;--mu:rgba(255,255,255,.78)!important;--gl:rgba(255,255,255,.1)!important;--gb:rgba(255,255,255,.16)!important;--sh:#111!important}
-
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .boost-listing-section.bts{--bg:linear-gradient(90deg,var(--boost-surface,#111318),color-mix(in srgb,var(--boost-accent,#2563eb) 12%,var(--boost-surface,#111318)) 48%,color-mix(in srgb,var(--boost-accent,#2563eb) 45%,var(--boost-surface,#111318)) 85%,color-mix(in srgb,var(--boost-accent,#2563eb) 70%,var(--boost-surface,#111318)))!important;
+ --tx:var(--boost-text,#fff)!important;--mu:var(--boost-muted,rgba(255,255,255,.78))!important;--gl:rgba(255,255,255,.1)!important;--gb:rgba(255,255,255,.16)!important;--sh:#111!important}
 /* === Bosh sahifa: Dark Neon + globus === */
 /* Bosh sahifa: Dark Neon (yuqori bloklar, podium, yon panel) + globus */
-html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home{--n1:var(--boost-accent,#3b82f6);--n2:#8b5cf6;--nb1:#ffffff;--nb2:color-mix(in srgb,var(--boost-accent,#3b82f6) 5%,#fff);--nt:#0f172a;--nm:#475569;--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 22%,#e2e8f0);--ng:.35}
-html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home[data-theme=dark]{--nb1:#0f1633;--nb2:#080c1c;--nt:#eef1ff;--nm:#9aa6c9;--nl:rgba(148,163,255,.16);--ng:.7}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home{--n1:var(--boost-accent,#3b82f6);--n2:#8b5cf6;--nb1:var(--boost-surface,#fff);--nb2:color-mix(in srgb,var(--boost-surface,#fff) 82%,var(--boost-bg,#f6f7f9));--nt:var(--boost-text,#0f172a);--nm:var(--boost-muted,#475569);--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 22%,var(--boost-line,#e2e8f0));--ng:.35}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home[data-theme=dark]{--nb2:color-mix(in srgb,var(--boost-surface,#0f1633) 70%,var(--boost-bg,#070b17));--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 30%,var(--boost-line,#1e293b));--ng:.7}
 /* umumiy neon karta */
 html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .tm-top-a .top-box,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .btx-pod,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .boost-side-widget,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .bt-sb{
  background:linear-gradient(180deg,var(--nb1),var(--nb2)) padding-box,linear-gradient(140deg,var(--n1),color-mix(in srgb,var(--n2) 70%,transparent) 50%,var(--n1)) border-box!important;
@@ -575,11 +576,12 @@ html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .bt-sb-b
 }
 @media(min-width:761px) and (max-width:1200px){html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .bt-top .bt-globe{right:10px!important;width:460px!important;height:460px!important}}
 
+
 /* === Sahifa foni: C1 nishon va radar (chetlarda) === */
 /* Sahifa foni: ikki chetdagi bo'sh joyda CS 1.6 bezaklari (o'zimiz chizgan belgilar).
    --sw: chetdagi bo'sh joy kengligi (JS o'lchaydi), html.btf-on: joy yetarli bo'lsa */
-html:is(#f1,html):is(#f2,html):is(#f3,html){--fa:var(--boost-accent,#3b82f6);--fv:#8b5cf6;--fb:#f6f7f9;--fl:color-mix(in srgb,var(--fa) 22%,transparent);--fk:.65;--fi:color-mix(in srgb,var(--fa) 38%,transparent);background:var(--fb)!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html)[data-theme=dark]{--fb:#070b17;--fl:color-mix(in srgb,var(--fa) 26%,transparent);--fk:1;--fi:color-mix(in srgb,var(--fa) 46%,transparent)}
+html:is(#f1,html):is(#f2,html):is(#f3,html){--fa:var(--boost-accent,#3b82f6);--fv:#8b5cf6;--fb:var(--boost-bg,#f6f7f9);--fl:color-mix(in srgb,var(--fa) 22%,transparent);--fk:.65;--fi:color-mix(in srgb,var(--fa) 38%,transparent);background:var(--fb)!important}
+html:is(#f1,html):is(#f2,html):is(#f3,html)[data-theme=dark]{--fb:var(--boost-bg,#070b17);--fl:color-mix(in srgb,var(--fa) 26%,transparent);--fk:1;--fi:color-mix(in srgb,var(--fa) 46%,transparent)}
 html:is(#f1,html):is(#f2,html):is(#f3,html) body,html:is(#f1,html):is(#f2,html):is(#f3,html) body .tm-page-bg{background:transparent!important}
 html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::before,html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::after{content:"";position:fixed;top:0;bottom:0;width:var(--sw,0px);z-index:-1;pointer-events:none}
 html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::before{left:0}html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::after{right:0}
@@ -611,3 +613,37 @@ html:is(#m1,html):is(#m2,html):is(#m3,html) body #boostNavPanel .btr-ct{backgrou
 html:is(#m1,html):is(#m2,html):is(#m3,html) body .boost-auth-nav li:first-child a{background:linear-gradient(var(--boost-surface,#fff),var(--boost-surface,#fff)) padding-box,linear-gradient(135deg,#3b82f6,#a855f7) border-box!important;border:1.5px solid transparent!important}
 html:is(#m1,html):is(#m2,html):is(#m3,html) body .boost-auth-nav li:last-child a{background:linear-gradient(135deg,#ec4899,#a855f7 50%,#3b82f6)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px -8px #a855f7!important}
 html:is(#m1,html):is(#m2,html):is(#m3,html) body .boost-auth-nav li:last-child a:hover{filter:brightness(1.1)}
+
+/* === Palitra kontrast tuzatishlari (har qanday rang, kun/tun) === */
+/* rang ustidagi yozuv: palitra beradigan --bt-on-accent */
+html:is(#k1,html):is(#k2,html):is(#k3,html) body :is(.btr-fcta,.btr-fcta h4,.btr-fcta p,.btr-seg button.on,.boost-server-panel-head strong,.btx-phone-logo em),
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .uk-tab>li.uk-active>a,html:is(#k1,html):is(#k2,html):is(#k3,html) body .boost-server-tabs li.uk-active>a{color:var(--bt-on-accent,#fff)!important;-webkit-text-fill-color:currentColor!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .btr-fbtn{background:var(--bt-on-accent,#fff)!important;color:var(--boost-accent)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .btx-btn-primary:not(.btx-gold .btx-btn-primary){color:var(--bt-on-accent,#fff)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .btx-btn-primary:not(.btx-gold .btx-btn-primary) svg{color:var(--bt-on-accent,#fff)!important}
+/* neon tugmalar: urg'u -> binafsha aralash, yozuv mos rangda */
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body :is(.tm-top-a .top-box .boost-connect-btn,.btx-pod:not(.btx-gold) .btx-btn-primary,#btSbStats .bt-sb-rand,#boostSideCol .boost-side-tab.active){
+ background:linear-gradient(90deg,var(--boost-accent),color-mix(in srgb,var(--boost-accent) 70%,#8b5cf6))!important;color:var(--bt-on-accent,#fff)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body :is(#btSbStats .bt-sb-rand,.btx-pod .btx-btn-primary) svg{color:currentColor!important}
+/* yon paneldagi "Продвиньте свой сервер" - o'zining rangli fonini qaytaramiz */
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol #btSbCta{background:linear-gradient(150deg,var(--boost-accent),color-mix(in srgb,var(--boost-accent) 55%,#4c1d95))!important;border:0!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol #btSbCta :is(.bt-sb-cta-title,p,.bt-sb-cta-tags span,.bt-sb-cta-sec){color:var(--bt-on-accent,#fff)!important}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol #btSbCta .bt-sb-cta-main{background:var(--bt-on-accent,#fff)!important;color:var(--boost-accent)!important}
+/* L7 "Играть" */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card :is(.bts-sb,.bts-pri){background:linear-gradient(180deg,var(--k),var(--boost-accent-dark,var(--k)))!important;color:var(--kt)!important}
+/* Xizmatlar sarlavhasi (H1) soati: rang ustida aniq */
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .boost-page-head .bt-clock-box :is(.bt-clock-label,.bt-clock-date,.bt-clock-time,.bt-ms,span){color:var(--bt-on-accent,#fff)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .boost-page-head .bt-clock-box .bt-clock-label,html:is(#k1,html):is(#k2,html):is(#k3,html) body .boost-page-head .bt-clock-box .bt-clock-date{opacity:.85}
+/* kunduzgi rejimda urg'u rangidagi matn: ochiq ranglarda ham o'qiladi */
+html:is(#k1,html):is(#k2,html):is(#k3,html):not([data-theme=dark]) body :is(.boost-player-score-pill,.btl-b-k1 b,.bt-xc-wide,.bt-xc-wide .bt-xc-t,.btx-vote-n b,.btl-b-pl,.boost-side-item-meta,.bts-cl){color:color-mix(in srgb,var(--boost-accent) 62%,#000)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html):not([data-theme=dark]) body .btl-b-top>em{color:#a16207!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html)[data-theme=dark] body :is(.btl-b-pl,.btl-b-pl i){color:color-mix(in srgb,var(--boost-accent) 65%,#fff)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .boost-server-vote .uk-badge{color:var(--bt-on-accent,#fff)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html):not([data-theme=dark]) body :is(.bt-hero-tag,.bt-hero h1 em,.bt-globe-label span,.bt-xc-t,.btx-app-eyebrow,.btr-sring-pct,.boost-side-item-meta,.bt-sb-ev small em,.boost-country-more-btn,.btx-jh span,.boost-service-state,.boost-service-state span,.boost-server-facts strong a,.boost-countdown-normal){color:color-mix(in srgb,var(--boost-accent) 55%,#000)!important;-webkit-text-fill-color:currentColor!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .btx-phone .btx-phone-logo{color:#e8edf7!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-btns .bts-btn>span{color:var(--tx)!important;opacity:.8}
+html:is(#k1,html):is(#k2,html):is(#k3,html):is(#k4,html):is(#k5,html):is(#k6,html):not([data-theme=dark]) body :is(.bt-xc .bt-xc-t,a.boost-side-item .boost-side-item-meta,.boost-service-title .boost-service-state,.bt-tabbar a.on,.bt-tabbar a.on span,.boost-vote-control .uk-badge){color:color-mix(in srgb,var(--boost-accent) 55%,#000)!important;-webkit-text-fill-color:currentColor!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html):is(#k4,html):is(#k5,html):is(#k6,html) body .boost-listing-section.bts .bts-card .bts-btns a.bts-pri,html:is(#k1,html):is(#k2,html):is(#k3,html):is(#k4,html):is(#k5,html):is(#k6,html) body .boost-listing-section.bts .bts-card .bts-btns a.bts-pri>span{color:var(--bt-on-accent,#fff)!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html):is(#k4,html):is(#k5,html):is(#k6,html)[data-theme=dark] body :is(.boost-player-score-pill,.boost-countdown-normal){color:color-mix(in srgb,var(--boost-muted) 45%,var(--boost-text))!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html) body .btx-net-wa{background:#128c4a!important}
+html:is(#k1,html):is(#k2,html):is(#k3,html):is(#k4,html):is(#k5,html):is(#k6,html)[data-theme=dark] body .boost-vote-control .uk-badge{color:color-mix(in srgb,var(--boost-accent) 55%,#fff)!important}

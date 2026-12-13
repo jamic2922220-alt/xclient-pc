@@ -1,6 +1,6 @@
 /* Bosh sahifa: Dark Neon (yuqori bloklar, podium, yon panel) + globus */
-html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home{--n1:var(--boost-accent,#3b82f6);--n2:#8b5cf6;--nb1:#ffffff;--nb2:color-mix(in srgb,var(--boost-accent,#3b82f6) 5%,#fff);--nt:#0f172a;--nm:#475569;--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 22%,#e2e8f0);--ng:.35}
-html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home[data-theme=dark]{--nb1:#0f1633;--nb2:#080c1c;--nt:#eef1ff;--nm:#9aa6c9;--nl:rgba(148,163,255,.16);--ng:.7}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home{--n1:var(--boost-accent,#3b82f6);--n2:#8b5cf6;--nb1:var(--boost-surface,#fff);--nb2:color-mix(in srgb,var(--boost-surface,#fff) 82%,var(--boost-bg,#f6f7f9));--nt:var(--boost-text,#0f172a);--nm:var(--boost-muted,#475569);--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 22%,var(--boost-line,#e2e8f0));--ng:.35}
+html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home[data-theme=dark]{--nb2:color-mix(in srgb,var(--boost-surface,#0f1633) 70%,var(--boost-bg,#070b17));--nl:color-mix(in srgb,var(--boost-accent,#3b82f6) 30%,var(--boost-line,#1e293b));--ng:.7}
 /* umumiy neon karta */
 html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .tm-top-a .top-box,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body .btx-pod,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .boost-side-widget,html:is(#n1,html):is(#n2,html):is(#n3,html).btr-home body #boostSideCol .bt-sb{
  background:linear-gradient(180deg,var(--nb1),var(--nb2)) padding-box,linear-gradient(140deg,var(--n1),color-mix(in srgb,var(--n2) 70%,transparent) 50%,var(--n1)) border-box!important;

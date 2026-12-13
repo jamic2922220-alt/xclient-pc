@@ -360,3 +360,23 @@
   function m() { var c = document.querySelector('.tm-container') || document.querySelector('.uk-container'); if (!c) return; var l = c.getBoundingClientRect().left; h.style.setProperty('--sw', Math.max(0, Math.round(l)) + 'px'); h.classList.toggle('btf-on', l >= 110); }
   m(); window.addEventListener('resize', m); document.addEventListener('DOMContentLoaded', m); setTimeout(m, 1500);
 })();
+
+/* === Til: tanlangan tilga to'liq o'tish + qolgan ruscha so'zlar === */
+(function(){
+ function lang(){try{return localStorage.getItem('boost_lang')||'ru'}catch(e){return 'ru'}}
+ // sayt ba'zi bloklarni faqat ochilganda chizadi -> til o'zgarsa sahifani shu tilda qayta ochamiz
+ function wrap(){var f=window.boostSetLanguage;if(typeof f!='function'||f.__btw)return;
+  var g=function(l){var old=lang();var r=f.apply(this,arguments);if(l&&old!==l){try{document.documentElement.style.opacity='.55'}catch(e){}setTimeout(function(){location.reload()},80)}return r};
+  g.__btw=1;window.boostSetLanguage=g}
+ wrap();document.addEventListener('DOMContentLoaded',wrap);window.addEventListener('load',wrap);setTimeout(wrap,1500);
+ var D={'Избранное':{uz:'Tanlangan',en:'Featured'},'Коннекты':{uz:'Ulanishlar',en:'Connects'},'Статистика':{uz:'Statistika',en:'Statistics'},
+  'Контакты':{uz:'Kontaktlar',en:'Contacts'}};
+ function tr(){var l=lang();if(l=='ru')return;var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,a=[];
+  while(n=tw.nextNode())a.push(n);
+  a.forEach(function(n){var p=n.parentElement;if(!p||p.closest('script,style,.boost-lang-option,.boost-player-name,.boost-server-name'))return;
+   var t=n.nodeValue,s=t.trim();if(!s)return;var x=D[s];
+   if(x&&x[l]){n.nodeValue=t.replace(s,x[l]);return}
+   var m=s.match(/^Место №\s*(\d+)$/);if(m)n.nodeValue=t.replace(s,l=='uz'?m[1]+'-o‘rin':'Place #'+m[1])})}
+ function run(){if(!document.body)return;tr()}
+ document.addEventListener('DOMContentLoaded',function(){run();var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},1200)});
+})();
