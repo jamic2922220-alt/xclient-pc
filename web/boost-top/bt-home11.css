@@ -1,0 +1,109 @@
+/* =====================================================================
+   BOOST-TOP — bosh sahifa, "11-variant": globus orqa fonda, shisha panellar.
+   Faqat bosh sahifada (html.btr-home) ishlaydi. Ranglar Palitradan olinadi.
+   ===================================================================== */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top {
+  --h11-bg: var(--boost-bg, #0a0f1d);
+  --h11-glass: color-mix(in srgb, var(--boost-surface, #10172a) 72%, transparent);
+  --h11-line: color-mix(in srgb, var(--boost-text, #f1f5f9) 14%, transparent);
+  position: relative !important; display: block !important; overflow: hidden !important;
+  min-height: 620px; padding: 56px 52px 48px !important; margin-bottom: 18px !important;
+  border-radius: 26px !important; border: 1px solid var(--boost-line) !important;
+  background:
+    radial-gradient(700px 520px at 78% 45%, color-mix(in srgb, var(--boost-accent) 22%, transparent), transparent 70%),
+    var(--h11-bg) !important;
+  box-shadow: none !important; isolation: isolate;
+}
+/* chapdan o'ngga yumshoq o'tish: matn o'qilishi uchun */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, var(--h11-bg) 22%, color-mix(in srgb, var(--h11-bg) 55%, transparent) 46%, transparent 68%);
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top::before { display: none !important; }
+
+/* ---- globus: o'ng tomonda katta, fon bo'lib turadi ---- */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe {
+  position: absolute !important; z-index: 0 !important; right: -110px; top: -70px;
+  width: 860px !important; height: 780px !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  display: block !important; overflow: visible !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe::before,
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe::after { display: none !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe-head,
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe-ticker { display: none !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe-stage {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe-stage > canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .btr-g3d { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; background: transparent !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .btr-g3d canvas { filter: drop-shadow(0 0 90px color-mix(in srgb, var(--boost-accent) 35%, transparent)); }
+/* globusdagi davlat yorliqlari — shisha */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .btr-lbi {
+  background: var(--h11-glass) !important; border: 1px solid var(--h11-line) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+
+/* ---- chap tomondagi matn bloki ---- */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero {
+  position: relative !important; z-index: 2 !important; width: auto !important; max-width: 640px !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  display: flex !important; flex-direction: column !important; gap: 20px !important; overflow: visible !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero::before,
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero::after { display: none !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-hero-tag {
+  background: var(--bt-accent-soft) !important; color: var(--boost-accent) !important; border: 1px solid var(--bt-accent-soft-border) !important; border-radius: 99px !important; padding: 6px 12px !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero h1 {
+  font: 400 clamp(36px, 4.6vw, 66px)/1.02 "Russo One", sans-serif !important; color: var(--boost-text) !important; text-shadow: none !important; margin: 0 !important; text-wrap: balance;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero h1 em { color: var(--boost-accent) !important; font-style: normal !important; }
+/* qidiruv — shisha */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search { max-width: 560px; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search label {
+  background: var(--h11-glass) !important; border: 1px solid var(--h11-line) !important; box-shadow: none !important; border-radius: 14px !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search input { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--boost-text) !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search input::placeholder { color: var(--boost-muted) !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search svg { color: var(--boost-muted) !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-search button {
+  background: var(--boost-accent) !important; color: var(--bt-on-accent, #fff) !important; border-radius: 12px !important;
+  box-shadow: 0 10px 26px -10px var(--boost-accent) !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-quick button {
+  background: var(--h11-glass) !important; color: var(--boost-text) !important; border: 1px solid var(--h11-line) !important;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-quick button[aria-pressed="true"] { background: var(--boost-accent) !important; color: var(--bt-on-accent, #fff) !important; border-color: var(--boost-accent) !important; }
+/* raqamlar — shisha kartochkalar */
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpis { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; margin-top: 6px !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi {
+  background: var(--h11-glass) !important; border: 1px solid var(--h11-line) !important; border-radius: 16px !important; box-shadow: none !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 14px !important; min-width: 0 !important;
+}
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi b { color: var(--boost-text) !important; font: 400 28px/1.1 "Russo One", sans-serif !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi small,
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi em { color: var(--boost-muted) !important; }
+html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi-ico { display: none !important; }
+
+/* ---- planshet ---- */
+@media (max-width: 1200px) {
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe { right: -130px; width: 660px !important; height: 640px !important; }
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 460px; }
+}
+/* ---- telefon: globus orqada xira, sahifa aylantirishga xalaqit bermaydi ---- */
+@media (max-width: 760px) {
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top { min-height: 0; padding: 26px 18px 0 !important; border-radius: 20px !important; }
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top::after { display: none !important; }
+  /* telefonda globus matn ostida, o'z joyida; barmoq bilan sahifani aylantirishga xalaqit bermaydi */
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-globe {
+    position: relative !important; right: auto; top: auto; width: calc(100% + 36px) !important; height: 360px !important;
+    margin: 6px -18px 0 !important; pointer-events: none !important;
+  }
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero { gap: 16px !important; }
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html:is(#h11a,html):is(#h11b,html).btr-home body .bt-top .bt-hero .bt-kpi b { font-size: 24px !important; }
+}
