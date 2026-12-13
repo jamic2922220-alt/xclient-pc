@@ -9,7 +9,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-players{grid-area:pl}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-connect{grid-area:con}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-votes{grid-area:vote}
-@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:46px 96px minmax(0,1fr);grid-template-areas:"rk map name" "rk map pl" "rk con vote";row-gap:6px;padding:10px 12px 10px 0}}
+@media(max-width:1180px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:46px 96px minmax(0,1fr);grid-template-areas:"rk map name" "rk map pl" "rk con vote";row-gap:6px;padding:10px 12px 10px 0}}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{align-items:end!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{display:flex!important;flex-direction:column;padding-bottom:0!important;overflow:hidden;transform:none!important;position:relative}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place{order:99;margin:18px -999px 0!important;padding:0 999px;display:flex!important;align-items:center;justify-content:center;gap:10px;position:relative}
