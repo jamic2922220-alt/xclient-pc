@@ -1,0 +1,164 @@
+/* =====================================================================
+   BOOST-TOP — rang palitralari (Океан, Изумруд, Фиолет, Красный, Оранж)
+   Har bir palitra kun (light) va tun (dark) rejimi uchun alohida.
+   Tanlov localStorage 'boost_palette' da saqlanadi (bt-skin.js).
+   ===================================================================== */
+
+/* ---------- OCEAN (ko'k) — standart ---------- */
+:root, :root[data-palette="ocean"] {
+  --boost-accent: #2563eb; --boost-accent-dark: #1d4ed8; --boost-blue: #2563eb;
+  --bt-accent-light: #60a5fa; --bt-accent-rgb: 37, 99, 235; --bt-accent-light-rgb: 96, 165, 250;
+  --bt-accent-soft: #eff6ff; --bt-accent-soft-border: #bfdbfe;
+}
+:root[data-theme="dark"], :root[data-theme="dark"][data-palette="ocean"] {
+  --boost-accent: #3b82f6; --boost-accent-dark: #2563eb; --boost-blue: #3b82f6;
+  --bt-accent-light: #93c5fd; --bt-accent-rgb: 59, 130, 246; --bt-accent-light-rgb: 147, 197, 253;
+  --bt-accent-soft: rgba(59, 130, 246, .14); --bt-accent-soft-border: rgba(59, 130, 246, .38);
+}
+
+/* ---------- EMERALD (yashil) ---------- */
+:root[data-palette="emerald"] {
+  --boost-accent: #059669; --boost-accent-dark: #047857; --boost-blue: #059669;
+  --bt-accent-light: #34d399; --bt-accent-rgb: 5, 150, 105; --bt-accent-light-rgb: 52, 211, 153;
+  --bt-accent-soft: #ecfdf5; --bt-accent-soft-border: #a7f3d0;
+}
+:root[data-theme="dark"][data-palette="emerald"] {
+  --boost-accent: #10b981; --boost-accent-dark: #059669; --boost-blue: #10b981;
+  --bt-accent-light: #6ee7b7; --bt-accent-rgb: 16, 185, 129; --bt-accent-light-rgb: 110, 231, 183;
+  --bt-accent-soft: rgba(16, 185, 129, .14); --bt-accent-soft-border: rgba(16, 185, 129, .38);
+}
+
+/* ---------- VIOLET (binafsha) ---------- */
+:root[data-palette="violet"] {
+  --boost-accent: #7c3aed; --boost-accent-dark: #6d28d9; --boost-blue: #7c3aed;
+  --bt-accent-light: #a78bfa; --bt-accent-rgb: 124, 58, 237; --bt-accent-light-rgb: 167, 139, 250;
+  --bt-accent-soft: #f5f3ff; --bt-accent-soft-border: #ddd6fe;
+}
+:root[data-theme="dark"][data-palette="violet"] {
+  --boost-accent: #8b5cf6; --boost-accent-dark: #7c3aed; --boost-blue: #8b5cf6;
+  --bt-accent-light: #c4b5fd; --bt-accent-rgb: 139, 92, 246; --bt-accent-light-rgb: 196, 181, 253;
+  --bt-accent-soft: rgba(139, 92, 246, .16); --bt-accent-soft-border: rgba(139, 92, 246, .40);
+}
+
+/* ---------- CRIMSON (qizil) ---------- */
+:root[data-palette="crimson"] {
+  --boost-accent: #dc2626; --boost-accent-dark: #b91c1c; --boost-blue: #dc2626;
+  --bt-accent-light: #f87171; --bt-accent-rgb: 220, 38, 38; --bt-accent-light-rgb: 248, 113, 113;
+  --bt-accent-soft: #fef2f2; --bt-accent-soft-border: #fecaca;
+}
+:root[data-theme="dark"][data-palette="crimson"] {
+  --boost-accent: #ef4444; --boost-accent-dark: #dc2626; --boost-blue: #ef4444;
+  --bt-accent-light: #fca5a5; --bt-accent-rgb: 239, 68, 68; --bt-accent-light-rgb: 252, 165, 165;
+  --bt-accent-soft: rgba(239, 68, 68, .14); --bt-accent-soft-border: rgba(239, 68, 68, .38);
+}
+
+/* ---------- ORANGE (asl brend rangi) ---------- */
+:root[data-palette="orange"] {
+  --boost-accent: #ff6b00; --boost-accent-dark: #d95d00; --boost-blue: #ff6b00;
+  --bt-accent-light: #ffb066; --bt-accent-rgb: 255, 107, 0; --bt-accent-light-rgb: 255, 138, 61;
+  --bt-accent-soft: #fff7ed; --bt-accent-soft-border: #fed7aa;
+}
+:root[data-theme="dark"][data-palette="orange"] {
+  --boost-accent: #ff8a3d; --boost-accent-dark: #ff7a1f; --boost-blue: #ff8a3d;
+  --bt-accent-light: #ffb066; --bt-accent-rgb: 255, 138, 61; --bt-accent-light-rgb: 255, 176, 102;
+  --bt-accent-soft: rgba(255, 138, 61, .14); --bt-accent-soft-border: rgba(255, 138, 61, .38);
+}
+
+/* ---------- Tun rejimi: yumshoqroq, "qop-qora" emas ---------- */
+:root[data-theme="dark"] {
+  --boost-bg: #0f1420; --boost-surface: #171d2b; --boost-surface-soft: #131a28;
+  --boost-text: #f1f4f9; --boost-muted: #a3acbd; --boost-line: #2a3347;
+}
+
+/* ---------- Sarlavhadagi tugma (joriy rang) — bosilsa "Palitra" oynasi ochiladi ---------- */
+.bt-palette { display: inline-flex; align-items: center; vertical-align: middle; flex: none; position: relative; }
+.tm-headerbar .bt-palette { margin-right: 8px; }
+.bt-palette .bt-pal-cur {
+  height: 40px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--boost-line); background: var(--boost-surface-soft); color: var(--boost-muted);
+  border-radius: 999px; cursor: pointer;
+}
+.bt-palette .bt-pal-cur span { width: 18px; height: 18px; border-radius: 999px; display: block; }
+.bt-palette .bt-pal-cur:focus-visible { outline: 2px solid var(--boost-accent); outline-offset: 2px; }
+@media (max-width: 900px) { .bt-palette .bt-pal-cur { height: 38px; padding: 0 8px; } }
+@media (max-width: 430px) {
+  html .tm-headerbar .bt-palette { display: inline-flex !important; margin-right: 0; }
+  /* tor ekranda kun/tun tugmasi o'rniga palitra (mavzu ham palitra ichida tanlanadi) */
+  html .tm-headerbar .bt-palette + .boost-theme-toggle-compact { display: none !important; }
+  .bt-palette .bt-pal-cur { width: 34px; height: 34px; padding: 0; justify-content: center; }
+  .bt-palette .bt-pal-cur svg { display: none; }
+}
+
+/* ---------- "Palitra" oynasi ---------- */
+.btp-ov {
+  position: fixed; inset: 0; z-index: 2147483600; display: flex; align-items: center; justify-content: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(10, 14, 24, .38); animation: btpFade .15s ease-out;
+}
+.btp-ov[hidden] { display: none !important; }
+@keyframes btpFade { from { opacity: 0; } to { opacity: 1; } }
+.btp {
+  --p-bg: var(--boost-surface); --p-soft: var(--boost-surface-soft); --p-line: var(--boost-line);
+  --p-text: var(--boost-text); --p-muted: var(--boost-muted); --p-acc: var(--boost-accent);
+  width: 680px; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box;
+  background: var(--p-bg); color: var(--p-text); border: 1px solid var(--p-line); border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(10, 14, 24, .28); padding: 18px 22px 16px;
+  font: 400 14px/1.35 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; text-align: left;
+}
+.btp * { box-sizing: border-box; }
+.btp-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.btp-hd h3 { margin: 0; font: 700 17px/1.2 inherit; font-family: inherit; color: var(--p-text); flex: 1; letter-spacing: 0; }
+.btp-hd svg { color: var(--p-acc); flex: none; }
+.btp-x { width: 32px; height: 32px; border: 0; background: transparent; color: var(--p-muted); border-radius: 8px !important; cursor: pointer; display: grid; place-items: center; }
+.btp-x:hover { background: var(--p-soft); color: var(--p-text); }
+.btp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+.btp-col { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.btp-lb { font: 600 11.5px/1 inherit; font-family: inherit; text-transform: uppercase; letter-spacing: .06em; color: var(--p-muted); margin: 8px 0 6px; }
+.btp-col > .btp-lb:first-child { margin-top: 0; }
+.btp-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--p-soft); border: 1px solid var(--p-line); border-radius: 9px !important; }
+.btp-seg button {
+  height: 34px; border: 1px solid transparent; background: transparent; color: var(--p-text); border-radius: 7px !important;
+  font: 500 13px/1 inherit; font-family: inherit; cursor: pointer; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.btp-seg button:hover { background: color-mix(in srgb, var(--p-bg) 60%, transparent); }
+.btp-seg button[aria-pressed="true"] { background: var(--p-bg); border-color: var(--p-line); box-shadow: 0 1px 3px rgba(10,14,24,.12); font-weight: 600; }
+.btp-pre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.btp-pre button {
+  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 9px 8px 8px; cursor: pointer;
+  background: var(--p-soft); border: 1px solid var(--p-line); border-radius: 8px !important; color: var(--p-text); font: 500 13.5px/1 inherit; font-family: inherit;
+}
+.btp-pre button:hover { border-color: var(--p-acc); }
+.btp-pre button[aria-pressed="true"] { border-color: var(--p-acc); box-shadow: 0 0 0 1px var(--p-acc); }
+.btp-pre i { width: 100%; height: 16px; border-radius: 3px !important; border: 1px solid rgba(0,0,0,.1); display: flex; justify-content: flex-end; align-items: center; padding-right: 5px; }
+.btp-pre i b { width: 16px; height: 6px; border-radius: 2px !important; display: block; }
+.btp-sl { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; min-height: 30px; }
+.btp-sl span { color: var(--p-text); font-size: 14px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btp input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --tr: var(--p-soft); }
+.btp input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--tr); border: 1px solid var(--p-line); }
+.btp input[type=range]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--tr); border: 1px solid var(--p-line); }
+.btp input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--p-bg); border: 4px solid var(--p-acc); box-shadow: 0 1px 4px rgba(10,14,24,.25); }
+.btp input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--p-bg); border: 4px solid var(--p-acc); box-shadow: 0 1px 4px rgba(10,14,24,.25); }
+.btp input[type=range]:focus-visible { outline: 2px solid var(--p-acc); outline-offset: 2px; border-radius: 999px; }
+.btp-sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; justify-items: center; margin-bottom: 4px; }
+.btp-sw button { width: 30px; height: 30px; border-radius: 50% !important; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); transition: transform .12s; }
+.btp-sw button:hover { transform: scale(1.1); }
+.btp-sw button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--p-bg), 0 0 0 5px currentColor; }
+.btp-ft { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--p-line); }
+.btp-ft small { flex: 1; color: var(--p-muted); font-size: 12.5px; min-width: 0; }
+.btp-ft button {
+  height: 36px; padding: 0 14px; border-radius: 8px !important; border: 1px solid var(--p-line); background: var(--p-bg); color: var(--p-text);
+  font: 600 13.5px/1 inherit; font-family: inherit; cursor: pointer;
+}
+.btp-ft button:hover:not(:disabled) { border-color: var(--p-acc); }
+.btp-ft button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 620px) {
+  .btp-ov { align-items: flex-end; padding-bottom: 0; }
+  .btp { padding: 16px 16px max(14px, env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0 !important; max-height: 88vh; }
+  .btp-grid { grid-template-columns: 1fr; }
+  .btp-grid .btp-col + .btp-col { margin-top: 8px; }
+  .btp-ft small { display: none; }
+  .btp-ft button { flex: 1; }
+}
+
+/* Rang almashganda silliq o'tish */
+html.bt-anim, html.bt-anim * { transition: background-color .25s ease, border-color .25s ease, color .25s ease !important; }
