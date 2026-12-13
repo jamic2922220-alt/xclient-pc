@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>1 Brauzer</title><style>
+:root{--bg:#0d1117;--sf:#151b25;--sf2:#1b2330;--line:#253042;--tx:#e8edf5;--mu:#8b97ab;--ac:#3b82f6}
+body{background:var(--bg);color:var(--tx)}
+header{border-bottom:1px solid var(--line);background:var(--sf)}header .wrap{display:flex;align-items:center;gap:28px;height:64px}header .sp{flex:1}
+.btn{height:38px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--sf2);color:var(--tx);font:600 13.5px/1 inherit;display:inline-flex;align-items:center;gap:8px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.strip{display:flex;align-items:center;gap:16px;padding:22px 0 18px;flex-wrap:wrap}
+.strip h1{font:400 26px/1.1 'Russo One';margin:0;flex:1;min-width:260px}.strip h1 span{color:var(--mu);font:500 14px 'IBM Plex Sans';display:block;margin-top:6px}
+.search{flex:0 1 460px;height:46px;border-radius:10px;background:var(--sf);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:230px 1fr;gap:18px;padding-bottom:40px}
+aside{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h4{margin:0 0 10px;font:600 11px/1 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.f{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;font-weight:500}.f em{margin-left:auto;font-style:normal;color:var(--mu);font:12px 'JetBrains Mono'}
+.f.on{background:var(--sf2);color:var(--ac)}.f s{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line);text-decoration:none}.f.on s{background:var(--ac);border-color:var(--ac)}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs b{padding:8px 14px;border-radius:8px;font-weight:600;color:var(--mu)}.tabs b.on{background:var(--sf2);color:var(--tx)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;font:600 11px/1 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:12px;border-bottom:1px solid var(--line);background:var(--sf2)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}tr:hover td{background:#18202c}
+.nm{font-weight:600;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ip{color:var(--mu);font:12px 'JetBrains Mono'}
+.mp{display:flex;align-items:center;gap:9px}.mp img{width:54px;height:34px;object-fit:cover;border-radius:6px}
+.pl{width:130px}.pl span{font:600 13px 'JetBrains Mono';display:block;margin-bottom:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#22c55e;margin-right:6px}.dot.off{background:#64748b}
+.go{display:flex;gap:6px;justify-content:flex-end}.go a{height:32px;padding:0 12px;border-radius:7px;display:inline-flex;align-items:center;font-weight:600;font-size:12.5px;background:var(--sf2);border:1px solid var(--line)}.go a.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.vip{font:700 10px 'JetBrains Mono';color:#111;background:#facc15;padding:2px 5px;border-radius:4px;margin-left:6px}
+@media(max-width:800px){table{table-layout:fixed}td:first-child{width:auto}.pl{width:80px}td:last-child{width:76px}.nm{max-width:none}.grid{grid-template-columns:1fr}aside{display:none}.hm{display:none}.nm{max-width:200px}th.hm,td.hm{display:none}.go a:not(.p){display:none}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn hm">Вход</a><a class="btn p">+ Сервер</a></div></header>
+<div class="wrap"><div class="strip"><h1>Серверы CS 1.6<span id="st"></span></h1><div class="search">⌕ Название, IP или карта</div></div>
+<div class="grid"><aside>
+<div class="box"><h4>Страна</h4><div id="cc"></div></div>
+<div class="box"><h4>Режим</h4><div class="f on"><s></s>Все<em>26</em></div><div class="f"><s></s>Public<em>14</em></div><div class="f"><s></s>CSDM<em>3</em></div><div class="f"><s></s>Zombie<em>2</em></div><div class="f"><s></s>Только с игроками</div></div>
+</aside><main><div class="tabs"><b class="on">Все серверы</b><b>VIP</b><b>Новые</b><b>Избранное</b></div>
+<table><thead><tr><th>Сервер</th><th class="hm">Карта</th><th>Игроки</th><th></th></tr></thead><tbody id="tb"></tbody></table></main></div></div>
+<script>
+document.getElementById('st').textContent=TOTAL+' игроков онлайн · '+SV.length+' серверов · обновлено только что';
+var c={};SV.forEach(function(s){c[s.cc]=(c[s.cc]||0)+1});
+document.getElementById('cc').innerHTML=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(k,i){return '<div class="f'+(i?'':' on')+'"><s></s>'+FLAG(k)+k.toUpperCase()+'<em>'+c[k]+'</em></div>'}).join('');
+document.getElementById('tb').innerHTML=SV.slice(0,14).map(function(s){return '<tr><td><div class="nm"><span class="dot'+(s.on?'':' off')+'"></span>'+ESC(s.name)+(s.vip?'<span class="vip">VIP</span>':'')+'</div><div class="ip">'+FLAG(s.cc)+' '+s.ip+'</div></td><td class="hm"><div class="mp"><img src="'+MAPIMG(s.map)+'">'+s.map+'</div></td><td class="pl"><span>'+s.on+'/'+s.max+'</span><div class="bar"><i style="width:'+Math.round(100*s.on/s.max)+'%"></i></div></td><td><div class="go"><a>X CLIENT</a><a class="p">Играть</a></div></td></tr>'}).join('');
+</script></body></html>

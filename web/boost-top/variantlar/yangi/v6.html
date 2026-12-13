@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>6 Retro</title><style>
+:root{--bg:#3e4637;--win:#4c5844;--win2:#3e4637;--hi:#8c9284;--lo:#292c21;--tx:#d8ded3;--mu:#a0aa95;--ac:#c4b550;--sel:#958831}
+body{background:var(--bg) repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.05) 6px 7px);color:var(--tx);font-family:'Tahoma','Verdana',sans-serif;font-size:13px}
+.win{background:var(--win);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.tb{display:flex;align-items:center;gap:10px;padding:6px 10px;font-weight:700;letter-spacing:.02em}.tb .x{margin-left:auto;width:16px;height:16px;border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);display:grid;place-items:center;font-size:10px}
+.inset{border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--win2)}
+.b3{border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);background:var(--win);padding:6px 14px;color:var(--tx);display:inline-block}
+header{padding:16px 0}header .wrap{display:flex;align-items:center;gap:16px}header .logo{font-size:22px;color:var(--tx)}header .logo i{background:var(--lo);border-radius:0}
+header nav{display:flex;gap:4px;margin-left:auto}header nav .b3.on{color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr 300px;gap:16px;padding-bottom:40px}
+.hero{padding:22px;display:flex;gap:22px;align-items:center}.hero h1{margin:0 0 6px;font:400 34px/1.1 'Russo One';color:var(--ac);text-shadow:2px 2px 0 var(--lo)}.hero p{margin:0 0 14px;color:var(--mu)}
+.hero .q{display:flex;gap:6px}.hero .q .inset{flex:1;padding:8px 10px;color:var(--mu)}
+.tabs{display:flex;gap:2px;padding:10px 10px 0}.tabs span{padding:6px 14px;border:1px solid;border-color:var(--hi) var(--lo) transparent var(--hi);background:var(--win2);color:var(--mu)}.tabs span.on{background:var(--win);color:var(--tx);position:relative;top:1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;padding:5px 8px;border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);background:var(--win);font-weight:400;color:var(--mu)}
+td{padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}tr.sel td{background:var(--sel);color:#fff}tr:hover td{background:#56614c}
+.lst{margin:0 10px 10px;max-height:470px;overflow:hidden}
+.foot{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}
+.side .sec{padding:12px}.side h4{margin:0 0 8px;color:var(--ac);font-weight:700}.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted var(--lo)}
+.side .pv{height:120px;background-size:cover;background-position:center;margin-bottom:8px}
+@media(max-width:900px){.tabs{flex-wrap:wrap}.tabs span{padding:5px 9px}table{table-layout:fixed}td{max-width:none}th:first-child,td:first-child{width:24px}th:nth-child(3),td:nth-child(3){width:64px}.lst{margin:0 6px 6px}.g{grid-template-columns:1fr}header nav{display:none}th.h,td.h{display:none}td{max-width:170px}.hero{flex-direction:column;align-items:flex-start}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO)</script><nav><span class="b3 on">Главная</span><span class="b3">Услуги</span><span class="b3">Статистика</span><span class="b3">Правила</span></nav></div></header>
+<div class="wrap g"><div class="win"><div class="tb">▣ BOOST TOP — Поиск серверов<span class="x">✕</span></div>
+<div class="hero"><div style="flex:1"><h1>Серверы Counter-Strike 1.6</h1><p id="s"></p><div class="q"><span class="inset">Фильтр: название, IP или карта…</span><span class="b3">Найти</span></div></div></div>
+<div class="tabs"><span class="on">Интернет</span><span>Узбекистан</span><span>VIP</span><span>Избранное</span><span>История</span></div>
+<div class="lst inset"><table><thead><tr><th style="width:24px">🔒</th><th>Серверы (<span id="cnt"></span>)</th><th>Игроки</th><th class="h">Карта</th><th class="h">Страна</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="foot"><span class="b3">Обновить</span><span class="b3">X CLIENT</span><span class="b3" style="color:var(--ac)">Подключиться</span></div></div>
+<div class="side"><div class="win"><div class="tb">Сервер<span class="x">✕</span></div><div class="sec" id="info"></div></div>
+<div class="win" style="margin-top:16px"><div class="tb">Онлайн<span class="x">✕</span></div><div class="sec"><div class="kv"><span>Игроков</span><b id="o1"></b></div><div class="kv"><span>Серверов</span><b id="o2"></b></div><div class="kv"><span>Заполненность</span><b id="o3"></b></div></div></div></div></div>
+<script>
+document.getElementById('s').textContent=TOTAL+' игроков онлайн на '+SV.length+' серверах';document.getElementById('cnt').textContent=SV.length;
+document.getElementById('o1').textContent=TOTAL;document.getElementById('o2').textContent=SV.length;document.getElementById('o3').textContent=Math.round(100*TOTAL/SLOTS)+'%';
+document.getElementById('tb').innerHTML=SV.slice(0,18).map(function(s,i){return '<tr'+(i?'':' class="sel"')+'><td>'+(s.vip?'★':'')+'</td><td>'+ESC(s.name)+'</td><td>'+s.on+' / '+s.max+'</td><td class="h">'+s.map+'</td><td class="h">'+FLAG(s.cc)+'</td></tr>'}).join('');
+var a=SV[0];document.getElementById('info').innerHTML='<div class="pv inset" style="background-image:url('+MAPIMG(a.map)+')"></div><h4>'+ESC(a.name)+'</h4><div class="kv"><span>Адрес</span><span>'+a.ip+'</span></div><div class="kv"><span>Карта</span><span>'+a.map+'</span></div><div class="kv"><span>Игроки</span><span>'+a.on+' / '+a.max+'</span></div><div style="margin-top:10px;display:flex;gap:6px"><span class="b3">X CLIENT</span><span class="b3" style="color:var(--ac)">Подключиться</span></div>';
+</script></body></html>

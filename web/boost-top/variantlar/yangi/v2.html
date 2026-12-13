@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>2 Galereya</title><style>
+:root{--bg:#f4f1ea;--sf:#fff;--line:#e4ddcf;--tx:#1d1a14;--mu:#7a715f;--ac:#d9480f}
+body{background:var(--bg);color:var(--tx)}
+header .wrap{display:flex;align-items:center;gap:28px;height:70px}header .sp{flex:1}
+.hero{position:relative;margin:4px 0 26px;border-radius:24px;overflow:hidden;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:40px 20px;
+background:linear-gradient(180deg,rgba(20,14,6,.35),rgba(20,14,6,.85)),url(img/de_dust2.jpg) center/cover}
+.hero small{font:600 12px 'JetBrains Mono';letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.hero h1{font:400 clamp(34px,5vw,64px)/1.02 'Russo One';margin:12px 0 22px;text-wrap:balance}
+.hero .s{width:min(620px,100%);height:58px;border-radius:16px;background:#fff;color:#7a715f;display:flex;align-items:center;padding:0 8px 0 20px;gap:10px;font-size:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+.hero .s b{margin-left:auto;background:var(--ac);color:#fff;height:44px;padding:0 22px;border-radius:11px;display:grid;place-items:center;font-size:14px}
+.hero .k{display:flex;gap:34px;margin-top:26px;flex-wrap:wrap;justify-content:center}.hero .k div{font:400 30px/1 'Russo One'}.hero .k span{display:block;font:500 12px 'IBM Plex Sans';opacity:.75;margin-top:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}.chips b{flex:none;padding:9px 16px;border-radius:99px;background:var(--sf);border:1px solid var(--line);font-weight:600}.chips b.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--sf);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s}
+.card .im{height:130px;background-size:cover;background-position:center;position:relative}
+.card .im span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font:600 11.5px 'JetBrains Mono';padding:4px 8px;border-radius:6px}
+.card .im em{position:absolute;right:10px;top:10px;font-style:normal;background:#fff;font:700 12px 'JetBrains Mono';padding:4px 8px;border-radius:6px}
+.card .im em.live{background:#16a34a;color:#fff}
+.card .b{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{margin:0;font:600 15px/1.3 'IBM Plex Sans';display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.card .r{display:flex;align-items:center;justify-content:space-between;color:var(--mu);font:12px 'JetBrains Mono'}
+.card .bt{display:flex;gap:8px;margin-top:auto}.card .bt a{flex:1;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:13px;border:1px solid var(--line)}.card .bt a.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn{height:40px;padding:0 18px;border-radius:12px;background:var(--tx);color:#fff;font-weight:600;display:inline-flex;align-items:center}
+@media(max-width:800px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card .im{height:90px}.card h3{font-size:13px}.card .bt a:not(.p){display:none}.hero{min-height:300px}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn">Добавить сервер</a></div></header>
+<div class="wrap"><section class="hero"><small>Мониторинг CS 1.6</small><h1>Найди сервер<br>и заходи играть</h1><div class="s">⌕ Сервер, IP или карта <b>Найти</b></div><div class="k" id="k"></div></section>
+<div class="chips"><b class="on">Все</b><b>🔥 С игроками</b><b>de_dust2</b><b>CSDM</b><b>Zombie</b><b>FREE VIP</b><b>Узбекистан</b><b>Новые</b></div>
+<div class="cards" id="c"></div></div>
+<script>
+document.getElementById('k').innerHTML='<div>'+TOTAL+'<span>игроков онлайн</span></div><div>'+SV.length+'<span>серверов</span></div><div>'+Math.round(100*TOTAL/SLOTS)+'%<span>заполненность</span></div>';
+document.getElementById('c').innerHTML=SV.slice(0,12).map(function(s){return '<div class="card"><div class="im" style="background-image:url('+MAPIMG(s.map)+')"><span>'+s.map+'</span><em class="'+(s.on?'live':'')+'">'+s.on+'/'+s.max+'</em></div><div class="b"><h3>'+ESC(s.name)+'</h3><div class="r"><span>'+FLAG(s.cc)+' '+s.ip+'</span></div><div class="bar"><i style="width:'+Math.round(100*s.on/s.max)+'%"></i></div><div class="bt"><a>X CLIENT</a><a class="p">Играть</a></div></div></div>'}).join('');
+</script></body></html>
