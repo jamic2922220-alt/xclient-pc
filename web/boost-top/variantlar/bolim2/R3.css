@@ -14,3 +14,6 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-pri{grid-column:1/-1;order:-1;height:46px!important;font-size:15px!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bt-xc{grid-column:1/-1;justify-content:center}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act{margin-left:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-empty{grid-column:1/-1}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btns .bts-pri{margin-left:0!important;width:100%}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btns{flex:none!important}

@@ -21,3 +21,5 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-pri{background:#ffb000!important;color:#0d0f0a!important;border-radius:3px!important;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 18px -4px #ffb000!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-conn{background:rgba(255,176,0,.1)!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-cl{color:#ffb000!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-conn .uk-button{background:#ffb000!important;color:#0d0f0a!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stat .boost-countdown{background:rgba(255,176,0,.1)!important;border-radius:3px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-svcs .bt-svc{background:rgba(255,176,0,.08)!important;border-color:rgba(255,176,0,.3)!important}
