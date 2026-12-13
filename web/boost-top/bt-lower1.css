@@ -786,8 +786,3 @@ html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .btr-au-logo b em{
 /* === CLS: LIVE lenta joyi oldindan band qilinadi (sahifa sakramasin) === */
 html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btl-top-on) body{padding-top:51px}
 @media(max-width:760px){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btl-top-on) body{padding-top:47px}}
-/* === CLS: server sahifasi bloklari joyiga tushguncha ko'rsatilmaydi (3 s dan keyin baribir ko'rinadi) === */
-@keyframes btqShow{to{visibility:visible}}
-html:is(#q1,html):is(#q2,html):is(#q3,html) body .boost-server-page:has(.boost-server-hero):not(:has(.btr-p2)){visibility:hidden;animation:btqShow 0s 3s forwards}
-html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-side) body .boost-home-layout{visibility:hidden;animation:btqShow 0s 3s forwards}
-html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-home) body :is(.bt-top,.bt-maps){visibility:hidden;animation:btqShow 0s 3s forwards}
