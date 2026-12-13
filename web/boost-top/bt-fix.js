@@ -142,18 +142,24 @@
 
   /* ---------- 5) X CLIENT orqali kirish ---------- */
   function addXc(root) {
+    /* avval hamma o'lchamlar o'qiladi, keyin tugmalar qo'shiladi (har tugmada sahifa qayta o'lchanmasin) */
+    var todo = [];
     [].forEach.call((root || document).querySelectorAll('a[href^="steam://connect/"]'), function (a) {
       if (a.__btXc || (a.nextElementSibling && a.nextElementSibling.classList.contains('bt-xc'))) return;
       a.__btXc = 1;
       var ip = a.getAttribute('href').replace('steam://connect/', '').replace(/\/.*$/, '');
       if (!/^[A-Za-z0-9.\-]+:\d{2,5}$/.test(ip)) return;
+      var inTd = !!a.closest('.boost-server-connect, td');
+      todo.push([a, ip, a.offsetWidth > 110, inTd]);
+    });
+    todo.forEach(function (it) {
+      var a = it[0], ip = it[1], wide = it[2];
       var x = document.createElement('a');
-      var wide = a.offsetWidth > 110;
       x.className = 'bt-xc' + (wide ? ' bt-xc-wide' : '');
       x.href = XC_JOIN + encodeURIComponent(ip); x.target = '_blank'; x.rel = 'noopener';
       x.title = tx('xcT');
       x.innerHTML = '<img class="bt-xc-logo" src="https://mmb.boost-top.com/logo.png" alt="X CLIENT" width="18" height="18">' + '<span class="bt-xc-t"></span>';
-      var inTable = !!a.closest('.boost-server-connect, td');
+      var inTable = it[3];
       if (inTable) { x.className += ' bt-xc-ico'; x.removeChild(x.querySelector('.bt-xc-t')); }   /* jadvalda - faqat belgi (joy kam) */
       else x.querySelector('.bt-xc-t').textContent = wide ? tx('xc') : 'X CLIENT';
       a.parentNode.insertBefore(x, a.nextSibling);
@@ -176,17 +182,42 @@
     busy = false;
     if (pending) { pending = false; setTimeout(run, 300); }
   }
-  var t = null;
-  function later() { if (t) return; t = setTimeout(function () { t = null; run(); }, 400); }
+  /* o'zgargan joylarnigina tekshiramiz (butun sahifani har soniyada aylanib chiqish telefonni sekinlashtirardi) */
+  var roots = [], full = false, t = null;
+  function runPart() {
+    t = null;
+    if (full || roots.length > 40) { roots = []; full = false; run(); return; }
+    var list = roots; roots = [];
+    try {
+      var imgs = false;
+      list.forEach(function (r) {
+        if (!r.isConnected) return;
+        var q = r.parentNode && r.parentNode.nodeType === 1 ? r.parentNode : r;   /* qo'shilgan elementning o'zi ham tekshirilsin */
+        walk(r); fixTitles(q); addXc(q); addAlt(q);
+        if (!imgs && (r.nodeName === 'IMG' || r.querySelector('img'))) imgs = true;
+      });
+      if (imgs) { retryNoimg(); fixMapTiles(); }
+      fixFreeSlots();
+    } catch (e) {}
+  }
+  function later(r) {
+    if (r) { if (roots.indexOf(r) < 0) roots.push(r); } else full = true;
+    if (!t) t = setTimeout(runPart, 400);
+  }
+  var SKIPM = '.bt-xc, .bt-clock, .bt-globe, .bt-globe-label, .boost-ticker-track, #btlTop, .btr-sring, .btr-sring-in, .btr-sring-pct';
   function start() {
     run();
     [800, 2000, 4500].forEach(function (d) { setTimeout(run, d); });
     try {
       new MutationObserver(function (ms) {
         for (var i = 0; i < ms.length; i++) {
-          var n = ms[i].target; if (n && n.nodeType === 3) n = n.parentNode;
-          if (n && n.closest && n.closest('.bt-xc, .bt-clock, .bt-globe, .bt-globe-label, .boost-ticker-track')) continue;   /* soat va globus har soniyada o'zgaradi */
-          later(); return;
+          var m = ms[i], n = m.target; if (n && n.nodeType === 3) n = n.parentNode;
+          if (!n || !n.closest || n.closest(SKIPM)) continue;   /* soat, globus, lenta har soniyada o'zgaradi */
+          if (m.type === 'characterData') { later(n); continue; }
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var a = m.addedNodes[j]; if (a.nodeType === 3) a = a.parentNode;
+            if (a && a.nodeType === 1 && !SKIP[a.nodeName]) later(a);
+          }
         }
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}

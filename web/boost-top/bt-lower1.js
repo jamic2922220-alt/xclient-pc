@@ -51,15 +51,15 @@
   st.textContent = '[data-btn]{font-size:0!important}[data-btn]>*{display:none!important}[data-btn]::before{content:attr(data-btn);font-size:var(--btn-fs,inherit)}';
   (document.head || document.documentElement).appendChild(st);
   function apply() {
+    /* avval o'qish, keyin yozish: har nomda sahifa qayta hisoblanmasin */
+    var todo = [];
     document.querySelectorAll('td.boost-server-name a[href*="/servers/"], a.btx-pod-name, a.boost-side-item[href*="/servers/"] .boost-side-item-name').forEach(function (a) {
       var link = a.closest('a[href*="/servers/"]') || a, n = ORIG[ipOf(link)];
       if (!n || a.getAttribute('data-btn') === n) return;
       if (a.querySelector('[data-btn]')) return;
-      var fs = getComputedStyle(a).fontSize;
-      a.style.setProperty('--btn-fs', fs);
-      a.setAttribute('data-btn', n);
-      a.title = n;
+      todo.push([a, n, getComputedStyle(a).fontSize]);
     });
+    todo.forEach(function (t) { var a = t[0]; a.style.setProperty('--btn-fs', t[2]); a.setAttribute('data-btn', t[1]); a.title = t[1]; });
   }
   grab();
   function run() { grab(); apply(); }
@@ -221,7 +221,8 @@
     window.addEventListener('resize', function () { clearTimeout(loop.t); loop.t = setTimeout(loop, 300); });
   }
   /* aylanib turadigan lenta: guruhning nusxasi yoniga qo'yiladi va ikkalasi to'xtovsiz chapga suriladi */
-  function loop() {
+  function loop() { if (loop.raf) return; loop.raf = (window.requestAnimationFrame || setTimeout)(function () { loop.raf = 0; loopNow(); }); }
+  function loopNow() {
     if (!run || !grp) return;
     grp.style.minWidth = vp.clientWidth + 'px';
     var old = run.querySelector('.btl-grp-c'); if (old) run.removeChild(old);
@@ -358,7 +359,7 @@
 /* Sahifa foni: chetdagi bo'sh joy kengligini o'lchab, --sw ga yozadi */
 (function () {
   var h = document.documentElement;
-  function m() { var c = document.querySelector('.tm-container') || document.querySelector('.uk-container'); if (!c) return; var l = c.getBoundingClientRect().left; h.style.setProperty('--sw', Math.max(0, Math.round(l)) + 'px'); h.classList.toggle('btf-on', l >= 110); }
+  function m() { var c = document.querySelector('.tm-container') || document.querySelector('.uk-container'); if (!c) return; var l = c.getBoundingClientRect().left, v = Math.max(0, Math.round(l)) + 'px'; if (h.style.getPropertyValue('--sw') !== v) h.style.setProperty('--sw', v); if (h.classList.contains('btf-on') !== (l >= 110)) h.classList.toggle('btf-on', l >= 110); }   /* o'zgarmasa yozilmaydi: aks holda butun sahifa uslubi qayta hisoblanadi */
   m(); window.addEventListener('resize', m); document.addEventListener('DOMContentLoaded', m); setTimeout(m, 1500);
 })();
 
@@ -450,3 +451,27 @@
  if(u&&!/noimage/i.test(u[1]))m.style.setProperty('--bth-map','url("'+u[1]+'")');else if(window.btMapPh){var mp=document.querySelector('.boost-server-map-card .boost-server-map-name, .boost-server-map-card [class*=map-name]');m.style.setProperty('--bth-map','url("'+window.btMapPh(mp?mp.textContent:'')+'")')}
  var hh=r.getBoundingClientRect().bottom-m.getBoundingClientRect().top;if(hh>40)m.style.setProperty('--bth-h',Math.round(hh)+'px')}
  document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);window.addEventListener('resize',run);var k=0,iv=setInterval(function(){run();if(++k>8)clearInterval(iv)},800)})();
+
+/* === Telefon tezligi: protsessorni har kadrda band qiladigan "porlash" animatsiyalari o'chiriladi.
+   Faqat transform/opacity (videokarta bajaradigan) animatsiyalar qoladi: lenta harakati, LIVE nuqtasi. === */
+(function () {
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 1024px), (pointer: coarse), (prefers-reduced-motion: reduce)') : null;
+  var weak = !!(mq && mq.matches);
+  if (!weak || !document.getAnimations) return;
+  document.documentElement.classList.add('btq-lite');
+  var OK = { transform: 1, opacity: 1, rotate: 1, scale: 1, translate: 1, offset: 1, easing: 1, composite: 1, computedOffset: 1 };
+  function cut() {
+    try {
+      document.getAnimations().forEach(function (a) {
+        if (a.playState !== 'running' || !a.effect || !a.effect.getKeyframes) return;
+        var t = a.effect.target; if (t && t.closest && t.closest('#boostCurtain, .bt-curtain')) return;
+        var kf = a.effect.getKeyframes(), heavy = false, props = 0, META = { offset: 1, easing: 1, composite: 1, computedOffset: 1 };
+        kf.forEach(function (k) { for (var p in k) { if (META[p]) continue; props++; if (!OK[p]) heavy = true; } });
+        if (!props) heavy = true;   /* xususiyatsiz (masalan @property aylanishi) */
+        if (heavy) a.cancel();
+      });
+    } catch (e) {}
+  }
+  [1200, 3000, 6000, 12000].forEach(function (d) { setTimeout(cut, d); });
+  window.addEventListener('load', cut);
+})();
