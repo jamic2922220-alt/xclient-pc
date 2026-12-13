@@ -1,0 +1,13 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker{background:#0d0f14!important;border:0!important;border-bottom:2px solid var(--boost-accent)!important;border-radius:0!important;color:#e5e7eb}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-strip>*{padding:0 18px;border-right:1px solid rgba(255,255,255,.08);height:52px;display:inline-flex;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-live{margin-left:14px;padding:6px 12px!important;height:auto!important;border-radius:999px;background:var(--boost-accent);color:#fff;border-right:0!important;margin-right:4px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k b{color:#fff}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k1 b{color:#22c55e}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k span{color:#8b93a3}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top em{color:var(--bt-accent-light)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-nm{color:#fff!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top small{color:#8b93a3}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-pl{color:#22c55e}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-tl{margin-left:14px;background:rgba(255,255,255,.08);color:#f5b301}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .boost-ticker-name,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .btr-tk-pl{color:#fff!important}

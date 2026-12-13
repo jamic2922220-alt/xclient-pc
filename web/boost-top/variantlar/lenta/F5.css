@@ -1,0 +1,13 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker{background:var(--boost-surface)!important;border:1px solid var(--boost-line)!important;border-radius:16px!important;color:var(--boost-text)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-strip{align-self:stretch}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-strip>*{padding:0 16px;align-self:stretch;display:inline-flex;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-live{background:#ef4444;color:#fff;border-radius:15px 0 0 15px;padding:0 16px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:3px!important;border-right:1px solid var(--boost-line)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k b{font-size:18px;color:var(--boost-text)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k span{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top{background:linear-gradient(90deg,#f5b301,#ffcf4d);color:#2a1c00;gap:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top em,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-nm,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top small,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-pl{color:#2a1c00!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top svg path{fill:#2a1c00}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-tl{margin-left:14px;background:var(--boost-accent);color:var(--bt-on-accent,#fff)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip{background:var(--boost-surface-soft)!important;border:1px solid var(--boost-line)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker{min-height:58px}

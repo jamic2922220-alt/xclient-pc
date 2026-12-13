@@ -1,0 +1,14 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker{background:color-mix(in srgb,var(--boost-surface) 85%,transparent)!important;border:1px solid var(--boost-line)!important;border-radius:16px!important;color:var(--boost-text);backdrop-filter:blur(10px)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-strip{gap:22px;padding:0 18px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-live{color:#ef4444;padding:6px 10px;border-radius:8px;background:rgba(239,68,68,.12)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k b{color:var(--boost-text)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k1 b{color:var(--boost-accent)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k span{color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top{padding:6px 12px 6px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(245,179,1,.16),transparent);border-left:3px solid #f5b301}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top em{color:#b7860b}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-nm{color:var(--boost-text)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top small{color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-pl{color:var(--boost-accent)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-tl{background:var(--boost-accent);color:var(--bt-on-accent,#fff)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip{background:var(--boost-surface-soft)!important;border:1px solid var(--boost-line)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .boost-ticker-track{padding-left:8px}

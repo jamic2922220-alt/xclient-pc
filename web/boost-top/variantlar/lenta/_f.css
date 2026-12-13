@@ -1,0 +1,24 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker{display:flex!important;align-items:center;gap:0;height:auto!important;min-height:52px;padding:0!important;overflow-x:auto!important;overflow-y:hidden;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker::-webkit-scrollbar{display:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker::before,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker::after{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-strip{display:flex;align-items:center;flex:none;white-space:nowrap}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-live{display:inline-flex;align-items:center;gap:7px;font:800 13px/1 'Russo One',sans-serif;letter-spacing:.06em}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-live::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:btlLv 1.4s infinite}
+@keyframes btlLv{50%{opacity:.25}}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k{display:inline-flex;align-items:baseline;gap:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k b{font:400 19px/1 'Russo One',sans-serif}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-k span{font-size:13px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top{display:inline-flex;align-items:center;gap:10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top em{font-style:normal;font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-nm{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;text-decoration:none!important;max-width:340px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-nm span{overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-top small{font:600 12px/1 'JetBrains Mono',monospace}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-pl{font:400 18px/1 'Russo One',sans-serif}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-pl i{font-style:normal;font-size:13px;opacity:.6}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .btl-b-tl{flex:none;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;padding:5px 8px;border-radius:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker .boost-ticker-track{flex:none;display:flex!important;gap:8px;align-items:center;transform:none!important;animation:none!important;padding-right:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip{display:flex!important;align-items:center;gap:8px;height:38px!important;padding:0 12px 0 3px!important;border-radius:9px!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .btr-tk-map{width:32px!important;height:32px!important;border-radius:7px!important;font-size:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .btr-tk-map em,html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .boost-ticker-pill{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .btr-tk-tx{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btl-lenta body #boostServiceTicker a.boost-ticker-chip .btr-tk-pb{width:50px!important}

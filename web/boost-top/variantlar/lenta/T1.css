@@ -1,0 +1,9 @@
+/* T1 Yorliqli: chapda "В ТОПЕ" yorlig'i, chiplar ixcham */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker{position:relative;display:flex;align-items:center;height:64px!important;padding:0 14px 0 132px!important;border-radius:16px!important;background:var(--boost-surface)!important;border:1px solid var(--boost-line)!important;overflow:hidden;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker::before{content:"В ТОПЕ";position:absolute;left:0;top:0;bottom:0;width:116px;display:flex;align-items:center;justify-content:center;font:400 15px/1 'Russo One',sans-serif;letter-spacing:.06em;color:var(--bt-on-accent,#fff);background:linear-gradient(135deg,var(--bt-accent-light),var(--boost-accent));clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker .boost-ticker-track{display:flex;gap:10px;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker a.boost-ticker-chip{display:flex!important;align-items:center;gap:10px;height:46px;padding:0 14px 0 4px!important;border-radius:12px!important;background:var(--boost-surface-soft)!important;border:1px solid var(--boost-line)!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker a.boost-ticker-chip .btr-tk-map{width:38px!important;height:38px!important;border-radius:10px!important;font-size:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker a.boost-ticker-chip .btr-tk-map em{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker a.boost-ticker-chip .boost-ticker-pill{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body #boostServiceTicker{-webkit-mask-image:none!important;mask-image:none!important}
