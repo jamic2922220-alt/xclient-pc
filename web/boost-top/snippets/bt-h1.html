@@ -1,0 +1,25 @@
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/russoone/v18/Z9XUDmZRWg6M1LvRYsHOy8mJrrg.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/russoone/v18/Z9XUDmZRWg6M1LvRYsHOz8mJ.woff2">
+<script>/* bt-h1: bosh sahifa sarlavhasini darrov ko'rsatish (bt-dplus keyin o'zinikini qo'yadi). <head> ichiga qo'yiladi */
+(function(){ var mo;try{ document.fonts.load('36px "Russo One"','\u041b\u0443\u0447Counter')}catch(e){ }function go(){ try{
+var h=document.querySelector('.boost-hero'),tb=document.getElementById('all_servers');
+if(!h||!tb)return;mo&&mo.disconnect();mo=null;if(document.querySelector('.bt-top'))return;
+var L={ ru:['Мониторинг и продвижение серверов CS','Лучшие серверы<br><em>Counter-Strike 1.6</em>','Сервер, IP или карта','Найти сервер','Узбекистан'],
+uz:['CS serverlar monitoringi va reklamasi','Eng yaxshi<br>Counter-Strike 1.6 serverlari','Server, IP yoki xarita','Server topish',"O'zbekiston"],
+en:['CS server monitoring &amp; promotion','Best<br><em>Counter-Strike 1.6 servers</em>','Server, IP or map','Find server','Uzbekistan']};
+var l='ru';try{ l=localStorage.getItem('boost_lang')||'ru'}catch(e){ }var t=L[l]||L.ru;
+var q=['de_dust2','CSDM','Zombie','FREE VIP','UZ'],b='';
+for(var i=0;i<q.length;i++)b+='<button type="button" data-q="'+q[i]+'" aria-pressed="false">'+(q[i]=='UZ'?t[4]:q[i])+'</button>';
+var d=document.createElement('div');d.className='bt-top';
+d.innerHTML='<section class="bt-hero"><span class="bt-hero-tag">'+t[0]+'</span><h1>'+t[1]+'</h1>'+
+'<form class="bt-search" role="search"><label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">'+t[2]+'</span>'+
+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'+
+'<input type="search" placeholder="'+t[2]+'" autocomplete="off"></label><button type="submit">'+t[3]+'</button></form>'+
+'<div class="bt-quick">'+b+'</div></section>'+
+'<article class="bt-globe"><div class="bt-globe-head"><span class="bt-live">&nbsp;</span></div><div class="bt-globe-stage"><canvas></canvas><div class="bt-globe-label"></div></div><div class="bt-globe-ticker"><div class="bt-globe-track"><div>&nbsp;</div></div></div></article>';
+var H=d.querySelector('h1'),F='36px "Russo One"',X=H.textContent;
+try{ if(!document.fonts.check(F,X)){ H.style.visibility='hidden';var sh=function(){ H.style.visibility=''};document.fonts.load(F,X).then(sh,sh);setTimeout(sh,1500)}}catch(e){ }
+h.parentNode.insertBefore(d,h);
+document.documentElement.classList.add('bt-d','btr-home');h.classList.add('bt-hero-ready');
+}catch(e){ }}
+try{ mo=new MutationObserver(go);mo.observe(document.documentElement,{ childList:true,subtree:true});document.addEventListener('DOMContentLoaded',function(){ mo&&mo.disconnect();go()})}catch(e){ }})();</script>

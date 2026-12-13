@@ -796,3 +796,18 @@ html:is(#l1,html):is(#l2,html):is(#l3,html).btl-top-on body #btlTop .btl-line i{
 @keyframes btqShow{to{visibility:visible}}
 @media (min-width:1025px) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):is(:not(.btr-side),:not(.btq-fonts)) body .boost-home-layout{visibility:hidden;animation:btqShow 0s 4s forwards}}
 @media (min-width:1025px) and (prefers-reduced-motion:no-preference){html:is(#q1,html):is(#q2,html):is(#q3,html):not(.btr-home) body .bt-top .bt-globe{visibility:hidden;animation:btqShow 0s 4s forwards}}
+
+/* === Yumshoq loader (parda): eshiklar ochilmaydi, logotip mayin chiqadi va hammasi silliq eriydi === */
+html:is(#q1,html):is(#q2,html) .bt-curtain::before{content:"";position:absolute;left:50%;top:50%;width:min(70vmin,520px);height:min(70vmin,520px);margin:calc(min(70vmin,520px)/-2) 0 0 calc(min(70vmin,520px)/-2);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--boost-accent,#2563eb) 30%,transparent),transparent);z-index:1;pointer-events:none;animation:btcBreath 2.4s ease-in-out infinite;transition:opacity .5s ease}
+html:is(#q1,html):is(#q2,html) .bt-curtain-half{background:#0b1120;transition:opacity .6s ease}
+html:is(#q1,html):is(#q2,html) .bt-curtain-brand,html:is(#q1,html):is(#q2,html) .bt-curtain-acc,html:is(#q1,html):is(#q2,html) .bt-curtain-tag{position:relative;z-index:2}
+html:is(#q1,html):is(#q2,html) .bt-curtain-tag{position:absolute}
+html:is(#q1,html):is(#q2,html) .bt-curtain-l .bt-curtain-brand{animation:btcInL .7s cubic-bezier(.22,1,.36,1) both}
+html:is(#q1,html):is(#q2,html) .bt-curtain-r>*{animation:btcInR .7s cubic-bezier(.22,1,.36,1) .08s both}
+html:is(#q1,html):is(#q2,html) .bt-curtain-line{display:none}
+html:is(#q1,html):is(#q2,html) .bt-curtain--open::before{opacity:0}
+html:is(#q1,html):is(#q2,html) .bt-curtain--open :is(.bt-curtain-l,.bt-curtain-r){transform:none;opacity:0}
+@keyframes btcBreath{0%,100%{transform:scale(.85);opacity:.55}50%{transform:scale(1.05);opacity:1}}
+@keyframes btcInL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes btcInR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html:is(#q1,html):is(#q2,html) .bt-curtain::before,html:is(#q1,html):is(#q2,html) .bt-curtain-l .bt-curtain-brand,html:is(#q1,html):is(#q2,html) .bt-curtain-r>*{animation:none}html:is(#q1,html):is(#q2,html) .bt-curtain--open :is(.bt-curtain-l,.bt-curtain-r){transform:none}}
