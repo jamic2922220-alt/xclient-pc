@@ -3,3 +3,5 @@ window.MAPIMG=function(m){return ['de_dust2','de_dust2_2x2','de_inferno_2x2','de
 window.TOTAL=SV.reduce(function(a,s){return a+s.on},0);window.SLOTS=SV.reduce(function(a,s){return a+s.max},0);
 window.FLAG=function(c){return '<img class="fl" src="img/'+c+'.gif" alt="'+c+'">'};
 window.ESC=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+window.CN={uz:'Узбекистан',de:'Германия',pl:'Польша',ua:'Украина',ru:'Россия',bg:'Болгария',kg:'Кыргызстан'};
+window.CC=(function(){var c={};SV.forEach(function(s){c[s.cc]=c[s.cc]||{p:0,s:0};c[s.cc].p+=s.on;c[s.cc].s++});return Object.keys(c).map(function(k){return {cc:k,p:c[k].p,s:c[k].s}}).sort(function(a,b){return b.p-a.p})})();

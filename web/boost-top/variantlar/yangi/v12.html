@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>12</title><style>
+:root{--bg:#0f1115;--sf:#171a21;--sf2:#1f232c;--line:#2a2f3a;--tx:#f3f4f6;--mu:#9ca3af;--ac:#eab308}
+body{background:var(--bg);color:var(--tx)}
+header .wrap{display:flex;align-items:center;gap:28px;height:70px}header .sp{flex:1}
+.box{display:grid;grid-template-columns:420px 1fr;background:var(--sf);border:1px solid var(--line);border-radius:24px;overflow:hidden;margin:10px 0 40px}
+.lf{padding:28px;background:radial-gradient(400px 400px at 50% 60%,rgba(234,179,8,.12),transparent 70%);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;text-align:center}
+.lf h1{font:400 30px/1.08 'Russo One';margin:0 0 6px}.lf p{color:var(--mu);margin:0 0 14px}
+.lf .gl{width:340px;height:340px;max-width:100%;background:url(img/globe_dark_c.png) center/contain no-repeat;filter:hue-rotate(195deg) saturate(1.6)}
+.lf .tot{display:flex;gap:26px;margin-top:16px}.lf .tot b{font:400 28px 'Russo One';display:block;color:var(--ac)}.lf .tot span{font-size:12px;color:var(--mu)}
+.rt{padding:22px;min-width:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}.tabs b{flex:none;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--sf2);border:1px solid var(--line);font-weight:600}.tabs b em{font:600 12px 'JetBrains Mono';font-style:normal;color:var(--mu)}.tabs b.on{background:var(--ac);color:#111;border-color:var(--ac)}.tabs b.on em{color:#111}
+.q{height:46px;border-radius:12px;background:var(--sf2);border:1px solid var(--line);display:flex;align-items:center;padding:0 14px;color:var(--mu);margin-bottom:12px}
+.s{display:grid;grid-template-columns:64px 1fr 120px 100px;gap:12px;align-items:center;padding:10px;border-radius:12px}.s:nth-child(odd){background:var(--sf2)}
+.s img{width:64px;height:42px;border-radius:8px;object-fit:cover}.s b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s small{color:var(--mu);font:12px 'JetBrains Mono'}.s .p{font:600 13px 'JetBrains Mono'}.s .p .bar{margin-top:5px}.s .p .bar i{background:var(--ac)}.s a{height:36px;border-radius:10px;background:var(--ac);color:#111;display:grid;place-items:center;font-weight:700}
+.btn{height:40px;padding:0 18px;border-radius:12px;background:var(--ac);color:#111;font-weight:700;display:inline-flex;align-items:center}
+@media(max-width:900px){.box{grid-template-columns:1fr}.lf{border-right:0;border-bottom:1px solid var(--line)}.lf .gl{width:260px;height:260px}.s{grid-template-columns:52px 1fr 80px}.s .p{display:none}.s img{width:52px}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn">Добавить сервер</a></div></header>
+<div class="wrap"><div class="box"><div class="lf"><h1>Серверы CS 1.6<br>по странам</h1><p>Выбери страну — увидишь её серверы</p><div class="gl"></div><div class="tot" id="tt"></div></div>
+<div class="rt"><div class="tabs" id="tb"></div><div class="q">⌕ Поиск по серверам Узбекистана</div><div id="l"></div></div></div></div>
+<script>
+document.getElementById('tt').innerHTML='<div><b>'+TOTAL+'</b><span>онлайн</span></div><div><b>'+SV.length+'</b><span>серверов</span></div><div><b>'+CC.length+'</b><span>стран</span></div>';
+document.getElementById('tb').innerHTML=CC.map(function(c,i){return '<b class="'+(c.cc==='uz'?'on':'')+'">'+FLAG(c.cc)+(CN[c.cc]||c.cc)+'<em>'+c.p+'</em></b>'}).join('');
+document.getElementById('l').innerHTML=SV.filter(function(s){return s.cc==='uz'}).slice(0,8).map(function(s){return '<div class="s"><img src="'+MAPIMG(s.map)+'"><div style="min-width:0"><b>'+ESC(s.name)+'</b><small>'+s.ip+' · '+s.map+'</small></div><div class="p">'+s.on+'/'+s.max+'<div class="bar"><i style="width:'+Math.round(100*s.on/s.max)+'%"></i></div></div><a>Играть</a></div>'}).join('');
+</script></body></html>

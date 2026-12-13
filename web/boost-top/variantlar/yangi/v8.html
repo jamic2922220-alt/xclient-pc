@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>8</title><style>
+:root{--bg:#03060d;--sf:#0d1424;--line:#1c2742;--tx:#f1f5fb;--mu:#94a0b8;--ac:#3b82f6}
+body{background:var(--bg);color:var(--tx)}
+.hero{position:relative;overflow:hidden;height:640px;background:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 85% 45%,#fffa,transparent),radial-gradient(1px 1px at 55% 35%,#fff7,transparent),radial-gradient(1px 1px at 20% 45%,#fff9,transparent),radial-gradient(1200px 400px at 50% 100%,#1d3a7a66,transparent),var(--bg)}
+.hero .gl{position:absolute;left:50%;bottom:-760px;width:1100px;height:1100px;transform:translateX(-50%);background:url(img/globe_dark_c.png) center/contain no-repeat;filter:drop-shadow(0 -20px 80px rgba(59,130,246,.55))}
+header{position:relative;z-index:2}header .wrap{display:flex;align-items:center;gap:28px;height:70px}header .sp{flex:1}
+.t{position:relative;z-index:2;text-align:center;padding-top:60px}.t h1{font:400 clamp(36px,5.6vw,76px)/1 'Russo One';margin:0 0 14px;text-shadow:0 6px 30px rgba(0,0,0,.6)}.t h1 em{font-style:normal;color:var(--ac)}
+.t p{color:var(--mu);font-size:17px;margin:0 0 26px}
+.q{max-width:620px;margin:0 auto;height:58px;border-radius:99px;background:rgba(13,20,36,.8);border:1px solid var(--line);backdrop-filter:blur(10px);display:flex;align-items:center;padding:0 7px 0 24px;color:var(--mu);font-size:15px}.q b{margin-left:auto;background:var(--ac);color:#fff;height:44px;padding:0 24px;border-radius:99px;display:grid;place-items:center}
+.ks{display:flex;justify-content:center;gap:44px;margin-top:30px}.ks b{font:400 32px 'Russo One';display:block}.ks span{color:var(--mu);font-size:13px}
+.list{position:relative;z-index:3;margin-top:-30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:40px}
+.c{background:var(--sf);border:1px solid var(--line);border-radius:18px;overflow:hidden}.c .im{height:96px;background-size:cover;background-position:center;position:relative}.c .im b{position:absolute;right:10px;top:10px;background:#16a34a;color:#fff;font:700 12px 'JetBrains Mono';padding:3px 8px;border-radius:6px}
+.c .bd{padding:12px 14px;display:flex;align-items:center;gap:10px}.c .bd div{flex:1;min-width:0}.c .bd strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c .bd small{color:var(--mu);font:12px 'JetBrains Mono'}.c .bd a{height:34px;padding:0 14px;border-radius:9px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:600}
+.btn{height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center}
+@media(max-width:800px){.hero{height:620px}.hero .gl{width:700px;height:700px;bottom:-430px}.list{grid-template-columns:1fr}.ks{gap:22px}}
+</style></head><body>
+<section class="hero"><div class="gl"></div><header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn">Добавить сервер</a></div></header>
+<div class="wrap t"><h1>Серверы CS 1.6<br><em>со всего мира</em></h1><p>Узбекистан, Германия, Польша, Украина и другие — в одном мониторинге</p><div class="q">⌕ Сервер, IP или карта<b>Найти</b></div><div class="ks" id="k"></div></div></section>
+<div class="wrap list" id="l"></div>
+<script>
+document.getElementById('k').innerHTML='<div><b>'+TOTAL+'</b><span>онлайн</span></div><div><b>'+SV.length+'</b><span>серверов</span></div><div><b>'+CC.length+'</b><span>стран</span></div>';
+document.getElementById('l').innerHTML=SV.slice(0,6).map(function(s){return '<div class="c"><div class="im" style="background-image:linear-gradient(180deg,transparent,rgba(13,20,36,.9)),url('+MAPIMG(s.map)+')"><b>'+s.on+'/'+s.max+'</b></div><div class="bd"><div><strong>'+ESC(s.name)+'</strong><small>'+FLAG(s.cc)+' '+s.map+'</small></div><a>Играть</a></div></div>'}).join('');
+</script></body></html>

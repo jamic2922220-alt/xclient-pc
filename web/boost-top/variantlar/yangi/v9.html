@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>9</title><style>
+:root{--bg:#050a12;--sf:#0b1320;--line:#18263a;--tx:#dfe8f5;--mu:#7f8fa8;--ac:#22c55e}
+body{background:var(--bg) linear-gradient(rgba(34,197,94,.04) 1px,transparent 1px) 0 0/100% 32px;color:var(--tx)}
+header .wrap{display:flex;align-items:center;gap:28px;height:64px;border-bottom:1px solid var(--line)}header .sp{flex:1}
+.top{display:flex;align-items:center;gap:16px;padding:18px 0}.top h1{font:400 24px 'Russo One';margin:0;flex:1}.top .live{font:600 12px 'JetBrains Mono';color:var(--ac);letter-spacing:.12em}
+.q{flex:0 1 420px;height:44px;border:1px solid var(--line);background:var(--sf);display:flex;align-items:center;padding:0 14px;color:var(--mu);border-radius:8px}
+.g>*{min-width:0}.g{display:grid;grid-template-columns:300px 1fr 320px;gap:14px;padding-bottom:30px}
+.p{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px;position:relative}
+.p h4{margin:0 0 12px;font:600 11px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between}.p h4 i{color:var(--ac);font-style:normal}
+.ctr{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:560px;overflow:hidden}
+.ctr .gl{width:460px;height:460px;max-width:100%;background:url(img/globe_dark_c.png) center/contain no-repeat;position:relative}
+.ctr .gl::after{content:"";position:absolute;inset:-14px;border:1px dashed rgba(34,197,94,.3);border-radius:50%}
+.ctr .rd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:18px}.ctr .rd div{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}.ctr .rd b{font:400 26px 'Russo One';display:block;color:var(--ac)}.ctr .rd span{font-size:12px;color:var(--mu)}
+.f{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.f:last-child{border:0}.f i{width:8px;height:8px;border-radius:50%;background:var(--ac);margin-top:6px;flex:none;box-shadow:0 0 8px var(--ac)}.f small{display:block;color:var(--mu);font:11px 'JetBrains Mono'}
+.cc{display:flex;align-items:center;gap:8px;margin:8px 0}.cc span{width:96px;font-size:13px}.cc .bar{flex:1}.cc em{font:12px 'JetBrains Mono';font-style:normal;width:28px;text-align:right;color:var(--mu)}
+.s{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.s:last-child{border:0}.s .n{font:700 12px 'JetBrains Mono';color:var(--mu);width:20px}.s div{flex:1;min-width:0}.s b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s small{color:var(--mu);font:11px 'JetBrains Mono'}.s a{font:700 11px 'JetBrains Mono';border:1px solid var(--ac);color:var(--ac);padding:5px 8px;border-radius:6px}
+.btn{height:38px;padding:0 16px;border-radius:8px;background:var(--ac);color:#04140a;font-weight:700;display:inline-flex;align-items:center}
+@media(max-width:1000px){.g{grid-template-columns:1fr}.ctr{min-height:0;order:-1}.ctr .gl{width:300px;height:300px}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn">+ Сервер</a></div></header>
+<div class="wrap"><div class="top"><h1>Центр мониторинга CS 1.6</h1><span class="live">● LIVE</span><div class="q">⌕ Сервер, IP или карта</div></div>
+<div class="g"><div><div class="p"><h4>Живая лента<i>● LIVE</i></h4><div id="fd"></div></div><div class="p" style="margin-top:14px"><h4>Страны</h4><div id="cc"></div></div></div>
+<div class="p ctr"><div class="gl"></div><div class="rd" id="rd"></div></div>
+<div class="p"><h4>Топ серверов<i>онлайн</i></h4><div id="tp"></div></div></div></div>
+<script>
+var ev=['зашёл на','набрал 30 фрагов на','добавлен в мониторинг:','купил TOP для','зашёл на','поднялся на 2 место:'];
+document.getElementById('fd').innerHTML=SV.slice(0,7).map(function(s,i){return '<div class="f"><i></i><div>Игрок '+ev[i%6]+' <b>'+ESC(s.name.slice(0,22))+'</b><small>'+(i*2+1)+' мин назад</small></div></div>'}).join('');
+var mx=CC[0].p;document.getElementById('cc').innerHTML=CC.slice(0,6).map(function(c){return '<div class="cc">'+FLAG(c.cc)+'<span>'+(CN[c.cc]||c.cc)+'</span><div class="bar"><i style="width:'+Math.max(4,100*c.p/mx)+'%"></i></div><em>'+c.p+'</em></div>'}).join('');
+document.getElementById('rd').innerHTML='<div><b>'+TOTAL+'</b><span>игроков</span></div><div><b>'+SV.length+'</b><span>серверов</span></div><div><b>'+Math.round(100*TOTAL/SLOTS)+'%</b><span>заполненность</span></div>';
+document.getElementById('tp').innerHTML=SV.slice(0,10).map(function(s,i){return '<div class="s"><span class="n">'+(i+1)+'</span><div><b>'+ESC(s.name)+'</b><small>'+FLAG(s.cc)+' '+s.on+'/'+s.max+' · '+s.map+'</small></div><a>PLAY</a></div>'}).join('');
+</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="logo.js"></script><title>10</title><style>
+:root{--bg:#f6f8fc;--sf:#fff;--line:#e2e8f2;--tx:#0b1324;--mu:#5d6b82;--ac:#2563eb}
+body{background:var(--bg);color:var(--tx)}
+header .wrap{display:flex;align-items:center;gap:28px;height:72px}header .sp{flex:1}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:20px 0 30px}
+.l small{font:600 12px 'JetBrains Mono';letter-spacing:.16em;color:var(--ac)}.l h1{font:400 clamp(36px,4.8vw,64px)/1.02 'Russo One';margin:14px 0 16px}.l h1 em{font-style:normal;color:var(--ac)}
+.l p{color:var(--mu);font-size:17px;max-width:500px;margin:0 0 24px}
+.q{height:58px;border-radius:16px;background:var(--sf);border:1px solid var(--line);box-shadow:0 14px 40px -20px rgba(37,99,235,.35);display:flex;align-items:center;padding:0 8px 0 20px;color:var(--mu);max-width:540px}.q b{margin-left:auto;background:var(--ac);color:#fff;height:44px;padding:0 22px;border-radius:11px;display:grid;place-items:center}
+.tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.tags b{padding:7px 13px;border-radius:99px;background:var(--sf);border:1px solid var(--line);font-weight:600;font-size:13px}
+.r{position:relative;height:540px}.r .gl{position:absolute;right:30px;top:20px;width:500px;height:500px;max-width:100%;background:url(img/globe_light_c.png) center/contain no-repeat;filter:drop-shadow(0 30px 50px rgba(37,99,235,.25))}
+.cl{position:absolute;left:0;bottom:20px;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;width:270px;box-shadow:0 20px 50px -20px rgba(11,19,36,.25)}
+.cl h4{margin:0 0 10px;font:600 11px 'JetBrains Mono';letter-spacing:.1em;color:var(--mu)}.cl div{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:500}.cl div em{margin-left:auto;font:600 13px 'JetBrains Mono';font-style:normal;color:var(--ac)}
+.on{position:absolute;right:10px;top:0;background:var(--tx);color:#fff;border-radius:16px;padding:12px 16px}.on b{font:400 30px 'Russo One';display:block}.on span{font-size:12px;opacity:.75}
+.tbl{background:var(--sf);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:40px}
+.tr{display:grid;grid-template-columns:1fr 150px 160px 120px;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}.tr:last-child{border:0}.tr.h{font:600 11px 'JetBrains Mono';letter-spacing:.08em;color:var(--mu);background:#f9fbfe}
+.tr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr small{color:var(--mu);font:12px 'JetBrains Mono'}.tr a{height:36px;border-radius:10px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:600}
+.btn{height:42px;padding:0 18px;border-radius:12px;background:var(--tx);color:#fff;font-weight:600;display:inline-flex;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.r{height:420px}.r .gl{width:340px;height:340px;right:0}.cl{width:220px}.tr{grid-template-columns:1fr 70px}.tr .hm{display:none}}
+</style></head><body>
+<header><div class="wrap"><script>document.write(LOGO+NAV)</script><span class="sp"></span><a class="btn">Добавить сервер</a></div></header>
+<div class="wrap"><section class="hero"><div class="l"><small>МОНИТОРИНГ СЕРВЕРОВ CS 1.6</small><h1>Лучшие серверы<br><em>Counter-Strike 1.6</em></h1><p>Живой онлайн, карты и рейтинг серверов из 6 стран. Выбери и заходи одним кликом.</p><div class="q">⌕ Сервер, IP или карта<b>Найти</b></div><div class="tags"><b>de_dust2</b><b>CSDM</b><b>Zombie</b><b>FREE VIP</b><b>Узбекистан</b></div></div>
+<div class="r"><div class="gl"></div><div class="on"><b id="o"></b><span>игроков онлайн</span></div><div class="cl"><h4>ИГРОКИ ПО СТРАНАМ</h4><div id="cl"></div></div></div></section>
+<div class="tbl" id="t"></div></div>
+<script>
+document.getElementById('o').textContent=TOTAL;
+document.getElementById('cl').outerHTML=CC.slice(0,5).map(function(c){return '<div>'+FLAG(c.cc)+(CN[c.cc]||c.cc)+'<em>'+c.p+'</em></div>'}).join('');
+document.getElementById('t').innerHTML='<div class="tr h"><span>СЕРВЕР</span><span class="hm">КАРТА</span><span class="hm">ИГРОКИ</span><span></span></div>'+SV.slice(0,7).map(function(s){return '<div class="tr"><div style="min-width:0"><b>'+ESC(s.name)+'</b><small>'+FLAG(s.cc)+' '+s.ip+'</small></div><span class="hm">'+s.map+'</span><div class="hm"><small>'+s.on+'/'+s.max+'</small><div class="bar"><i style="width:'+Math.round(100*s.on/s.max)+'%"></i></div></div><a>Играть</a></div>'}).join('');
+</script></body></html>
