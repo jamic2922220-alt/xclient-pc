@@ -8,3 +8,4 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boo
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-state{font-weight:800!important;background:var(--s)!important;color:#fff!important;padding:6px 12px!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{min-width:0}
 @media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{grid-template-columns:1fr}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{flex-direction:row;align-items:center}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title h4{flex-direction:row;font-size:20px!important}}
+@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-priv-badge{transform:none}}

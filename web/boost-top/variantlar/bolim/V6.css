@@ -11,3 +11,4 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boo
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{padding:16px;border:2px solid var(--s);border-radius:0 18px 18px 18px!important;background:color-mix(in srgb,var(--s) 5%,var(--boost-surface,#fff))}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{background:var(--boost-surface,#fff)!important}
 @media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{display:flex!important;justify-content:space-between}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{border-radius:0 0 18px 18px!important;padding:10px}}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-priv-badge-icon{background:rgba(255,255,255,.25)!important;box-shadow:none!important}
