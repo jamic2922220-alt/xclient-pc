@@ -1,0 +1,22 @@
+/* R1 — Jadval qatorlari: har server yupqa qator (#, nom+IP, o'yinchilar, karta, qolgan vaqt, tugmalar) */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{gap:0!important;border:1px solid var(--boost-line,#e5e9f2);border-radius:14px!important;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{display:grid!important;grid-template-columns:52px minmax(0,1.6fr) minmax(0,1.5fr) auto!important;grid-template-areas:"r n s a" "r m s a";align-items:center;gap:2px 18px!important;
+ padding:12px 16px!important;border:0!important;border-radius:0!important;background:var(--boost-surface,#fff)!important;box-shadow:inset 4px 0 0 var(--s)!important;transform:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card+.bts-card{border-top:1px solid var(--boost-line,#e5e9f2)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card:hover{background:color-mix(in srgb,var(--s) 6%,var(--boost-surface,#fff))!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-body{display:contents!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-ring{grid-area:r;width:52px!important;height:52px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-lbl b{font-size:15px!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-lbl small{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-pos{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-top{grid-area:n;flex-wrap:nowrap!important;min-width:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-mid{grid-area:m;margin:0!important;flex-wrap:nowrap!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-svcs,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-trend{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stats{grid-area:s;margin:0!important;flex-wrap:nowrap!important;gap:6px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stat{padding:5px 10px!important;white-space:nowrap}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-graph,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act-l,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-foot{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act{grid-area:a;margin:0!important;padding:0!important;border:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btns{flex-wrap:nowrap!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btn:not(.bts-pri) span,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-share{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-plist{grid-column:1/-1}
+@media(max-width:1000px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{grid-template-columns:52px minmax(0,1fr)!important;grid-template-areas:"r n" "r m" "s s" "a a"}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stats{flex-wrap:wrap!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btns{flex-wrap:wrap!important}}

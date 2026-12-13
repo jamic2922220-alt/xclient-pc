@@ -1,0 +1,16 @@
+/* R3 — Plitkalar: serverlar kvadrat plitka bo'lib yonma-yon turadi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important;gap:14px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:10px!important;padding:22px 18px 18px!important;border-radius:20px!important;
+ border:1px solid color-mix(in srgb,var(--s) 35%,var(--boost-line,#e5e9f2))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--s) 12%,transparent),transparent 45%),var(--boost-surface,#fff)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-ring{width:120px!important;height:120px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-lbl b{font-size:28px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-body{width:100%}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-top,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-mid,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stats{justify-content:center!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-top{flex-direction:column;gap:6px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-name{font-size:18px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-trend,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-graph,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act-l,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-share,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-foot{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act{margin:12px 0 0!important;border-top:1px dashed var(--boost-line,#e5e9f2)!important;padding-top:12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btns{display:grid!important;grid-template-columns:1fr 1fr;width:100%;margin:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-pri{grid-column:1/-1;order:-1;height:46px!important;font-size:15px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bt-xc{grid-column:1/-1;justify-content:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act{margin-left:0!important}
