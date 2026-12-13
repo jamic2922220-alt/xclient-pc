@@ -1,0 +1,32 @@
+/* VARIANT A — "Arena": hero orqasida xarita rasmi, shaffof (glass) bloklar, server qatorlari kartochka */
+html:is(#bt1,html):is(#bt2,html) body .bt-hero{position:relative;overflow:hidden;background:
+  linear-gradient(100deg,rgba(8,12,22,.92) 0%,rgba(8,12,22,.78) 45%,color-mix(in srgb,var(--boost-accent) 45%,transparent) 100%),
+  url(/media/maps/cs16/de_dust2.jpg) center/cover no-repeat !important;border:1px solid color-mix(in srgb,var(--boost-accent) 40%,transparent)!important;
+  box-shadow:0 30px 60px -30px color-mix(in srgb,var(--boost-accent) 60%,transparent)!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero>*{position:relative}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero h1{color:#fff!important;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero h1 em{color:transparent!important;background:linear-gradient(90deg,var(--bt-accent-light),#fff);-webkit-background-clip:text;background-clip:text}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-hero-tag{background:color-mix(in srgb,var(--boost-accent) 25%,transparent)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--boost-accent) 60%,transparent)!important}
+
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search label{background:transparent!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search input::placeholder{color:rgba(255,255,255,.65)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search svg{color:#fff!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search button{background:var(--boost-accent)!important;color:#fff!important;box-shadow:0 8px 24px -6px var(--boost-accent)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-quick button{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(6px)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi b{color:#fff!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi small,html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi em{color:rgba(255,255,255,.7)!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-maps-grid>*{border-radius:14px!important;overflow:hidden;transition:transform .2s}
+html:is(#bt1,html):is(#bt2,html) body .bt-maps-grid>*:hover{transform:translateY(-3px)}
+html:is(#bt1,html):is(#bt2,html) body #all_servers tbody tr{background:var(--boost-surface)!important;border:1px solid var(--boost-line)!important;border-radius:14px!important;overflow:hidden}
+html:is(#bt1,html):is(#bt2,html) body #all_servers tbody tr:hover{border-color:var(--boost-accent)!important;box-shadow:0 0 0 1px var(--boost-accent),0 12px 30px -14px var(--boost-accent)!important}
+html:is(#bt1,html):is(#bt2,html) body #all_servers td.btx-map{background:linear-gradient(90deg,var(--boost-surface) 0%,transparent 60%),var(--btx-map) center/cover!important;min-width:150px}
+html:is(#bt1,html):is(#bt2,html) body #all_servers td.btx-map span{color:#fff!important;text-shadow:0 1px 3px #000}
+/* qidiruv: ramka label'da, input ichida shaffof */
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search label{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;backdrop-filter:blur(8px)}
+
+/* VIP qatori: "Здесь может быть ваш сервер" bo'sh joyni to'ldiradi */
+html:is(#bt1,html):is(#bt2,html) body .tm-top-a .bt-fix-promo-col{flex:1 1 auto!important;width:auto!important;max-width:none!important}
+html:is(#bt1,html):is(#bt2,html) body .tm-top-a .bt-fix-promo-col .top-box{height:100%;display:flex;align-items:center;justify-content:center}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search input{background:transparent!important;border:0!important;box-shadow:none!important;outline:0;color:#fff!important}

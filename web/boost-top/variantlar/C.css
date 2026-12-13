@@ -1,0 +1,37 @@
+/* VARIANT C — "HUD": o'yin interfeysi uslubi, kesilgan burchaklar, aksent ramkalar, monospace yozuvlar */
+html:is(#bt1,html):is(#bt2,html) body .bt-hero{background:
+  linear-gradient(135deg,color-mix(in srgb,var(--boost-accent) 18%,var(--boost-bg)) 0%,var(--boost-bg) 70%)!important;
+  border:1px solid color-mix(in srgb,var(--boost-accent) 55%,transparent)!important;border-radius:0!important;box-shadow:none!important;
+  clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,34px 100%,0 calc(100% - 34px))}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--boost-accent),var(--boost-accent)) left 14px top 14px/22px 2px no-repeat,
+  linear-gradient(var(--boost-accent),var(--boost-accent)) left 14px top 14px/2px 22px no-repeat,
+  linear-gradient(var(--boost-accent),var(--boost-accent)) right 14px bottom 14px/22px 2px no-repeat,
+  linear-gradient(var(--boost-accent),var(--boost-accent)) right 14px bottom 14px/2px 22px no-repeat,
+  radial-gradient(color-mix(in srgb,var(--boost-accent) 22%,transparent) 1px,transparent 1.5px) 0 0/18px 18px}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero{position:relative}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero h1{color:var(--boost-text)!important;text-transform:uppercase}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero h1 em{color:var(--boost-accent)!important;text-shadow:0 0 22px color-mix(in srgb,var(--boost-accent) 60%,transparent)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-hero-tag{background:transparent!important;color:var(--boost-accent)!important;border:1px solid var(--boost-accent)!important;border-radius:0!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search input,html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search button,html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-quick button,html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi{border-radius:0!important}
+
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search label{background:transparent!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search svg{color:var(--boost-accent)!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search button{background:var(--boost-accent)!important;color:var(--bt-on-accent,#fff)!important;text-transform:uppercase;letter-spacing:.06em;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-quick button{background:transparent!important;color:var(--boost-text)!important;border:1px solid var(--boost-line)!important;font-family:'JetBrains Mono',monospace!important;font-size:12px!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-quick button::before{content:"#";color:var(--boost-accent)}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi{background:transparent!important;border:1px solid var(--boost-line)!important;border-left:3px solid var(--boost-accent)!important;box-shadow:none!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi b{color:var(--boost-text)!important;font-family:'JetBrains Mono',monospace!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi small,html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-kpi em{color:var(--boost-muted)!important;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px!important}
+html:is(#bt1,html):is(#bt2,html) body .bt-globe{border-radius:0!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%)}
+html:is(#bt1,html):is(#bt2,html) body .bt-maps-grid>*{border-radius:0!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+html:is(#bt1,html):is(#bt2,html) body #all_servers tbody tr{border-radius:0!important;border:1px solid var(--boost-line)!important;border-left:3px solid transparent!important}
+html:is(#bt1,html):is(#bt2,html) body #all_servers tbody tr:hover{border-left-color:var(--boost-accent)!important;background:color-mix(in srgb,var(--boost-accent) 8%,var(--boost-surface))!important}
+html:is(#bt1,html):is(#bt2,html) body #all_servers .bt-pl{font-family:'JetBrains Mono',monospace}
+/* qidiruv: ramka label'da, input ichida shaffof */
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search label{background:color-mix(in srgb,var(--boost-surface) 80%,transparent)!important;border:1px solid color-mix(in srgb,var(--boost-accent) 45%,transparent)!important;border-radius:0!important;box-shadow:none!important}
+
+/* VIP qatori: "Здесь может быть ваш сервер" bo'sh joyni to'ldiradi */
+html:is(#bt1,html):is(#bt2,html) body .tm-top-a .bt-fix-promo-col{flex:1 1 auto!important;width:auto!important;max-width:none!important}
+html:is(#bt1,html):is(#bt2,html) body .tm-top-a .bt-fix-promo-col .top-box{height:100%;display:flex;align-items:center;justify-content:center}
+html:is(#bt1,html):is(#bt2,html) body .bt-hero .bt-search input{background:transparent!important;border:0!important;box-shadow:none!important;outline:0;color:var(--boost-text)!important}
