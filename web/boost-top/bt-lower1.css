@@ -78,3 +78,45 @@ html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #a
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a{display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;-webkit-line-clamp:unset}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a *{white-space:nowrap!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name .bt-inline-addr *{white-space:nowrap!important}
+/* Популярные карты — olib tashlandi */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .bt-maps{display:none!important}
+/* hero: Сейчас в топе */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .bt-hero .btl-now{margin-top:22px;max-width:640px;padding:16px 16px 12px;border-radius:18px;background:color-mix(in srgb,var(--boost-surface) 72%,transparent);border:1px solid var(--boost-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px -24px rgba(0,0,0,.45)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-h b{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-live{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.12em;color:#22c55e}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:btlP 1.6s infinite}
+@keyframes btlP{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-l{display:grid;gap:8px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-i{display:grid;grid-template-columns:34px minmax(0,1fr) 120px auto;align-items:center;gap:12px;padding:8px 8px 8px 8px;border-radius:12px;background:var(--boost-surface-soft);transition:background .15s}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-i:hover{background:rgba(var(--bt-accent-rgb),.10)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-rk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:400 17px/1 'Russo One',sans-serif;color:#2a1c00;background:linear-gradient(180deg,#ffd34d,#d99a00);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-m2 .btl-rk{color:#1d2430;background:linear-gradient(180deg,#eef2f7,#98a4b6)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-m3 .btl-rk{color:#2a1404;background:linear-gradient(180deg,#f2ac6c,#a65a1e)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-tx{min-width:0;display:flex;flex-direction:column;gap:3px;text-decoration:none!important;color:var(--boost-text)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-mp{font:600 11px/1 'JetBrains Mono',monospace;color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-pl{display:flex;flex-direction:column;gap:5px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-pl strong{font:700 13px/1 'JetBrains Mono',monospace;color:var(--boost-text);text-align:right}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-bar{display:block;height:5px;border-radius:9px;background:rgba(var(--bt-accent-rgb),.15);overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--boost-accent),var(--bt-accent-light))}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-go{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;font-weight:800;font-size:13px;background:var(--boost-accent);color:var(--bt-on-accent,#fff)!important;text-decoration:none!important;box-shadow:0 8px 18px -10px rgba(var(--bt-accent-rgb),.9)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-go:hover{filter:brightness(1.08)}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now-i{grid-template-columns:30px minmax(0,1fr) auto;gap:10px}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-pl{display:none}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-rk{width:30px;height:30px;font-size:15px}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .bt-hero .btl-now{padding:12px}}
+/* qidiruv natijalari — qidiruv ostida */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .bt-hero .btl-sw{position:relative;z-index:40;max-width:640px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .bt-hero .btl-sw.on .bt-search{position:relative;z-index:2}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res{position:absolute;left:0;right:0;top:calc(100% + 8px);border-radius:18px;background:var(--boost-surface);border:1px solid var(--boost-line);box-shadow:0 28px 60px -20px rgba(0,0,0,.55);overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res[hidden]{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--boost-line)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-h b{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--boost-muted)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-x{width:30px;height:30px;border-radius:9px;border:0;background:var(--boost-surface-soft);color:var(--boost-text);font-size:20px;line-height:1;cursor:pointer}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-l{max-height:min(380px,60vh);overflow-y:auto;padding:6px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-i{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 10px;border-radius:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-i:hover{background:rgba(var(--bt-accent-rgb),.10)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-i.off{opacity:.6}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-tx{min-width:0;display:flex;flex-direction:column;gap:4px;text-decoration:none!important;color:var(--boost-text)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-mt{display:flex;align-items:center;gap:6px;font:600 11px/1.2 'JetBrains Mono',monospace;color:var(--boost-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res-pl{font:700 13px/1 'JetBrains Mono',monospace;color:var(--boost-text)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-now .bt-xc,html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btl-res .bt-xc{display:none!important}
