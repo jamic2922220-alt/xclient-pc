@@ -1,0 +1,14 @@
+/* L4 — CHEMPIONLAR: oltin/kumush/bronza ramkalar, katta raqamlar, yorqin effekt */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{border-radius:22px!important;transform:none!important;margin-top:0!important;padding:24px!important;background:var(--boost-surface)!important;border:2px solid var(--m,#94a3b8)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--m) 15%,transparent),0 24px 50px -24px var(--m)!important;position:relative;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{--m:#f5b301}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-silver{--m:#a8b4c6}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-bronze{--m:#d07a32}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--m) 35%,transparent),transparent 70%);display:block!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod-place b{font:400 64px/1 "Russo One",sans-serif!important;color:var(--m)!important;text-shadow:0 0 30px color-mix(in srgb,var(--m) 60%,transparent)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod-place small{color:var(--m)!important;font-weight:700}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{align-items:end!important}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold{padding-top:40px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-btn-primary{background:var(--m)!important;color:#111!important;border-radius:12px!important;box-shadow:none!important;font-weight:800}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-bar i{background:var(--m)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .tm-top-a .top-box{border:2px solid #f5b301!important;border-radius:20px!important;box-shadow:0 0 0 4px rgba(245,179,1,.15)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{border-radius:14px!important;border:1px solid var(--boost-line)!important;background:var(--boost-surface)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:nth-child(-n+3){border-left:4px solid #f5b301!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:hover{box-shadow:0 0 0 2px var(--boost-accent)!important}
