@@ -1,0 +1,7 @@
+/* F2 Shimol nuri (aurora) */
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::before{inset:-20%;filter:blur(60px);opacity:calc(.45 + var(--fk)*.35);
+ background:radial-gradient(28% 34% at 12% 30%,color-mix(in srgb,var(--fa) 70%,transparent),transparent 70%),radial-gradient(26% 32% at 88% 22%,color-mix(in srgb,var(--fv) 65%,transparent),transparent 70%),
+ radial-gradient(30% 30% at 85% 78%,color-mix(in srgb,#06b6d4 55%,transparent),transparent 70%),radial-gradient(26% 30% at 14% 82%,color-mix(in srgb,var(--fv) 50%,var(--fa)),transparent 70%);
+ animation:fnAur 22s ease-in-out infinite alternate}
+@keyframes fnAur{50%{transform:translate(3%,-4%) rotate(4deg) scale(1.06)}100%{transform:translate(-3%,3%) rotate(-3deg)}}
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{background:radial-gradient(60% 70% at 50% 45%,var(--fb) 0,color-mix(in srgb,var(--fb) 70%,transparent) 55%,transparent 80%)}

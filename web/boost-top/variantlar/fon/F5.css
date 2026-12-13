@@ -1,0 +1,8 @@
+/* F5 Yulduzli osmon */
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::before{background:radial-gradient(circle,color-mix(in srgb,var(--fa) calc(25% + var(--fk)*25%),transparent) 1.2px,transparent 1.6px) 0 0/26px 26px;-webkit-mask:var(--fm);mask:var(--fm)}
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{background:
+ radial-gradient(3px 3px at 6% 18%,var(--fa),transparent),radial-gradient(2px 2px at 12% 64%,var(--fv),transparent),radial-gradient(3px 3px at 4% 82%,var(--fa),transparent),radial-gradient(2px 2px at 16% 40%,#38bdf8,transparent),
+ radial-gradient(3px 3px at 93% 14%,var(--fv),transparent),radial-gradient(2px 2px at 88% 46%,var(--fa),transparent),radial-gradient(3px 3px at 96% 70%,#38bdf8,transparent),radial-gradient(2px 2px at 85% 88%,var(--fv),transparent),
+ radial-gradient(18% 40% at 0 50%,color-mix(in srgb,var(--fa) calc(var(--fk)*18%),transparent),transparent),radial-gradient(18% 40% at 100% 50%,color-mix(in srgb,var(--fv) calc(var(--fk)*18%),transparent),transparent);
+ filter:drop-shadow(0 0 4px var(--fa));animation:fnTw 3.5s ease-in-out infinite}
+@keyframes fnTw{50%{opacity:.45}}

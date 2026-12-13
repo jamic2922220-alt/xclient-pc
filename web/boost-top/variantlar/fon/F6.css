@@ -1,0 +1,7 @@
+/* F6 Projektor nurlari */
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::before{background:
+ conic-gradient(from 150deg at 0 0,transparent 0deg,color-mix(in srgb,var(--fa) calc(var(--fk)*30% + 8%),transparent) 14deg,transparent 30deg,color-mix(in srgb,var(--fv) calc(var(--fk)*22% + 6%),transparent) 44deg,transparent 58deg),
+ conic-gradient(from 150deg at 100% 0,transparent 0deg,color-mix(in srgb,var(--fv) calc(var(--fk)*30% + 8%),transparent) 14deg,transparent 28deg,color-mix(in srgb,var(--fa) calc(var(--fk)*22% + 6%),transparent) 42deg,transparent 58deg);
+ filter:blur(14px);-webkit-mask:var(--fm);mask:var(--fm);animation:fnBeam 9s ease-in-out infinite alternate}
+@keyframes fnBeam{to{transform:skewX(3deg) scaleY(1.05);opacity:.75}}
+html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--fa) 4%,transparent) 3px 4px);-webkit-mask:var(--fm);mask:var(--fm)}
