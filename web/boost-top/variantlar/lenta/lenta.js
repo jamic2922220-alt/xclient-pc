@@ -37,6 +37,7 @@
       var b = el('b', 'btl-b-pl'); b.appendChild(document.createTextNode(String(best.p))); b.appendChild(el('i', null, '/' + best.mx)); tp.appendChild(b);
       bar.appendChild(tp);
     }
+    if (!tk.querySelector('.btl-line')) { var ln = el('span', 'btl-line'); ln.setAttribute('aria-hidden', 'true'); ln.appendChild(el('i')); tk.appendChild(ln); }
     var trk = tk.querySelector('.boost-ticker-track');
     if (trk && trk.children.length && !tk.querySelector('.btl-b-tl')) tk.insertBefore(el('span', 'btl-b-tl', t.top), trk);
   }

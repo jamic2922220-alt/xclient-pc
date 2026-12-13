@@ -6,7 +6,7 @@ s = open(p, encoding='utf-8').read()
 s = re.sub(r'[ \t]*<script src="[^"]*/js/bt-lower1\.js\?v=\d+"[^>]*></script>\r?\n', '', s)
 m = re.search(r'[ \t]*<script src="[^"]*/js/bt-redesign\.js\?v=\d+"[^>]*></script>\r?\n', s)
 assert m, 'bt-redesign.js qatori topilmadi'
-new = re.sub(r'\?v=\d+', '?v=4', m.group(0).replace('bt-redesign.js', 'bt-lower1.js'))
+new = re.sub(r'\?v=\d+', '?v=5', m.group(0).replace('bt-redesign.js', 'bt-lower1.js'))
 s = s[:m.start()] + new + s[m.start():]
 open(p, 'w', encoding='utf-8', newline='').write(s)
 print('OK')
