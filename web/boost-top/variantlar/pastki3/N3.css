@@ -1,0 +1,21 @@
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{padding:30px 24px 0!important;border-radius:24px;background:radial-gradient(70% 90% at 50% 100%,rgba(var(--bt-accent-rgb),.28),transparent 70%),var(--boost-surface-soft);border:1px solid var(--boost-line);gap:12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod{border-radius:18px 18px 0 0!important;border-bottom:0!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-crown{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place{background:linear-gradient(180deg,var(--bt-accent-light),var(--boost-accent-dark))!important;flex-direction:column;gap:2px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod:not(.btx-gold) .btx-pod-place{filter:saturate(.35) brightness(.85)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place b,html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place b{font-size:88px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place::after{content:"ЛИДЕР";font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#fff;opacity:.85}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-name{text-align:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-meta{justify-content:center!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:56px minmax(0,1fr) 170px auto auto 230px;grid-template-areas:"rk name pl con vote map";padding-right:0;overflow:hidden}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr::before{font-size:20px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr:nth-child(-n+3)::before{color:var(--boost-accent)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{justify-content:flex-end;padding:8px 12px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map:not([style*="--btx-map"]){-webkit-mask-image:none;mask-image:none;background:none!important}
+@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"rk name name" "rk pl vote" "rk con map";padding:10px 12px 10px 0}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{min-height:34px;border-radius:8px}html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-podium-grid{padding:14px 12px 0!important}}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-silver .btx-pod-place{height:120px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-bronze .btx-pod-place{height:96px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place b{font-size:56px!important}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod .btx-pod-place{height:64px!important;flex-direction:row}}
+@media(max-width:760px){html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .btx-pod.btx-gold .btx-pod-place::after{display:none}}
