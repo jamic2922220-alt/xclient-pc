@@ -101,10 +101,10 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
 }
 
 /* xizmat belgilari (toj, chaqmoq...) */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs{display:inline-flex!important;gap:6px!important;align-items:center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs{display:inline-flex!important;gap:8px!important;align-items:center}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{width:28px!important;height:28px!important;border-radius:8px!important;display:inline-grid!important;place-items:center;
  background:color-mix(in srgb,currentColor 18%,transparent)!important;border:1px solid color-mix(in srgb,currentColor 30%,transparent)!important;box-shadow:0 0 10px -4px currentColor}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc svg{width:15px!important;height:15px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc svg{width:19px!important;height:19px!important}
 /* konnektlar: bugun / kecha */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-act{display:flex!important;align-items:center;gap:10px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-act-l{display:flex!important;flex:none;margin:0!important;padding:0!important}
@@ -120,4 +120,11 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
 @media(min-width:601px){
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-sb span{display:none!important}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-sb{padding:0 16px!important}
  html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-top{flex-wrap:nowrap!important;min-width:0}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
- html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{width:24px!important;height:24px!important}}
+ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{width:31px!important;height:31px!important;border-radius:9px!important}}
+/* xizmat belgilari: aniq va yonib turadi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{background:color-mix(in srgb,currentColor 20%,transparent)!important;border:1.5px solid color-mix(in srgb,currentColor 75%,transparent)!important;opacity:1!important;filter:saturate(1.35) brightness(1.05)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,currentColor 14%,transparent),0 0 12px -1px currentColor!important;animation:btsSvcGlow 2.2s ease-in-out infinite}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc:nth-child(2){animation-delay:.35s}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc:nth-child(3){animation-delay:.7s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc svg{filter:drop-shadow(0 0 3px currentColor)!important;opacity:1!important}
+@keyframes btsSvcGlow{50%{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent),0 0 20px 2px currentColor}}
+@media (prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-svcs .bt-svc{animation:none}}
