@@ -35,6 +35,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+/* Videokartasiz (dasturiy WebGL: SwiftShader, llvmpipe) kompyuterda 3D globus har kadrda protsessorni to'liq band qiladi.
+   Shunday holatda WebGL "yo'q" deb ko'rsatiladi: sayt 3D globusni yuklamaydi, oddiy globus qoladi. bt-redesign.js dan OLDIN ishlaydi. */
+(function () {
+  try {
+    var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return;
+    var ext = gl.getExtension('WEBGL_debug_renderer_info');
+    var r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    if (!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)) return;
+    var orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t) { if (/webgl/i.test(String(t))) return null; return orig.apply(this, arguments); };
+    document.documentElement.classList.add('btq-nogl');
+  } catch (e) {}
+})();
+
 /* Server nomlaridagi belgilarni (██ ▅▅▅ ...) saqlab, qayta ko'rsatadi.
    Bu fayl bt-redesign.js dan OLDIN ulanadi: asl nomlarni u tozalashidan avval eslab qoladi. */
 (function () {
