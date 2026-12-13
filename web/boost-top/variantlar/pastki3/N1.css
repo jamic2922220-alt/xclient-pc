@@ -22,3 +22,18 @@ html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #a
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a{display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;-webkit-line-clamp:unset}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a *{white-space:nowrap!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name .bt-inline-addr *{white-space:nowrap!important}
+/* telefon: jadval qatorlari ixcham */
+@media(max-width:600px){
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody{gap:8px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr{grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:"rk name name" "rk pl pl" "rk con vote"!important;column-gap:12px!important;row-gap:8px!important;padding:10px 12px 10px 0!important;min-height:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers tbody tr::before{margin:0!important;border-radius:0 10px 10px 0!important;font-size:17px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.btx-map{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-map{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name{display:flex!important;flex-direction:column;gap:3px;min-width:0}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name a{font-size:14px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body .boost-server-board #all_servers tbody tr td.boost-server-name .bt-inline-addr{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name .servers{position:absolute;top:10px;right:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-name>span:first-child:not(.servers){display:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-connect{justify-content:flex-start}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-home body #all_servers td.boost-server-votes{justify-self:end}
+}
