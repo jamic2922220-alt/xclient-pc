@@ -92,7 +92,8 @@
   var cur = '';
   function render() {
     var hero = document.querySelector('.bt-hero'); if (!hero) return;
-    var l = lg(), box = hero.querySelector('.btl-about'), kp = hero.querySelector('.bt-kpis');
+    var l = lg(), box = hero.querySelector('.btl-about'), kp = document.querySelector('.bt-kpis');
+    if (kp && kp.parentNode !== hero) hero.appendChild(kp); /* bt-redesign ham shunday qiladi; oldinroq qilib sakrashni yo'qotamiz */
     if (box && cur === l && (!kp || kp.nextSibling === box)) return;
     if (!box) box = el('div', 'btl-about');
     if (kp) { if (kp.nextSibling !== box) hero.insertBefore(box, kp.nextSibling); } else if (box.parentNode !== hero) hero.appendChild(box);
