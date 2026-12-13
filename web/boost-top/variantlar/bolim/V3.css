@@ -1,0 +1,10 @@
+/* V3 — Grafik fon: 24 soatlik grafik kartaning orqa foniga aylanadi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{position:relative;overflow:hidden;isolation:isolate;padding-bottom:18px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-graph{position:absolute!important;left:0;right:0;bottom:0;height:62%;margin:0!important;z-index:-1;pointer-events:none;opacity:.55;
+ -webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-spark{height:100%!important;gap:3px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-spark i{border-radius:6px 6px 0 0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-cap{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stat{background:color-mix(in srgb,var(--boost-surface,#fff) 82%,transparent)!important;backdrop-filter:blur(6px)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-btn:not(.bts-pri){background:color-mix(in srgb,var(--boost-surface,#fff) 85%,transparent)!important;backdrop-filter:blur(6px)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-act{border-top:0!important}

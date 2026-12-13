@@ -1,0 +1,13 @@
+/* V6 — Papka: sarlavha kartaga yopishgan yorliq (tab) bo'ladi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{background:none!important;padding:0!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts::before{display:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{display:inline-flex!important;align-items:center;gap:18px;padding:12px 20px 10px!important;border-radius:16px 16px 0 0!important;
+ background:var(--s)!important;color:#fff;position:relative;top:1px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title>div{display:flex;align-items:center;gap:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-label{color:rgba(255,255,255,.8)!important;font-weight:800!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title h4,html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title h4 *{color:#fff!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-priv-badge{background:rgba(255,255,255,.22)!important;box-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-state{background:rgba(0,0,0,.18)!important;color:#fff!important;font-weight:800!important;padding:4px 12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{padding:16px;border:2px solid var(--s);border-radius:0 18px 18px 18px!important;background:color-mix(in srgb,var(--s) 5%,var(--boost-surface,#fff))}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{background:var(--boost-surface,#fff)!important}
+@media(max-width:600px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{display:flex!important;justify-content:space-between}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{border-radius:0 0 18px 18px!important;padding:10px}}

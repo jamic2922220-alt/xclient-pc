@@ -1,0 +1,10 @@
+/* V4 — Yon panel: xizmat nomi chapda katta ustun, serverlar o'ngda */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{display:grid!important;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:stretch}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px!important;border-radius:16px!important;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--s) 22%,transparent),color-mix(in srgb,var(--s) 6%,transparent))!important;border:1px solid color-mix(in srgb,var(--s) 40%,transparent)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title h4{font-size:26px!important;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-priv-badge{transform:scale(1.25);transform-origin:left center}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-label{font-weight:800!important;letter-spacing:.14em;color:var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-state{font-weight:800!important;background:var(--s)!important;color:#fff!important;padding:6px 12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-list{min-width:0}
+@media(max-width:900px){html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{grid-template-columns:1fr}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title{flex-direction:row;align-items:center}html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .boost-service-title h4{flex-direction:row;font-size:20px!important}}
