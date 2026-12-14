@@ -811,3 +811,75 @@ html:is(#q1,html):is(#q2,html) .bt-curtain--open :is(.bt-curtain-l,.bt-curtain-r
 @keyframes btcInL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes btcInR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html:is(#q1,html):is(#q2,html) .bt-curtain::before,html:is(#q1,html):is(#q2,html) .bt-curtain-l .bt-curtain-brand,html:is(#q1,html):is(#q2,html) .bt-curtain-r>*{animation:none}html:is(#q1,html):is(#q2,html) .bt-curtain--open :is(.bt-curtain-l,.bt-curtain-r){transform:none}}
+
+/* === Kirish / Ro'yxatdan o'tish sahifasi (1-variant "Qizil devor"): katta karta, shior, statistika, rozilik belgilari === */
+:root{--btv-bg:#fff;--btv-fg:#0f172a;--btv-mut:#64748b;--btv-in:#f1f5f9;--btv-bd:#e2e8f0;--btv-ac:var(--boost-accent,#2563eb);--btv-ac2:var(--bt-accent-light,var(--boost-accent,#3b82f6))}
+html[data-theme="dark"]{--btv-bg:#0d1424;--btv-fg:#eef2fb;--btv-mut:#8b97b3;--btv-in:#0a101d;--btv-bd:#1e2a44}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-shell{display:grid!important;grid-template-columns:1.05fr 1fr;max-width:1180px!important;width:100%;margin:8px auto 24px!important;min-height:640px;border-radius:26px!important;overflow:hidden;background:var(--btv-bg)!important;border:1px solid var(--btv-bd)!important;box-shadow:0 30px 80px -30px rgba(2,6,23,.45)!important;padding:0!important}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-aside{position:relative;transform:none!important;animation:none!important;display:flex!important;flex-direction:column;padding:44px 48px!important;overflow:hidden;color:#fff!important;border-radius:0!important;box-sizing:border-box!important;height:auto!important;min-height:0!important;align-self:stretch!important}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-aside>:is(h1,p,.btr-au-list,.boost-account-switch){display:none!important}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-aside .boost-account-kicker{margin-top:10px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-big{position:static;margin-top:auto}html:is(#q1,html):is(#q2,html).btv-on .btv-big>:not(.btv-art){position:relative;z-index:1}
+html:is(#q1,html):is(#q2,html).btv-on .btv-big h2{margin:0 0 26px!important;font:400 clamp(34px,3.6vw,52px)/1.02 "Russo One","Segoe UI",sans-serif!important;text-transform:uppercase;letter-spacing:.01em;color:#fff!important;text-wrap:balance}
+html:is(#q1,html):is(#q2,html).btv-on .btv-big h2 em{font-style:normal!important;color:rgba(255,255,255,.72)!important}
+html:is(#q1,html):is(#q2,html).btv-on .btv-stats{display:flex;gap:36px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-stats span{display:flex;flex-direction:column;gap:4px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-stats small{font:600 11px/1.2 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+html:is(#q1,html):is(#q2,html).btv-on .btv-stats b{font:400 34px/1 "Russo One",sans-serif;color:#fff}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card{display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box!important;height:auto!important;padding:44px 56px!important;background:var(--btv-bg)!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--btv-fg)}
+html:is(#q1,html):is(#q2,html).btv-on .btv-head h2{margin:22px 0 6px!important;font:400 34px/1.1 "Russo One",sans-serif!important;text-transform:uppercase;color:var(--btv-fg)!important}
+html:is(#q1,html):is(#q2,html).btv-on .btv-head p{margin:0 0 22px!important;color:var(--btv-mut)!important;font-size:15px}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .btr-au-tabs{display:flex!important;padding:5px;gap:5px;border-radius:14px;background:var(--btv-in)!important;border:1px solid var(--btv-bd)}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .btr-au-tabs a{flex:1;text-align:center;padding:12px 10px!important;border-radius:10px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.04em;font-size:13px!important;color:var(--btv-mut)!important;background:none!important;text-decoration:none!important}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .btr-au-tabs a.on{background:var(--btv-ac)!important;color:#fff!important;box-shadow:0 8px 20px -8px var(--btv-ac)}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .boost-account-field label{font-size:14px!important;font-weight:600!important;color:var(--btv-fg)!important;margin-bottom:8px!important;text-transform:none!important;letter-spacing:0!important}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .boost-account-field label span+span{color:var(--btv-ac)}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card input:is([type=text],[type=password],[type=email]){height:54px!important;width:100%!important;padding:0 18px!important;border-radius:14px!important;font-size:16px!important;background:var(--btv-in)!important;border:1px solid var(--btv-bd)!important;color:var(--btv-fg)!important;box-shadow:none!important;transition:border-color .2s,box-shadow .2s}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card input:is([type=text],[type=password],[type=email]):focus{border-color:var(--btv-ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--btv-ac) 18%,transparent)!important;outline:0}
+html:is(#q1,html):is(#q2,html).btv-on .btv-pw{position:relative;display:block}
+html:is(#q1,html):is(#q2,html).btv-on .btv-pw input{padding-right:52px!important}
+html:is(#q1,html):is(#q2,html).btv-on .btv-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--btv-mut);cursor:pointer;display:grid;place-items:center}
+html:is(#q1,html):is(#q2,html).btv-on .btv-eye svg{width:20px;height:20px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-eye.on{color:var(--btv-ac)}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .boost-account-submit{height:56px!important;width:100%!important;border-radius:14px!important;font-weight:800!important;font-size:15px!important;letter-spacing:.06em;text-transform:uppercase;background:var(--btv-ac)!important;color:#fff!important;border:0!important;box-shadow:0 14px 30px -12px var(--btv-ac)!important;transition:transform .15s,opacity .2s}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .boost-account-submit:hover{transform:translateY(-1px)}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .boost-account-submit.btv-locked{opacity:.55;cursor:not-allowed;transform:none}
+html:is(#q1,html):is(#q2,html).btv-on .btv-agree{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-agree label{display:flex!important;gap:10px;align-items:flex-start;font-size:14px!important;line-height:1.45;color:var(--btv-fg)!important;cursor:pointer;font-weight:400!important}
+html:is(#q1,html):is(#q2,html).btv-on .btv-agree input{flex:none;width:19px;height:19px;margin:1px 0 0;accent-color:var(--btv-ac)}
+html:is(#q1,html):is(#q2,html).btv-on .btv-agree a{color:var(--btv-ac)!important;text-decoration:none}
+html:is(#q1,html):is(#q2,html).btv-on .btv-agree a:hover{text-decoration:underline}
+html:is(#q1,html):is(#q2,html).btv-on .btv-need{font-size:13px;color:#e11d48;font-weight:600}
+html:is(#q1,html):is(#q2,html).btv-on .btv-social{margin-top:18px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-or{display:flex;align-items:center;gap:14px;color:var(--btv-mut);font-size:12px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-or::before,html:is(#q1,html):is(#q2,html).btv-on .btv-or::after{content:"";flex:1;height:1px;background:var(--btv-bd)}
+html:is(#q1,html):is(#q2,html).btv-on .btv-sb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-s{position:relative;display:flex!important;align-items:center;justify-content:center;gap:10px;height:50px!important;border-radius:14px!important;border:1px solid var(--btv-bd)!important;background:var(--btv-bg)!important;color:var(--btv-fg)!important;font:700 14px/1 inherit;padding:0 12px!important;text-transform:none!important;box-shadow:none!important;cursor:pointer;transition:border-color .2s,background .2s}
+html:is(#q1,html):is(#q2,html).btv-on .btv-s:hover{border-color:var(--btv-ac)}
+html:is(#q1,html):is(#q2,html).btv-on .btv-s svg{width:20px;height:20px;flex:none}
+html:is(#q1,html):is(#q2,html).btv-on .btv-s-key{grid-column:1/-1}
+html:is(#q1,html):is(#q2,html).btv-on .btv-s.btv-tip::after{content:attr(data-soon);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:8px;background:var(--btv-fg);color:var(--btv-bg);font-size:12px;white-space:nowrap}
+html:is(#q1,html):is(#q2,html).btv-on .btv-alt{margin:18px 0 0!important;text-align:center;color:var(--btv-mut)!important;font-size:15px}
+html:is(#q1,html):is(#q2,html).btv-on .btv-alt a{color:var(--btv-ac)!important;font-weight:700;text-decoration:none}
+html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .btr-au-fg{color:var(--btv-ac)!important}
+html:is(#q1,html):is(#q2,html).btv-reg body .boost-account-form-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:4px 16px}
+html:is(#q1,html):is(#q2,html).btv-reg body .boost-account-form-grid>*{min-width:0}
+html:is(#q1,html):is(#q2,html).btv-reg body .boost-account-form-grid>:is(.boost-account-field-wide,.btv-agree,.btv-social,.boost-account-submit){grid-column:1/-1}
+html:is(#q1,html):is(#q2,html).btv-on .btv-art{display:none}
+@media (max-width:900px){
+ html:is(#q1,html):is(#q2,html).btv-on body .boost-account-shell{grid-template-columns:1fr;min-height:0;border-radius:22px!important;margin:4px 0 16px!important}
+ html:is(#q1,html):is(#q2,html).btv-on body .boost-account-aside{padding:26px 22px!important;min-height:0}
+ html:is(#q1,html):is(#q2,html).btv-on .btv-big{margin-top:22px}
+ html:is(#q1,html):is(#q2,html).btv-on .btv-big h2{font-size:28px!important;margin-bottom:16px!important}
+ html:is(#q1,html):is(#q2,html).btv-on .btv-stats b{font-size:26px}
+ html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card{padding:26px 20px!important}
+ html:is(#q1,html):is(#q2,html).btv-on .btv-head h2{font-size:26px!important}
+ html:is(#q1,html):is(#q2,html).btv-reg body .boost-account-form-grid{grid-template-columns:1fr}
+}
+
+/* === 1-variant: "Qizil devor" - chap tomon to'liq rangli, katta shior pastda === */
+html:is(#q1,html):is(#q2,html).btv-v1 body .boost-account-aside{background:linear-gradient(160deg,var(--btv-ac2) 0%,var(--btv-ac) 55%,color-mix(in srgb,var(--btv-ac) 70%,#000) 100%)!important}
+html:is(#q1,html):is(#q2,html).btv-v1 body .boost-account-aside::after{content:"";position:absolute;right:-60px;bottom:-40px;width:320px;height:420px;opacity:.13;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-12deg)}
+
+@media (max-width:900px){html:is(#q1,html):is(#q2,html).btv-on body .boost-account-card .btr-au-tabs a{font-size:11.5px!important;padding:11px 6px!important;letter-spacing:.02em}}
+@media (max-width:480px){html:is(#q1,html):is(#q2,html).btv-on .btv-sb{grid-template-columns:1fr}}
