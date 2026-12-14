@@ -697,6 +697,8 @@
     /* aylantirish */
     var lastY = scrollY, ticking = false;
     function busy() {
+      var np = document.getElementById('boostNavPanel');
+      if (np && np.classList.contains('boost-nav-open')) return true;
       var m = document.getElementById('boostLangMenu');
       if (m && getComputedStyle(m).visibility === 'visible' && getComputedStyle(m).opacity !== '0') return true;
       return hdr && (hdr.matches(':hover') || hdr.contains(document.activeElement));
@@ -774,4 +776,42 @@
   function watch(n) { new MutationObserver(function () { setTimeout(run, 0); }).observe(n, { childList: true, characterData: true, subtree: true }); }
   if (hd) watch(hd); else document.addEventListener('DOMContentLoaded', function () { var x = document.getElementById('btPalEarly'); if (x) watch(x); run(); });
   addEventListener('storage', function (e) { if (e.key === 'bt_pal') run(); });
+})();
+
+/* ===== Mobil "Menyu" tugmasi: sahifani tepaga sakratmasdan, turgan joyda ochish ===== */
+(function () {
+  'use strict';
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('.bt-tab-menu');
+    if (!btn) return;
+    var t = document.getElementById('boostNavToggle');
+    if (!t) return;
+    e.stopPropagation(); e.preventDefault();
+    var hdr = document.querySelector('.boost-sticky-header');
+    if (hdr) hdr.classList.remove('bt-hh');
+    t.click();
+    var panel = document.getElementById('boostNavPanel');
+    btn.setAttribute('aria-expanded', String(!!(panel && panel.classList.contains('boost-nav-open'))));
+  }, true);
+})();
+
+/* bayroq tuzatish: geoip xato ko'rsatgan IP lar (2026-12) */
+(function () {
+  'use strict';
+  var FIX = [['217.156.22.', 'ro']];
+  function cc(ip) { for (var i = 0; i < FIX.length; i++) if (ip.indexOf(FIX[i][0]) === 0) return FIX[i][1]; return ''; }
+  function run(root) {
+    var imgs = (root || document).querySelectorAll('img[data-geoip-ip]');
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i], c = cc(im.getAttribute('data-geoip-ip') || '');
+      if (c && im.getAttribute('src').indexOf('/' + c + '.gif') < 0) {
+        im.setAttribute('src', im.getAttribute('src').replace(/[a-z]{2}\.gif(\?.*)?$/i, c + '.gif'));
+        var tr = im.closest && im.closest('tr[data-boost-country]');
+        if (tr) tr.setAttribute('data-boost-country', c);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { run(); }); else run();
+  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
+    .observe(document.documentElement, { childList: true, subtree: true });
 })();

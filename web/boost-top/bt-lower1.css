@@ -928,3 +928,22 @@ html #boostChatFab.boost-chat-fab::before{content:"";position:absolute;inset:0;b
 @keyframes btOpOn{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){html .boost-sticky-header,.bt-totop{transition:none!important}
   html #boostChatFab.boost-chat-fab::before,#boostChatFab .bt-op,#boostChatFab .bt-op *,#boostChatFab .bt-on::after{animation:none!important}}
+
+/* mobil: footer markazda, havolalar qatorma-qator (2026-12) */
+@media (max-width:767px){
+  html .tm-footer{display:flex!important;flex-direction:column!important;align-items:center!important;gap:14px!important;text-align:center!important}
+  html .tm-footer .boost-footer-logo{margin:0!important;justify-content:center}
+  html .tm-footer .boost-footer-links{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px 16px!important;margin:0!important;max-width:100%}
+  html .tm-footer .boost-footer-links a{white-space:nowrap;margin:0!important;padding:4px 2px!important}
+  html td.boost-server-name > a{padding-right:22px!important;box-sizing:border-box}
+  html .tm-main, html .tm-block-bottom{max-width:100%;overflow-x:clip}
+  html .tm-footer .tm-totop-scroller{display:none!important}
+  html.bt-d body #players_list{display:table!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;table-layout:fixed!important}
+  html.bt-d body #players_list td.boost-player-name{min-width:0!important}
+  html.bt-d body #players_list th,html.bt-d body #players_list td{padding-left:5px!important;padding-right:5px!important}
+  html.bt-d body #players_list thead th{white-space:normal!important;line-height:1.25!important;font-size:10px!important;letter-spacing:.04em!important;vertical-align:bottom}
+  html.bt-d body #players_list .boost-player-th-rank,html.bt-d body #players_list td.boost-player-rank{width:36px!important}
+  html.bt-d body #players_list .boost-player-th-score,html.bt-d body #players_list td.boost-player-score{width:50px!important;text-align:center;overflow:visible!important;text-overflow:clip!important}
+  html.bt-d body #players_list .boost-player-th-time,html.bt-d body #players_list td:last-child{width:76px!important;text-align:right;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+  html.bt-d body #players_list td.boost-player-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
