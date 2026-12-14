@@ -101,6 +101,14 @@ function xa_cookie_merge(array &$jar, array &$raw, array $set) {
     }
 }
 
+function xa_dbg_cab(array $jar) {
+    $kv = []; foreach ($jar as $k => $v) $kv[] = $k . '=' . $v;
+    $ch = curl_init(rtrim(xa_cfg()['engine_url'] ?? 'http://127.0.0.1:81', '/') . '/cabinet/');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Host: ' . (xa_cfg()['domain'] ?? 'boost-top.com'), 'X-Real-IP: ' . xa_ip(), 'X-Forwarded-For: ' . xa_ip(), 'X-Forwarded-Proto: https', 'User-Agent: ' . substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400), 'Cookie: ' . implode('; ', $kv)]]);
+    curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    return (string)$code;
+}
+
 function xa_login(int $uid) {
     xa_session();
     unset($_SESSION['xa_tg_link']);
@@ -121,19 +129,15 @@ function xa_login(int $uid) {
         $data = json_encode(['login' => $u['login'], 'password' => $tmp, 'remember' => 'true'], JSON_UNESCAPED_UNICODE);
         list($res, $set) = xa_engine_req('/account/auth/', $jar, 'action=auth&data=' . rawurlencode($data) . '&csrf_token=' . rawurlencode($m[1]));
         xa_cookie_merge($jar, $raw, $set);
+        $GLOBALS['xa_dbg_pre'] = empty(xa_cfg()['debug']) ? '' : xa_dbg_cab($jar);
     } finally {
         $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$u['password'], $uid]);
     }
     $j = json_decode(trim($res), true);
     if (!is_array($j) || (string)($j['status'] ?? '') !== '0') throw new RuntimeException('engine auth: ' . substr(strip_tags($res), 0, 120));
     if (!empty(xa_cfg()['debug'])) {
-        $ch = curl_init(rtrim(xa_cfg()['engine_url'] ?? 'http://127.0.0.1:81', '/') . '/cabinet/');
-        $kv = []; foreach ($jar as $k => $v) $kv[] = $k . '=' . $v;
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Host: ' . (xa_cfg()['domain'] ?? 'boost-top.com'), 'X-Real-IP: ' . xa_ip(), 'X-Forwarded-For: ' . xa_ip(), 'X-Forwarded-Proto: https', 'User-Agent: ' . substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400), 'Cookie: ' . implode('; ', $kv)]]);
-        curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-        $in = array_keys($_COOKIE);
         $attrs = []; foreach ($raw as $k => $sc) $attrs[] = $k . '[' . preg_replace('/^[^;]*;?\s*/', '', $sc) . ']';
-        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' ichki_cabinet=' . $code . ' brauzer_cookie=' . implode(',', $in) . ' res=' . substr(trim($res), 0, 60));
+        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' oldin=' . $GLOBALS['xa_dbg_pre'] . ' keyin=' . xa_dbg_cab($jar) . ' res=' . substr(trim($res), 0, 60));
     }
     header_remove('Set-Cookie');
     foreach ($raw as $sc) header('Set-Cookie: ' . $sc, false);
