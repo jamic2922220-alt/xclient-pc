@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['xa_link_uid'] = (int)$u['id'];
                 $_SESSION['xa_link_prov'] = $prov;
                 $_SESSION['xa_link_t'] = time();
-                header('Location: ' . ($prov === 'tg' ? '/xauth/tg.php?go=1' : '/xauth/google.php?go=1'));
+                header('Location: ' . ($prov === 'tg' ? '/xauth/tg.php?go=1&l=' . $l : '/xauth/google.php?go=1'));
                 exit;
             }
         } catch (Throwable $e) { error_log('xauth link: ' . $e->getMessage()); $err = $T['e_csrf']; }

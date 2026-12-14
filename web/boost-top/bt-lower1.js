@@ -629,10 +629,11 @@
       var b = document.querySelector('.btv-s-tg');
       if (!b && ++tries < 40) return; clearInterval(iv); if (!b) return;
       getMe(function (m) {
-        [['.btv-s-tg', m.tg_on, '/xauth/tg.php?go=1'], ['.btv-s-g', m.g_on, '/xauth/google.php?go=1']].forEach(function (x) {
+        [['.btv-s-tg', m.tg_on, '/xauth/tg.php?go=1&l=' + lang()], ['.btv-s-g', m.g_on, '/xauth/google.php?go=1']].forEach(function (x) {
           var o = document.querySelector(x[0]); if (!o || !x[1]) return;
           var n = o.cloneNode(true); n.removeAttribute('data-soon'); o.parentNode.replaceChild(n, o);
-          n.addEventListener('click', function () { n.disabled = true; location.href = x[2]; });
+          n.addEventListener('click', function () { n.disabled = true; setTimeout(function () { n.disabled = false; }, 4000); location.href = x[2]; });
+          window.addEventListener('pageshow', function () { n.disabled = false; });
         });
         var sc = document.querySelector('.btv-social');
         if ((m.tg_on || m.g_on) && sc && !document.querySelector('.xa-la')) {
