@@ -131,8 +131,8 @@ input[type=text],input[type=password]{width:100%;height:48px;border:1px solid va
 <?php if ($err !== ''): ?><div class="err" role="alert"><?= $h($err) ?></div><?php endif; ?>
 <form method="post" autocomplete="off" id="f">
 <input type="hidden" name="csrf" value="<?= $h($_SESSION['xa_csrf']) ?>"><input type="hidden" name="l" value="<?= $l ?>">
-<label class="f" for="lg"><?= $h($T['login']) ?></label><input type="text" id="lg" name="login" required maxlength="64" value="<?= $h($_POST['login'] ?? '') ?>">
-<label class="f" for="pw"><?= $h($T['pass']) ?></label><input type="password" id="pw" name="pass" required maxlength="128" autocomplete="current-password">
+<label class="f" for="lg"><?= $h($T['login']) ?></label><input type="text" id="lg" name="login" required maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" value="<?= $h($_POST['login'] ?? '') ?>">
+<label class="f" for="pw"><?= $h($T['pass']) ?></label><input type="password" id="pw" name="pass" required maxlength="128" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')">
 <label class="ag"><input type="checkbox" name="agree" value="1" id="ag" required><span><?= $h($T['agree']) ?></span></label>
 <div class="bt">
 <?php if ($tg_on): ?><button class="tg" name="prov" value="tg" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#29A9EB" d="M5.4 11.8 16.9 7.4c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.6-.6.3-1z"/></svg><?= $h($T['tg']) ?></button><?php endif; ?>
@@ -142,6 +142,6 @@ input[type=text],input[type=password]{width:100%;height:48px;border:1px solid va
 <a class="bk" href="/cabinet/">← <?= $h($T['back']) ?></a>
 </main>
 </div>
-<script>(function(){var a=document.getElementById('ag'),b=document.querySelectorAll('.bt button');function u(){for(var i=0;i<b.length;i++)b[i].disabled=!a.checked}a.addEventListener('change',u);u();})();</script>
+<script>(function(){setTimeout(function(){var p=document.getElementById('pw');if(p&&p.value&&document.activeElement!==p)p.value='';},600);var a=document.getElementById('ag'),b=document.querySelectorAll('.bt button');function u(){for(var i=0;i<b.length;i++)b[i].disabled=!a.checked}a.addEventListener('change',u);u();})();</script>
 </body>
 </html>
