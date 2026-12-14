@@ -111,9 +111,9 @@ function xa_is_own(int $uid, string $prov) {
 
 function xa_login(int $uid, string $prov) {
     xa_session();
-    unset($_SESSION['xa_tg_link']);
+    unset($_SESSION['xa_tg_link'], $_SESSION['xa_g_state']);
     session_write_close();
-    if (!xa_is_own($uid, $prov)) xa_back('tg_pw');
+    if (!xa_is_own($uid, $prov)) xa_back($prov === 'tg' ? 'tg_pw' : 'g_pw');
     $db = xa_db();
     $s = $db->prepare('SELECT login FROM users WHERE id = ?');
     $s->execute([$uid]);
