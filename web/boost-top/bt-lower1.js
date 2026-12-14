@@ -591,3 +591,61 @@
   }
   if (!build()) { var mo = new MutationObserver(function () { if (build()) mo.disconnect(); }); mo.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); }, 15000); }
 })();
+
+/* X AUTH: Telegram orqali kirish tugmasi, kabinetda "Telegram ni ulash", ?xa= xabarlari */
+(function () {
+  'use strict';
+  function lang() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return { ru: 1, uz: 1, en: 1 }[l] ? l : 'ru'; }
+  var M = {
+    uz: { tg_cancel: "Telegram orqali kirish bekor qilindi", tg_bad: "Telegram orqali kirib bo'lmadi. Qayta urinib ko'ring", tg_off: "Telegram orqali kirish hali yoqilmagan", need_login: "Avval akkauntingizga kiring", tg_linked: "Telegram akkauntingizga ulandi. Endi Telegram orqali kirishingiz mumkin", tg_other: "Bu Telegram boshqa akkauntga ulangan", link_t: "Telegram ni ulash", link_d: "Keyingi safar parolsiz, Telegram orqali bir bosishda kiring", link_b: "Ulash", linked: "Telegram ulangan" },
+    ru: { tg_cancel: "Вход через Telegram отменён", tg_bad: "Не удалось войти через Telegram. Попробуйте ещё раз", tg_off: "Вход через Telegram пока не включён", need_login: "Сначала войдите в аккаунт", tg_linked: "Telegram привязан к аккаунту. Теперь можно входить через Telegram", tg_other: "Этот Telegram привязан к другому аккаунту", link_t: "Привязать Telegram", link_d: "В следующий раз входите без пароля — через Telegram в один клик", link_b: "Привязать", linked: "Telegram привязан" },
+    en: { tg_cancel: "Telegram sign-in was cancelled", tg_bad: "Could not sign in with Telegram. Please try again", tg_off: "Telegram sign-in is not enabled yet", need_login: "Please sign in first", tg_linked: "Telegram is linked. You can now sign in with Telegram", tg_other: "This Telegram is linked to another account", link_t: "Link Telegram", link_d: "Next time sign in without a password — one click with Telegram", link_b: "Link", linked: "Telegram linked" }
+  };
+  var T = M[lang()], path = location.pathname;
+  var onAuth = /^\/account\/(auth|reg)\//.test(path), onCab = /^\/cabinet\/?$/.test(path);
+  if (!onAuth && !onCab) return;
+  var TG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><path fill="#fff" d="M5.4 11.8 16.9 7.4c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.6-.6.3-1z"/></svg>';
+  /* xabar */
+  var code = (location.search.match(/[?&]xa=([a-z_]+)/) || [])[1];
+  if (code) {
+    var txt = T[code] || T.tg_bad, good = code === 'tg_linked';
+    var box = document.createElement('div'); box.className = 'xa-msg' + (good ? ' xa-ok' : ''); box.setAttribute('role', 'status'); box.textContent = txt;
+    var sh = function () { document.body.appendChild(box); setTimeout(function () { box.classList.add('xa-hide'); }, 6000); };
+    if (document.body) sh(); else document.addEventListener('DOMContentLoaded', sh);
+    try { history.replaceState(null, '', path + location.search.replace(/([?&])xa=[a-z_]+&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
+  }
+  var st = document.createElement('style');
+  st.textContent = '.xa-msg{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;max-width:calc(100vw - 32px);padding:13px 18px;border-radius:14px;background:#b91c1c;color:#fff;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 14px 40px -10px rgba(0,0,0,.45);transition:opacity .4s,transform .4s}.xa-msg.xa-ok{background:#15803d}.xa-msg.xa-hide{opacity:0;transform:translate(-50%,-10px);pointer-events:none}' +
+    '.xa-link{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,#29A9EB 35%,transparent);background:color-mix(in srgb,#29A9EB 9%,transparent)}.xa-link b{display:block;font-size:15px}.xa-link small{display:block;opacity:.75;font-size:13px;margin-top:2px}.xa-link div{flex:1;min-width:0}.xa-link a{flex:none;padding:10px 16px;border-radius:12px;background:#29A9EB;color:#fff!important;font-weight:700;text-decoration:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+  var me = null;
+  function getMe(cb) {
+    if (me) return cb(me);
+    try { fetch('/xauth/me.php', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { me = j || {}; cb(me); }, function () { me = {}; cb(me); }); } catch (e) { me = {}; cb(me); }
+  }
+  /* kirish sahifasi: Telegram tugmasi */
+  if (onAuth) {
+    var tries = 0, iv = setInterval(function () {
+      var b = document.querySelector('.btv-s-tg');
+      if (!b && ++tries < 40) return; clearInterval(iv); if (!b) return;
+      getMe(function (m) {
+        if (!m.tg_on) return;
+        var n = b.cloneNode(true); n.removeAttribute('data-soon'); b.parentNode.replaceChild(n, b);
+        n.addEventListener('click', function () { n.disabled = true; location.href = '/xauth/tg.php?go=1'; });
+      });
+    }, 250);
+  }
+  /* kabinet: Telegram ni ulash */
+  if (onCab) {
+    var go = function () {
+      getMe(function (m) {
+        if (!m.logged || !m.tg_on || m.tg) return;
+        var host = document.querySelector('main.tm-content') || document.querySelector('.tm-content'); if (!host || host.querySelector('.xa-link')) return;
+        var c = document.createElement('div'); c.className = 'xa-link';
+        c.innerHTML = TG + '<div><b>' + T.link_t + '</b><small>' + T.link_d + '</small></div><a href="/xauth/tg.php?go=1&amp;link=1">' + T.link_b + '</a>';
+        host.insertBefore(c, host.firstChild);
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+})();
