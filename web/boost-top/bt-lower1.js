@@ -720,3 +720,45 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ===== Tungi rejimda palitra aksentini tiniqroq qilish =====
+   bt-skin.js tanlangan rangni faqat ochartiradi; xira (kam to'yingan) ranglar qorong'i fonda "chang"dek ko'rinadi.
+   Bu yerda faqat tungi rejim + tanlangan aksent uchun to'yinganlik va yorqinlik muvozanatlanadi. */
+(function () {
+  'use strict';
+  var root = document.documentElement, el = null, last = '';
+  function h2r(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function r2h(c) { return '#' + c.map(function (x) { x = Math.round(Math.max(0, Math.min(255, x))).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
+  function rgb2hsl(c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s * 100, l * 100]; }
+  function hsl2rgb(h, s, l) { s /= 100; l /= 100; var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    var f = function (n) { return 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))); }; return [f(0), f(8), f(4)]; }
+  function lum(c) { var a = c.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+  function cl(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function run() {
+    var o = null; try { o = (JSON.parse(localStorage.getItem('bt_pal') || '{}').dark) || null; } catch (e) {}
+    var css = '';
+    if (o && o.accent && /^#[0-9a-f]{3,6}$/i.test(o.accent)) {
+      var hs = rgb2hsl(h2r(o.accent)), b = o.bright == null ? 50 : +o.bright;
+      var yel = hs[0] >= 40 && hs[0] <= 95;
+      var S = hs[1] < 12 ? hs[1] : cl(hs[1] * 1.2 + 8, 52, yel ? 55 : 84);
+      var L = cl((yel ? 48 : 60) + (b - 50) * 0.35, 46, 72);
+      var acc = hsl2rgb(hs[0], S, L), dk = hsl2rgb(hs[0], S, L - 9), li = hsl2rgb(hs[0], cl(S + 5, 0, 100), cl(L + 15, 0, 90));
+      var A = acc.map(Math.round).join(','), LI = li.map(Math.round).join(',');
+      css = 'html:root:root[data-theme="dark"][data-palette="custom"]{--boost-accent:' + r2h(acc) + ';--boost-accent-dark:' + r2h(dk) + ';--boost-blue:' + r2h(acc) +
+        ';--bt-accent-light:' + r2h(li) + ';--bt-accent-rgb:' + A + ';--bt-accent-light-rgb:' + LI + ';--bt-on-accent:' + (lum(acc) > .45 ? '#10131a' : '#ffffff') +
+        ';--bt-accent-soft:rgba(' + A + ',.16);--bt-accent-soft-border:rgba(' + A + ',.42)}';
+      css = css.replace(/;/g, ' !important;').replace('}', ' !important}');
+    }
+    if (css === last) return; last = css;
+    if (!el) { el = document.createElement('style'); el.id = 'btPalVivid'; }
+    el.textContent = css;
+    if (!el.parentNode) (document.head || root).appendChild(el);
+  }
+  run();
+  new MutationObserver(function () { setTimeout(run, 0); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
+  var hd = document.getElementById('btPalEarly');
+  function watch(n) { new MutationObserver(function () { setTimeout(run, 0); }).observe(n, { childList: true, characterData: true, subtree: true }); }
+  if (hd) watch(hd); else document.addEventListener('DOMContentLoaded', function () { var x = document.getElementById('btPalEarly'); if (x) watch(x); run(); });
+  addEventListener('storage', function (e) { if (e.key === 'bt_pal') run(); });
+})();
