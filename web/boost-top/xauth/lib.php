@@ -109,6 +109,39 @@ function xa_dbg_cab(array $jar) {
     return (string)$code;
 }
 
+/* Dvijok sessiyasi parol hash'iga bog'langan: sessiya fayli va cookie'dagi vaqtinchalik hash izlarini asl hash izlariga almashtiradi. */
+function xa_rebind(array &$jar, array &$raw, $db, int $uid, string $orig) {
+    $s = $db->prepare('SELECT password FROM users WHERE id = ?');
+    $s->execute([$uid]);
+    $tmp = (string)$s->fetchColumn();
+    $map = [];
+    foreach (['raw' => null, 'md5' => 'md5', 'sha1' => 'sha1', 'sha256' => 'sha256'] as $n => $a) {
+        $map[$n] = $a ? [hash($a, $tmp), hash($a, $orig)] : [$tmp, $orig];
+    }
+    $hit = [];
+    $sid = $jar['PHPSESSID'] ?? '';
+    $dir = (string)session_save_path();
+    if (strpos($dir, ';') !== false) $dir = substr($dir, strrpos($dir, ';') + 1);
+    if ($dir === '') $dir = sys_get_temp_dir();
+    $f = rtrim($dir, '/') . '/sess_' . $sid;
+    if ($sid !== '' && preg_match('/^[A-Za-z0-9,-]+$/', $sid) && is_file($f)) {
+        $d = (string)file_get_contents($f);
+        foreach ($map as $n => $pr) if (strpos($d, $pr[0]) !== false) { $d = str_replace($pr[0], $pr[1], $d); $hit[] = 's.' . $n; }
+        if ($hit) file_put_contents($f, $d, LOCK_EX);
+    } else $hit[] = 'sfayl_yoq';
+    foreach ($jar as $k => $v) {
+        if ($k === 'PHPSESSID') continue;
+        $dv = urldecode($v); $nv = $dv;
+        foreach ($map as $n => $pr) if (strpos($nv, $pr[0]) !== false) { $nv = str_replace($pr[0], $pr[1], $nv); $hit[] = 'c.' . $k . '.' . $n; }
+        if ($nv !== $dv) {
+            $enc = rawurlencode($nv);
+            $jar[$k] = $enc;
+            $raw[$k] = $k . '=' . $enc . (strpos($raw[$k], ';') !== false ? substr($raw[$k], strpos($raw[$k], ';')) : '');
+        }
+    }
+    return $hit ? implode('+', $hit) : 'iz_topilmadi';
+}
+
 function xa_login(int $uid) {
     xa_session();
     unset($_SESSION['xa_tg_link']);
@@ -130,6 +163,7 @@ function xa_login(int $uid) {
         list($res, $set) = xa_engine_req('/account/auth/', $jar, 'action=auth&data=' . rawurlencode($data) . '&csrf_token=' . rawurlencode($m[1]));
         xa_cookie_merge($jar, $raw, $set);
         $GLOBALS['xa_dbg_pre'] = empty(xa_cfg()['debug']) ? '' : xa_dbg_cab($jar);
+        $GLOBALS['xa_dbg_fix'] = xa_rebind($jar, $raw, $db, $uid, $u['password']);
     } finally {
         $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$u['password'], $uid]);
     }
@@ -137,7 +171,7 @@ function xa_login(int $uid) {
     if (!is_array($j) || (string)($j['status'] ?? '') !== '0') throw new RuntimeException('engine auth: ' . substr(strip_tags($res), 0, 120));
     if (!empty(xa_cfg()['debug'])) {
         $attrs = []; foreach ($raw as $k => $sc) $attrs[] = $k . '[' . preg_replace('/^[^;]*;?\s*/', '', $sc) . ']';
-        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' oldin=' . $GLOBALS['xa_dbg_pre'] . ' keyin=' . xa_dbg_cab($jar) . ' res=' . substr(trim($res), 0, 60));
+        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' oldin=' . $GLOBALS['xa_dbg_pre'] . ' fix=' . $GLOBALS['xa_dbg_fix'] . ' keyin=' . xa_dbg_cab($jar) . ' res=' . substr(trim($res), 0, 60));
     }
     header_remove('Set-Cookie');
     foreach ($raw as $sc) header('Set-Cookie: ' . $sc, false);
