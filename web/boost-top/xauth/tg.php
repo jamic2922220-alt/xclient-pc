@@ -1,7 +1,7 @@
 <?php
 /* Telegram orqali kirish / akkauntga Telegram ulash.
    /xauth/tg.php?go=1        -> Telegram oynasiga yuboradi (kirish)
-   /xauth/tg.php?go=1&link=1 -> kirgan foydalanuvchining akkauntiga Telegram ulash
+   /xauth/link.php -> parolli akkauntni (parol bilan tasdiqlab) Telegram'ga o'tkazish
    Telegram javobi shu faylga qaytadi va imzo tekshiriladi. */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
@@ -52,14 +52,12 @@ if (!hash_equals($calc, $hash)) xa_back('tg_bad');
 if (!ctype_digit($data['id'] ?? '') || abs(time() - (int)($data['auth_date'] ?? 0)) > 600) xa_back('tg_old');
 
 $puid = $data['id'];
-$link = !empty($_SESSION['xa_tg_link']);
 unset($_SESSION['xa_tg_link']);
 
 try {
     $found = xa_link_find('tg', $puid);
-    $me = xa_current_user();
-    /* Parolli akkauntga ulash hozircha o'chirilgan (dvijok sessiyasi parolga bog'langan). */
-    if ($link) xa_back('tg_link_off', '/cabinet/');
+    $luid = xa_link_pending('tg');
+    if ($luid) xa_convert($luid, 'tg', $puid, $found, '/xauth/link.php');
     if ($found) xa_login($found, 'tg');
     $uname = $data['username'] ?? '';
     $uid = xa_create_user($uname !== '' ? $uname : 'tg' . $puid, trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')), '');

@@ -56,6 +56,8 @@ try {
         || !ctype_digit((string)($p['sub'] ?? ''))) xa_back('g_bad');
     $sub = (string)$p['sub'];
     $found = xa_link_find('google', $sub);
+    $luid = xa_link_pending('google');
+    if ($luid) xa_convert($luid, 'google', $sub, $found, '/xauth/link.php');
     if ($found) xa_login($found, 'google');
     $email = strtolower(trim((string)($p['email'] ?? '')));
     $verified = ($p['email_verified'] ?? false) === true || ($p['email_verified'] ?? '') === 'true';

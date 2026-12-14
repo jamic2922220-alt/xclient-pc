@@ -106,12 +106,36 @@ function xa_cookie_merge(array &$jar, array &$raw, array $set) {
 function xa_is_own(int $uid, string $prov) {
     $s = xa_db()->prepare('SELECT COUNT(*) FROM xauth_links l JOIN users u ON u.id = l.user_id WHERE l.user_id = ? AND l.provider = ? AND ABS(u.reg_date - l.created) <= 5');
     $s->execute([$uid, $prov]);
+    if ((int)$s->fetchColumn() > 0) return true;
+    /* Egasi parolli akkauntni o'z roziligi bilan Telegram/Google'ga o'tkazgan (link.php) */
+    $s = xa_db()->prepare("SELECT COUNT(*) FROM xauth_links WHERE provider = 'conv' AND puid = ? AND user_id = ?");
+    $s->execute([(string)$uid, $uid]);
     return (int)$s->fetchColumn() > 0;
+}
+
+/* link.php da parol bilan tasdiqlangan akkaunt (10 daqiqa amal qiladi) */
+function xa_link_pending(string $prov) {
+    xa_session();
+    $uid = (int)($_SESSION['xa_link_uid'] ?? 0);
+    $ok = $uid > 0 && ($_SESSION['xa_link_prov'] ?? '') === $prov && time() - (int)($_SESSION['xa_link_t'] ?? 0) < 600;
+    unset($_SESSION['xa_link_uid'], $_SESSION['xa_link_prov'], $_SESSION['xa_link_t']);
+    return $ok ? $uid : 0;
+}
+
+/* Parolli akkauntni ulash: provayder bog'lanadi, akkaunt "o'tkazilgan" deb belgilanadi va darrov kiritiladi
+   (kirishda parol tasodifiyga almashadi - foydalanuvchi bunga link.php da rozilik bergan). */
+function xa_convert(int $uid, string $prov, string $puid, int $found, string $back) {
+    if ($found && $found !== $uid) xa_back($prov === 'tg' ? 'tg_other' : 'g_other', $back);
+    if (!$found) xa_link_add($prov, $puid, $uid);
+    $s = xa_db()->prepare("SELECT COUNT(*) FROM xauth_links WHERE provider = 'conv' AND puid = ?");
+    $s->execute([(string)$uid]);
+    if ((int)$s->fetchColumn() === 0) xa_link_add('conv', (string)$uid, $uid);
+    xa_login($uid, $prov);
 }
 
 function xa_login(int $uid, string $prov) {
     xa_session();
-    unset($_SESSION['xa_tg_link'], $_SESSION['xa_g_state']);
+    unset($_SESSION['xa_tg_link'], $_SESSION['xa_g_state'], $_SESSION['xa_link_uid'], $_SESSION['xa_link_prov'], $_SESSION['xa_link_t']);
     session_write_close();
     if (!xa_is_own($uid, $prov)) xa_back($prov === 'tg' ? 'tg_pw' : 'g_pw');
     $db = xa_db();
