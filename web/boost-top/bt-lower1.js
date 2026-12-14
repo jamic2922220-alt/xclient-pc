@@ -656,3 +656,67 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 })();
+
+/* ===== Menyu yashirish/chiqarish, tepaga qaytish, operator tugmasi ===== */
+(function () {
+  'use strict';
+  var L = 'ru'; try { L = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {}
+  var TX = { uz: ['Tepaga', 'Yordam — yozing'], ru: ['Наверх', 'Поддержка — напишите нам'], en: ['Back to top', 'Support — message us'] }[L] || ['Наверх', 'Поддержка — напишите нам'];
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function init() {
+    var hdr = document.querySelector('.boost-sticky-header');
+    /* tepaga qaytish */
+    var tt = document.createElement('button');
+    tt.type = 'button'; tt.className = 'bt-totop'; tt.setAttribute('aria-label', TX[0]); tt.title = TX[0];
+    tt.innerHTML = '<svg viewBox="0 0 46 46" aria-hidden="true"><circle class="tt-bg" cx="23" cy="23" r="21"/><circle class="tt-pr" cx="23" cy="23" r="21"/></svg><i></i>';
+    document.body.appendChild(tt);
+    var pr = tt.querySelector('.tt-pr');
+    tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); });
+    /* chat tugmasi */
+    var fab = document.getElementById('boostChatFab');
+    function place() {
+      if (!fab) return;
+      var cs = getComputedStyle(fab), w = fab.offsetWidth, rt = parseFloat(cs.right), bt = parseFloat(cs.bottom);
+      if (!w || isNaN(rt) || isNaN(bt)) return;
+      tt.style.right = Math.round(rt + (w - 46) / 2) + 'px';
+      tt.style.bottom = Math.round(bt + fab.offsetHeight + 12) + 'px';
+      try { var ac = getComputedStyle(fab).backgroundColor; if (ac) tt.style.setProperty('--bt-tt-ac', ac); } catch (e) {}
+    }
+    if (fab && !fab.querySelector('.bt-op')) {
+      fab.setAttribute('data-xtip', TX[1]);
+      var op = document.createElement('span'); op.className = 'bt-op'; op.setAttribute('aria-hidden', 'true');
+      op.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M6.5 29c.6-4.6 4.6-7.6 9.5-7.6s8.9 3 9.5 7.6" fill="rgba(255,255,255,.22)"/>' +
+        '<circle cx="16" cy="12.6" r="6.2" fill="rgba(255,255,255,.22)"/>' +
+        '<ellipse class="eye" cx="13.7" cy="12.6" rx=".9" ry="1.1" fill="#fff" stroke="none"/><ellipse class="eye" cx="18.3" cy="12.6" rx=".9" ry="1.1" fill="#fff" stroke="none"/>' +
+        '<path d="M8.2 13.4V12a7.8 7.8 0 0 1 15.6 0v1.4"/><rect x="6.4" y="11.6" width="3.2" height="5" rx="1.4" fill="#fff"/><rect x="22.4" y="11.6" width="3.2" height="5" rx="1.4" fill="#fff"/>' +
+        '<g class="mic"><path d="M8 16.4c0 3.4 2.2 4.6 5.4 4.6"/><circle cx="14.6" cy="21" r="1.3" fill="#fff" stroke="none"/></g></svg>';
+      fab.insertBefore(op, fab.firstChild);
+      var on = document.createElement('span'); on.className = 'bt-on'; on.setAttribute('aria-hidden', 'true'); fab.appendChild(on);
+    }
+    /* aylantirish */
+    var lastY = scrollY, ticking = false;
+    function busy() {
+      var m = document.getElementById('boostLangMenu');
+      if (m && getComputedStyle(m).visibility === 'visible' && getComputedStyle(m).opacity !== '0') return true;
+      return hdr && (hdr.matches(':hover') || hdr.contains(document.activeElement));
+    }
+    function upd() {
+      ticking = false;
+      var y = scrollY, d = y - lastY, max = document.documentElement.scrollHeight - innerHeight;
+      if (hdr) {
+        if (y < 140) hdr.classList.remove('bt-hh');
+        else if (d > 6 && !busy()) hdr.classList.add('bt-hh');
+        else if (d < -6) hdr.classList.remove('bt-hh');
+        hdr.classList.toggle('bt-hs', y > 20);
+      }
+      if (Math.abs(d) > 6 || y < 140) lastY = y;
+      var show = y > 500; if (show && !tt.classList.contains('on')) place(); tt.classList.toggle('on', show);
+      if (pr) pr.style.strokeDashoffset = String(132 - 132 * (max > 0 ? Math.min(1, y / max) : 0));
+    }
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', place, { passive: true });
+    place(); setTimeout(place, 1500); upd();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
