@@ -126,6 +126,15 @@ function xa_login(int $uid) {
     }
     $j = json_decode(trim($res), true);
     if (!is_array($j) || (string)($j['status'] ?? '') !== '0') throw new RuntimeException('engine auth: ' . substr(strip_tags($res), 0, 120));
+    if (!empty(xa_cfg()['debug'])) {
+        $ch = curl_init(rtrim(xa_cfg()['engine_url'] ?? 'http://127.0.0.1:81', '/') . '/cabinet/');
+        $kv = []; foreach ($jar as $k => $v) $kv[] = $k . '=' . $v;
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Host: ' . (xa_cfg()['domain'] ?? 'boost-top.com'), 'X-Real-IP: ' . xa_ip(), 'X-Forwarded-For: ' . xa_ip(), 'X-Forwarded-Proto: https', 'User-Agent: ' . substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400), 'Cookie: ' . implode('; ', $kv)]]);
+        curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        $in = array_keys($_COOKIE);
+        $attrs = []; foreach ($raw as $k => $sc) $attrs[] = $k . '[' . preg_replace('/^[^;]*;?\s*/', '', $sc) . ']';
+        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' ichki_cabinet=' . $code . ' brauzer_cookie=' . implode(',', $in) . ' res=' . substr(trim($res), 0, 60));
+    }
     header_remove('Set-Cookie');
     foreach ($raw as $sc) header('Set-Cookie: ' . $sc, false);
     header('Cache-Control: no-store');
