@@ -4,7 +4,7 @@
    Kalitlar faqat serverdagi config.php da (repoda yo'q). */
 declare(strict_types=1);
 
-function xa_cfg(): array {
+function xa_cfg() {
     static $c = null;
     if ($c === null) {
         $f = __DIR__ . '/config.php';
@@ -14,7 +14,7 @@ function xa_cfg(): array {
     return $c;
 }
 
-function xa_db(): PDO {
+function xa_db() {
     static $p = null;
     if ($p === null) {
         $c = xa_cfg();
@@ -28,17 +28,17 @@ function xa_db(): PDO {
     return $p;
 }
 
-function xa_session(): void {
+function xa_session() {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 }
 
-function xa_current_user(): int {
+function xa_current_user() {
     xa_session();
     $u = $_SESSION['user'] ?? '';
     return (is_scalar($u) && ctype_digit((string)$u)) ? (int)$u : 0;
 }
 
-function xa_ip(): string {
+function xa_ip() {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     if (in_array($ip, ['127.0.0.1', '::1'], true)) {
         $x = $_SERVER['HTTP_X_REAL_IP'] ?? (explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')[0] ?? '');
@@ -48,13 +48,13 @@ function xa_ip(): string {
     return $ip;
 }
 
-function xa_back(string $code, string $to = '/account/auth/'): void {
+function xa_back(string $code, string $to = '/account/auth/') {
     header('Cache-Control: no-store');
     header('Location: ' . $to . (strpos($to, '?') === false ? '?' : '&') . 'xa=' . rawurlencode($code));
     exit;
 }
 
-function xa_login(int $uid): void {
+function xa_login(int $uid) {
     xa_session();
     session_regenerate_id(true);
     $_SESSION['user'] = (string)$uid;
@@ -64,24 +64,24 @@ function xa_login(int $uid): void {
     exit;
 }
 
-function xa_link_find(string $prov, string $puid): int {
+function xa_link_find(string $prov, string $puid) {
     $s = xa_db()->prepare('SELECT l.user_id FROM xauth_links l JOIN users u ON u.id = l.user_id WHERE l.provider = ? AND l.puid = ?');
     $s->execute([$prov, $puid]);
     return (int)($s->fetchColumn() ?: 0);
 }
 
-function xa_link_add(string $prov, string $puid, int $uid): void {
+function xa_link_add(string $prov, string $puid, int $uid) {
     xa_db()->prepare('INSERT INTO xauth_links (provider, puid, user_id, created) VALUES (?, ?, ?, ?)')->execute([$prov, $puid, $uid, time()]);
 }
 
-function xa_login_free(string $login): bool {
+function xa_login_free(string $login) {
     $s = xa_db()->prepare('SELECT COUNT(*) FROM users WHERE login = ?');
     $s->execute([$login]);
     return (int)$s->fetchColumn() === 0;
 }
 
 /* Yangi akkaunt: oddiy ro'yxatdan o'tish yozadigan qator kabi. Parol tasodifiy (keyin "Parolni unutdingizmi" orqali o'zgartiriladi). */
-function xa_create_user(string $loginBase, string $name, string $email): int {
+function xa_create_user(string $loginBase, string $name, string $email) {
     $base = preg_replace('/[^A-Za-z0-9_]/', '', $loginBase);
     if (strlen($base) < 3) $base = 'user' . $base;
     $base = substr($base, 0, 24);
