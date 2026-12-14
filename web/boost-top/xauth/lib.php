@@ -1,6 +1,6 @@
 <?php
 /* X AUTH: boost-top.com uchun Telegram/Google orqali kirish.
-   nDirect fayllariga tegmaydi: foydalanuvchini topadi/ochadi va nDirect kabi sessiyaga user=id yozadi.
+   nDirect fayllariga tegmaydi: foydalanuvchini topadi/ochadi, kirishni esa dvijokning o'z auth so'rovi bajaradi.
    Kalitlar faqat serverdagi config.php da (repoda yo'q). */
 declare(strict_types=1);
 
@@ -54,11 +54,80 @@ function xa_back(string $code, string $to = '/account/auth/') {
     exit;
 }
 
+/* nDirect o'z sessiyasini tekshiradi, shuning uchun kirishni dvijokning o'zi qiladi:
+   vaqtinchalik parol qo'yiladi, ichki so'rov bilan "action=auth" bajariladi, asl parol qaytariladi,
+   dvijok bergan cookie(lar) brauzerga uzatiladi. */
+function xa_engine_req(string $path, array $cookies, string $post = '') {
+    $c = xa_cfg();
+    $base = rtrim($c['engine_url'] ?? 'http://127.0.0.1:81', '/');
+    $ip = xa_ip();
+    $h = [
+        'Host: ' . ($c['domain'] ?? 'boost-top.com'),
+        'X-Real-IP: ' . $ip, 'X-Forwarded-For: ' . $ip, 'X-Forwarded-Proto: https',
+        'User-Agent: ' . substr((string)($_SERVER['HTTP_USER_AGENT'] ?? 'Mozilla/5.0'), 0, 400),
+        'Accept-Language: ' . substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'ru'), 0, 100),
+    ];
+    if ($cookies) {
+        $kv = [];
+        foreach ($cookies as $k => $v) $kv[] = $k . '=' . $v;
+        $h[] = 'Cookie: ' . implode('; ', $kv);
+    }
+    if ($post !== '') { $h[] = 'X-Requested-With: XMLHttpRequest'; $h[] = 'Content-Type: application/x-www-form-urlencoded; charset=UTF-8'; }
+    $set = [];
+    $ch = curl_init($base . $path);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $h, CURLOPT_TIMEOUT => 15,
+        CURLOPT_FOLLOWLOCATION => false, CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0,
+        CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$set) {
+            if (stripos($line, 'Set-Cookie:') === 0) $set[] = trim(substr($line, 11));
+            return strlen($line);
+        },
+    ]);
+    if ($post !== '') { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, $post); }
+    $body = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    if ($body === false) throw new RuntimeException('engine: ' . $err);
+    return [(string)$body, $set];
+}
+
+function xa_cookie_merge(array &$jar, array &$raw, array $set) {
+    foreach ($set as $sc) {
+        $nv = explode(';', $sc, 2)[0];
+        $p = strpos($nv, '=');
+        if ($p === false) continue;
+        $jar[trim(substr($nv, 0, $p))] = trim(substr($nv, $p + 1));
+        $raw[trim(substr($nv, 0, $p))] = $sc;
+    }
+}
+
 function xa_login(int $uid) {
     xa_session();
-    session_regenerate_id(true);
-    $_SESSION['user'] = (string)$uid;
-    xa_db()->prepare('UPDATE users SET auth_date = ?, auth_ip = ? WHERE id = ?')->execute([time(), xa_ip(), $uid]);
+    unset($_SESSION['xa_tg_link']);
+    session_write_close();
+    $db = xa_db();
+    $s = $db->prepare('SELECT login, password FROM users WHERE id = ?');
+    $s->execute([$uid]);
+    $u = $s->fetch();
+    if (!$u) throw new RuntimeException('user yo\'q');
+    $tmp = bin2hex(random_bytes(16));
+    $jar = []; $raw = [];
+    $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([password_hash($tmp, PASSWORD_BCRYPT), $uid]);
+    try {
+        list($html, $set) = xa_engine_req('/account/auth/', []);
+        xa_cookie_merge($jar, $raw, $set);
+        if (!preg_match('/<meta[^>]+name=["\']csrf_token["\'][^>]+content=["\']([^"\']+)/i', $html, $m)
+            && !preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']csrf_token/i', $html, $m)) throw new RuntimeException('csrf topilmadi');
+        $data = json_encode(['login' => $u['login'], 'password' => $tmp, 'remember' => 'true'], JSON_UNESCAPED_UNICODE);
+        list($res, $set) = xa_engine_req('/account/auth/', $jar, 'action=auth&data=' . rawurlencode($data) . '&csrf_token=' . rawurlencode($m[1]));
+        xa_cookie_merge($jar, $raw, $set);
+    } finally {
+        $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$u['password'], $uid]);
+    }
+    $j = json_decode(trim($res), true);
+    if (!is_array($j) || (string)($j['status'] ?? '') !== '0') throw new RuntimeException('engine auth: ' . substr(strip_tags($res), 0, 120));
+    header_remove('Set-Cookie');
+    foreach ($raw as $sc) header('Set-Cookie: ' . $sc, false);
     header('Cache-Control: no-store');
     header('Location: /cabinet/');
     exit;
