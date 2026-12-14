@@ -101,78 +101,36 @@ function xa_cookie_merge(array &$jar, array &$raw, array $set) {
     }
 }
 
-function xa_dbg_cab(array $jar) {
-    $kv = []; foreach ($jar as $k => $v) $kv[] = $k . '=' . $v;
-    $ch = curl_init(rtrim(xa_cfg()['engine_url'] ?? 'http://127.0.0.1:81', '/') . '/cabinet/');
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Host: ' . (xa_cfg()['domain'] ?? 'boost-top.com'), 'X-Real-IP: ' . xa_ip(), 'X-Forwarded-For: ' . xa_ip(), 'X-Forwarded-Proto: https', 'User-Agent: ' . substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400), 'Cookie: ' . implode('; ', $kv)]]);
-    curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-    return (string)$code;
+/* Faqat Telegram orqali ochilgan akkauntlar (parolini foydalanuvchi bilmaydi): yangi tasodifiy parol qo'yiladi
+   va kirishni dvijokning o'z "action=auth" so'rovi bajaradi. Oddiy (parolli) akkauntlarga tegilmaydi. */
+function xa_is_own(int $uid, string $prov) {
+    $s = xa_db()->prepare('SELECT COUNT(*) FROM xauth_links l JOIN users u ON u.id = l.user_id WHERE l.user_id = ? AND l.provider = ? AND ABS(u.reg_date - l.created) <= 5');
+    $s->execute([$uid, $prov]);
+    return (int)$s->fetchColumn() > 0;
 }
 
-/* Dvijok sessiyasi parol hash'iga bog'langan: sessiya fayli va cookie'dagi vaqtinchalik hash izlarini asl hash izlariga almashtiradi. */
-function xa_rebind(array &$jar, array &$raw, $db, int $uid, string $orig) {
-    $s = $db->prepare('SELECT password FROM users WHERE id = ?');
-    $s->execute([$uid]);
-    $tmp = (string)$s->fetchColumn();
-    $map = [];
-    foreach (['raw' => null, 'md5' => 'md5', 'sha1' => 'sha1', 'sha256' => 'sha256'] as $n => $a) {
-        $map[$n] = $a ? [hash($a, $tmp), hash($a, $orig)] : [$tmp, $orig];
-    }
-    $hit = [];
-    $sid = $jar['PHPSESSID'] ?? '';
-    $dir = (string)session_save_path();
-    if (strpos($dir, ';') !== false) $dir = substr($dir, strrpos($dir, ';') + 1);
-    if ($dir === '') $dir = sys_get_temp_dir();
-    $f = rtrim($dir, '/') . '/sess_' . $sid;
-    if ($sid !== '' && preg_match('/^[A-Za-z0-9,-]+$/', $sid) && is_file($f)) {
-        $d = (string)file_get_contents($f);
-        foreach ($map as $n => $pr) if (strpos($d, $pr[0]) !== false) { $d = str_replace($pr[0], $pr[1], $d); $hit[] = 's.' . $n; }
-        if ($hit) file_put_contents($f, $d, LOCK_EX);
-    } else $hit[] = 'sfayl_yoq';
-    foreach ($jar as $k => $v) {
-        if ($k === 'PHPSESSID') continue;
-        $dv = urldecode($v); $nv = $dv;
-        foreach ($map as $n => $pr) if (strpos($nv, $pr[0]) !== false) { $nv = str_replace($pr[0], $pr[1], $nv); $hit[] = 'c.' . $k . '.' . $n; }
-        if ($nv !== $dv) {
-            $enc = rawurlencode($nv);
-            $jar[$k] = $enc;
-            $raw[$k] = $k . '=' . $enc . (strpos($raw[$k], ';') !== false ? substr($raw[$k], strpos($raw[$k], ';')) : '');
-        }
-    }
-    return $hit ? implode('+', $hit) : 'iz_topilmadi';
-}
-
-function xa_login(int $uid) {
+function xa_login(int $uid, string $prov) {
     xa_session();
     unset($_SESSION['xa_tg_link']);
     session_write_close();
+    if (!xa_is_own($uid, $prov)) xa_back('tg_pw');
     $db = xa_db();
-    $s = $db->prepare('SELECT login, password FROM users WHERE id = ?');
+    $s = $db->prepare('SELECT login FROM users WHERE id = ?');
     $s->execute([$uid]);
-    $u = $s->fetch();
-    if (!$u) throw new RuntimeException('user yo\'q');
+    $login = (string)$s->fetchColumn();
+    if ($login === '') throw new RuntimeException('user yo\'q');
     $tmp = bin2hex(random_bytes(16));
-    $jar = []; $raw = [];
     $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([password_hash($tmp, PASSWORD_BCRYPT), $uid]);
-    try {
-        list($html, $set) = xa_engine_req('/account/auth/', []);
-        xa_cookie_merge($jar, $raw, $set);
-        if (!preg_match('/<meta[^>]+name=["\']csrf_token["\'][^>]+content=["\']([^"\']+)/i', $html, $m)
-            && !preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']csrf_token/i', $html, $m)) throw new RuntimeException('csrf topilmadi');
-        $data = json_encode(['login' => $u['login'], 'password' => $tmp, 'remember' => 'true'], JSON_UNESCAPED_UNICODE);
-        list($res, $set) = xa_engine_req('/account/auth/', $jar, 'action=auth&data=' . rawurlencode($data) . '&csrf_token=' . rawurlencode($m[1]));
-        xa_cookie_merge($jar, $raw, $set);
-        $GLOBALS['xa_dbg_pre'] = empty(xa_cfg()['debug']) ? '' : xa_dbg_cab($jar);
-        $GLOBALS['xa_dbg_fix'] = xa_rebind($jar, $raw, $db, $uid, $u['password']);
-    } finally {
-        $db->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$u['password'], $uid]);
-    }
+    $jar = []; $raw = [];
+    list($html, $set) = xa_engine_req('/account/auth/', []);
+    xa_cookie_merge($jar, $raw, $set);
+    if (!preg_match('/<meta[^>]+name=["\']csrf_token["\'][^>]+content=["\']([^"\']+)/i', $html, $m)
+        && !preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']csrf_token/i', $html, $m)) throw new RuntimeException('csrf topilmadi');
+    $data = json_encode(['login' => $login, 'password' => $tmp, 'remember' => 'true'], JSON_UNESCAPED_UNICODE);
+    list($res, $set) = xa_engine_req('/account/auth/', $jar, 'action=auth&data=' . rawurlencode($data) . '&csrf_token=' . rawurlencode($m[1]));
+    xa_cookie_merge($jar, $raw, $set);
     $j = json_decode(trim($res), true);
     if (!is_array($j) || (string)($j['status'] ?? '') !== '0') throw new RuntimeException('engine auth: ' . substr(strip_tags($res), 0, 120));
-    if (!empty(xa_cfg()['debug'])) {
-        $attrs = []; foreach ($raw as $k => $sc) $attrs[] = $k . '[' . preg_replace('/^[^;]*;?\s*/', '', $sc) . ']';
-        error_log('xauth dbg: engine_set=' . implode(',', $attrs) . ' oldin=' . $GLOBALS['xa_dbg_pre'] . ' fix=' . $GLOBALS['xa_dbg_fix'] . ' keyin=' . xa_dbg_cab($jar) . ' res=' . substr(trim($res), 0, 60));
-    }
     header_remove('Set-Cookie');
     foreach ($raw as $sc) header('Set-Cookie: ' . $sc, false);
     header('Cache-Control: no-store');

@@ -58,17 +58,13 @@ unset($_SESSION['xa_tg_link']);
 try {
     $found = xa_link_find('tg', $puid);
     $me = xa_current_user();
-    if ($link) {
-        if (!$me) xa_back('need_login');
-        if ($found && $found !== $me) xa_back('tg_other', '/cabinet/');
-        if (!$found) xa_link_add('tg', $puid, $me);
-        xa_back('tg_linked', '/cabinet/');
-    }
-    if ($found) xa_login($found);
+    /* Parolli akkauntga ulash hozircha o'chirilgan (dvijok sessiyasi parolga bog'langan). */
+    if ($link) xa_back('tg_link_off', '/cabinet/');
+    if ($found) xa_login($found, 'tg');
     $uname = $data['username'] ?? '';
     $uid = xa_create_user($uname !== '' ? $uname : 'tg' . $puid, trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')), '');
     xa_link_add('tg', $puid, $uid);
-    xa_login($uid);
+    xa_login($uid, 'tg');
 } catch (Throwable $e) {
     error_log('xauth tg: ' . $e->getMessage());
     xa_back('xa_err');
