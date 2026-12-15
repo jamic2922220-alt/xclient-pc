@@ -43,6 +43,9 @@
 /* 1. zaxira manzil: cssborka.uz ishlamasa yoki juda sekin bo'lsa (GitHub Releases, Range qo'llaydi) */
 #define XC_GAME_MIRROR "https://github.com/jamic2922220-alt/xclient-pc/releases/download/cs16/CS_1_6_boost-top_PRO_2_5_3.exe"
 #define XC_GAME_SIZE 238932805ULL   /* CS_1_6_boost-top_PRO_2_5_3.exe aniq hajmi (ikkala manzilda bir xil). Chala yuklansa - o'rnatuvchi "buzilgan" (inno=1) */
+/* o'rnatuvchi administrator huquqi bilan ishga tushadi: faqat aynan shu fayl (SHA-256) ishga tushiriladi.
+ * Boshqa versiyaga o'tilsa - hajm va xesh shu yerda yangilanadi (launcher yangilanishi bilan). */
+#define XC_GAME_SHA256 "4dea5b16e3830e7868953e134ffce01885a0727652136f71b1e11935004fcc78"
 #define XC_VERSION_FILE L"xclient_version.txt"
 /* Launcher fayli nomi. Eski nomi "XClient.exe" ba'zi server himoyalarida (Vanga/ReChecker) 5 yil oldingi
  * shu nomli cheat sifatida ro'yxatda turibdi - o'yin papkasida bu nomdagi fayl qolmasligi kerak. */
@@ -435,6 +438,15 @@ static BOOL get_update(UpdInfo *u)
     static const char REPO[] = "https://raw.githubusercontent.com/jamic2922220-alt/xclient-pc/";
     if (u->base[0] && (_strnicmp(u->base, REPO, sizeof(REPO) - 1) || strstr(u->base, "..")
         || _strnicmp(u->manifest, u->base, strlen(u->base)))) { u->base[0] = 0; u->manifest[0] = 0; }
+    /* Javob https bilan kelmagan bo'lsa (Windows 7 TLS, yoki tarmoq https ni ataylab to'sgan) - unga ishonmaymiz:
+     * GitHub raw manzili commit raqami bo'yicha repo FORK'laridagi commitlarni ham beradi, ya'ni yo'lda almashtirilgan
+     * javob begona exe ni "shu repo'dan" qilib ko'rsatishi mumkin. Bunday holda commit o'rniga dist-<vetka> filiali
+     * olinadi (filial nomi faqat shu repo'ning o'zida qidiriladi), xabar va o'yin manzili e'tiborga olinmaydi. */
+    if (g_https_bad && u->base[0]) {
+        _snprintf(u->base, sizeof(u->base), "%sdist-%s", REPO, strcmp(g_chan, "beta") ? "stable" : "beta"); u->base[sizeof(u->base) - 1] = 0;
+        _snprintf(u->manifest, sizeof(u->manifest), "%s/manifest.txt", u->base); u->manifest[sizeof(u->manifest) - 1] = 0;
+        u->msg[0] = 0; u->game[0] = 0;
+    }
     if (u->game[0] && _stricmp(u->game, XC_GAME_URL) && _strnicmp(u->game, "https://cssborka.uz/", 20)) u->game[0] = 0;
     return u->status[0] != 0;
 }
@@ -838,6 +850,11 @@ static BOOL find_local_setup(wchar_t *out)
 
 /* O'yin yo'q bo'lsa - asl boost-top PRO o'rnatuvchisini yuklab, shu papkaga o'rnatamiz.
  * Avval tekshiruv (diskda joy, papkaga yozish), keyin oflayn fayl, keyin cssborka.uz, ishlamasa - GitHub'dagi zaxira nusxa */
+static BOOL game_setup_ok(const wchar_t *path)
+{
+    char hex[65] = {0}; ULONGLONG sz = 0;
+    return sha256_file(path, hex, &sz) && sz == XC_GAME_SIZE && !_stricmp(hex, XC_GAME_SHA256);
+}
 static BOOL ensure_game(const char *url)
 {
     if (has_game()) return TRUE;
@@ -861,7 +878,10 @@ static BOOL ensure_game(const char *url)
         CloseHandle(f);
     }
     wchar_t tmp[MAX_PATH], params[1024];
-    BOOL local = find_local_setup(tmp), ok = local;
+    BOOL local = find_local_setup(tmp);
+    if (local) { status(L"CS 1.6 o‘rnatuvchisi tekshirilmoqda...", 100);
+                 if (!game_setup_ok(tmp)) { local = FALSE; prob_send("local_hash", 0); } }   /* nomi mos, lekin boshqa fayl - ishga tushirmaymiz, internetdan yuklaymiz */
+    BOOL ok = local;
     if (local) { status(L"CS 1.6 kompyuterdagi fayldan o‘rnatiladi (internetsiz)...", 100); prob_send("offline", 0); }
     else {
         GetTempPathW(MAX_PATH, tmp);
@@ -870,7 +890,7 @@ static BOOL ensure_game(const char *url)
         for (int s2 = 0; s2 < 2 && !ok; s2++) {
             for (int i = 0; i < (s2 ? 6 : 4) && !ok; i++) {   /* uzilsa - qolgan joyidan davom etadi */
                 ok = http_download_pct(src[s2], tmp, s2 ? L"CS 1.6 yuklanmoqda (zaxira):" : L"CS 1.6 yuklanmoqda:");
-                if (ok && (!strcmp(src[s2], XC_GAME_URL) || !strcmp(src[s2], XC_GAME_MIRROR))) {   /* hajm tekshiruvi: sayt hajmni aytmasa ham chala fayl o'tib ketmasin */
+                if (ok) {   /* hajm tekshiruvi: sayt hajmni aytmasa ham chala fayl o'tib ketmasin (panel bergan manzil ham) */
                     WIN32_FILE_ATTRIBUTE_DATA da; ULONGLONG got = 0;
                     if (GetFileAttributesExW(tmp, GetFileExInfoStandard, &da)) got = ((ULONGLONG)da.nFileSizeHigh << 32) | da.nFileSizeLow;
                     if (got != XC_GAME_SIZE) {
@@ -878,6 +898,11 @@ static BOOL ensure_game(const char *url)
                         ok = FALSE; g_dl_err = 1;
                         if (got > XC_GAME_SIZE || i >= 1) { DeleteFileW(tmp); break; }   /* ortiqcha yoki ikkinchi marta ham chala - boshqa manzilga */
                         continue;                                                         /* birinchi marta chala - qolgan joyidan davom ettirib ko'ramiz */
+                    }
+                    status(L"CS 1.6 o‘rnatuvchisi tekshirilmoqda...", 100);
+                    if (!game_setup_ok(tmp)) {                                            /* hajmi to'g'ri, lekin boshqa fayl - ishga tushirmaymiz */
+                        char raw[40]; _snprintf(raw, sizeof(raw), "src=%d", s2); raw[39] = 0; url_escape(g_probx, sizeof(g_probx), raw); prob_send("dl_hash", 0); g_probx[0] = 0;
+                        DeleteFileW(tmp); ok = FALSE; g_dl_err = 1; break;                 /* boshqa manzilga */
                     }
                 }
                 if (!ok && g_dl_err != 1) break;          /* disk/papka xatosi - qayta urinish foyda bermaydi */
@@ -1631,6 +1656,13 @@ static void rel_to_w(const char *rel, wchar_t *out)
     MultiByteToWideChar(CP_UTF8, 0, rel, -1, out, MAX_PATH);
     for (wchar_t *c = out; *c; c++) if (*c == L'/') *c = L'\\';
 }
+static BOOL pack_code_file(const char *rel)
+{
+    static const char *ext[] = { ".dll", ".exe", ".asi", ".flt", ".mix", ".m3d", ".bat", ".cmd", ".com", ".scr", ".ps1", ".vbs", ".js", ".sys", ".ocx", ".cpl" };
+    size_t n = strlen(rel);
+    for (int i = 0; i < (int)(sizeof(ext) / sizeof(ext[0])); i++) { size_t l = strlen(ext[i]); if (n >= l && !_stricmp(rel + n - l, ext[i])) return TRUE; }
+    return FALSE;
+}
 static BOOL pack_install(const char *id)
 {
     char url[256];
@@ -1644,7 +1676,7 @@ static BOOL pack_install(const char *id)
     path_join(lst, bdir, L"_files.txt");
     mkdirs_for(lst);
     FILE *lf = _wfopen(lst, L"ab");
-    int n = 0, fails = 0;
+    int n = 0, fails = 0, skipped = 0;   /* skipped: https bo'lmagani uchun qo'yilmagan dastur fayllari - paket keyingi safar qayta o'rnatiladi */
     status(L"Paket o‘rnatilmoqda...", 1);
     for (char *line = strtok(list, "\n"); line; line = strtok(NULL, "\n")) {
         char *t1 = strchr(line, '\t'); if (!t1) continue;
@@ -1654,6 +1686,9 @@ static BOOL pack_install(const char *id)
         /* fayllar faqat shu saytning packs/ papkasidan (javob http orqali keladi - begona manzildan yuklamaymiz) */
         if (!safe_rel(line) || (_strnicmp(u, XC_SITE "packs/", sizeof(XC_SITE "packs/") - 1)
             && _strnicmp(u, "https://mmb.boost-top.com/packs/", 32)) || strstr(u, "..")) continue;
+        /* dastur fayllari (dll/exe va h.k.) faqat https orqali: ro'yxat yoki fayl http bilan kelsa yo'lda almashtirilishi mumkin */
+        if (g_https_bad && pack_code_file(line)) { fails++; skipped++; continue; }
+        unsigned long long want = _strtoui64(t1 + 1, NULL, 10);
         wchar_t wrel[MAX_PATH], dst[MAX_PATH], bak[MAX_PATH], tmp[MAX_PATH + 8];
         rel_to_w(line, wrel);
         path_join(dst, g_dir, wrel);
@@ -1661,14 +1696,18 @@ static BOOL pack_install(const char *id)
         if (file_exists(dst) && !file_exists(bak)) { mkdirs_for(bak); CopyFileW(dst, bak, TRUE); }
         mkdirs_for(dst);
         _snwprintf(tmp, MAX_PATH + 8, L"%s.xcdl", dst); tmp[MAX_PATH + 7] = 0;
-        if (http_download(u, tmp) && MoveFileExW(tmp, dst, MOVEFILE_REPLACE_EXISTING)) {
+        ULONGLONG gotsz = 0; WIN32_FILE_ATTRIBUTE_DATA pa;
+        BOOL dlok = http_download(u, tmp);
+        if (dlok && GetFileAttributesExW(tmp, GetFileExInfoStandard, &pa)) gotsz = ((ULONGLONG)pa.nFileSizeHigh << 32) | pa.nFileSizeLow;
+        if (dlok && want && gotsz != want) dlok = FALSE;                 /* chala yoki boshqa fayl - qo'ymaymiz */
+        if (dlok && MoveFileExW(tmp, dst, MOVEFILE_REPLACE_EXISTING)) {
             if (lf) fprintf(lf, "%s\n", line);
             n++;
         } else { DeleteFileW(tmp); fails++; }
     }
     if (lf) fclose(lf);
     free(list);
-    return n > 0;
+    return n > 0 && !skipped;
 }
 static void pack_remove(const char *id)
 {
