@@ -2191,7 +2191,7 @@ function quick() { var b = bestServer(); if (b) connect(b.ip); else toast(T('no_
 
 /* ============================================================ bosh ekran */
 function pbar(s) { var p = s.max ? Math.min(100, Math.round(s.pl * 100 / s.max)) : 0; return '<span class="pbar"><i style="width:' + p + '%"></i></span>'; }
-function clBtn() { var b = $('miClassic'); if (b) b.style.display = PCID && !LITE && verGE(VERSION, '1.0.224') ? '' : 'none'; }   // "Eski launcher" tugmasi (launcher 1.0.224+)
+function clBtn() { var b = $('miClassic'); if (b) b.style.display = PCID && !LITE && verGE(VERSION, '1.0.225') ? '' : 'none'; }   // "Eski launcher" tugmasi (launcher 1.0.225+: 1.0.224 da eski rejimda sayt menyusi ham ochilib qolardi)
 function renderHome() {
   var b = CONNECTED ? srv(CONNECTED) : bestServer();
   // turnir kartasi

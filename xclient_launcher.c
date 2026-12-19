@@ -2114,6 +2114,51 @@ static void classic_menu(void)
     mkdirs_for(p); SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL);
     FILE *f = _wfopen(p, L"wb"); if (f) { fwrite(b, 1, n, f); fclose(f); }
 }
+/* Eski launcherda X CLIENT ko'rinishi bo'lmasin: yashil klassik rang sxemasi (NextClient asl ClassicPlus -> TrackerScheme_Classic.res),
+ * cstrike_* papkalaridagi X CLIENT foni (xc_/xcl_ bo'lakli Background*Layout.txt) olib tashlanadi - sborkaning o'z foni ko'rinadi,
+ * logo_game.tga - sborkaning asli (xclient_backup), bo'lmasa olib tashlanadi. Oddiy rejimda apply_theme_dir/lang_bg qaytaradi */
+#define XC_CLASSIC_SCHEME "TrackerScheme_Classic.res"
+#define XC_CLASSIC_SCHEME_W L"TrackerScheme_Classic.res"
+static BOOL vdf_is(const char *key, const char *val)
+{
+    wchar_t vdf[MAX_PATH]; path_join(vdf, g_dir, L"cstrike\\MiscellaneousSettings.vdf");
+    long n = 0; char *b = read_all(vdf, &n), qk[64], qv[128];
+    _snprintf(qk, sizeof(qk), "\"%s\"", key); qk[sizeof(qk) - 1] = 0;
+    _snprintf(qv, sizeof(qv), "\"%s\"", val); qv[sizeof(qv) - 1] = 0;
+    char *k = b ? strstr(b, qk) : NULL, *eol = k ? strchr(k, '\n') : NULL;
+    if (eol) *eol = 0;
+    BOOL r = k && strstr(k + strlen(qk), qv);
+    free(b); return r;
+}
+static void classic_look(BOOL on)
+{
+    if (!on) { if (vdf_is("Scheme", XC_CLASSIC_SCHEME)) vdf_set("Scheme", XC_SCHEME); return; }
+    wchar_t sc[MAX_PATH]; path_join(sc, g_dir, L"cstrike\\resource\\schemes\\" XC_CLASSIC_SCHEME_W);
+    if (file_exists(sc)) vdf_set("Scheme", XC_CLASSIC_SCHEME);
+    wchar_t mask[MAX_PATH], p[MAX_PATH], sub[MAX_PATH];
+    path_join(mask, g_dir, L"cstrike_*");
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW(mask, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !_wcsicmp(fd.cFileName, L"cstrike_downloads")) continue;
+            const wchar_t *lay[2] = { L"BackgroundLayout.txt", L"BackgroundLoadingLayout.txt" };
+            for (int i = 0; i < 2; i++) {
+                _snwprintf(sub, MAX_PATH, L"%s\\resource\\%s", fd.cFileName, lay[i]); sub[MAX_PATH - 1] = 0;
+                path_join(p, g_dir, sub);
+                long n = 0; char *b = read_all(p, &n);
+                if (b && (strstr(b, "/xc_") || strstr(b, "/xcl_"))) { SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL); DeleteFileW(p); }
+                free(b);
+            }
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    wchar_t lg[MAX_PATH], bk[MAX_PATH];
+    path_join(lg, g_dir, L"cstrike\\resource\\logo_game.tga");
+    path_join(bk, g_dir, L"xclient_backup\\cstrike\\resource\\logo_game.tga");
+    SetFileAttributesW(lg, FILE_ATTRIBUTE_NORMAL);
+    if (!file_exists(bk) || !CopyFileW(bk, lg, FALSE)) DeleteFileW(lg);
+}
 static void setup_main_menu(void)
 {
     wchar_t home[MAX_PATH], orig[MAX_PATH];
@@ -2129,8 +2174,9 @@ static void setup_main_menu(void)
     }
     if (g_classic) {                                 /* eski launcher: bo'sh fayl - NextClient o'z menyusini ko'rsatadi */
         if (!cur || n > 0) { mkdirs_for(home); SetFileAttributesW(home, FILE_ATTRIBUTE_NORMAL); FILE *f = _wfopen(home, L"wb"); if (f) fclose(f); }
-        free(cur); classic_menu(); return;
+        free(cur); classic_menu(); classic_look(TRUE); return;
     }
+    classic_look(FALSE);
     if (g_offline) {
         /* internet yo'q: sayt menyusi ochilmaydi (qora/xato sahifa) - o'yin brauzeri kompyuterdagi oflayn menyuni ochadi.
          * Keyingi ochilishda internet bo'lsa - pastdagi qism yana sayt manzilini yozadi */
@@ -3205,7 +3251,7 @@ static DWORD WINAPI fsg_thread(LPVOID arg)
 }
 /* Eski launcher menyusidagi "Yangi launcher" tugmasi (classic_menu): o'yin 127.0.0.1:XC_BACK_PORT ga ulanish paketini yuboradi.
  * Faqat loopback'da tinglaymiz (Windows faervoli so'ramaydi), oqim recvfrom'da uxlaydi - protsessor sarflanmaydi */
-static volatile LONG g_go_new = 0;
+static volatile LONG g_go_new = 0, g_home_fixes = 0;
 static DWORD WINAPI back_thread(LPVOID p)
 {
     SOCKET s = (SOCKET)(ULONG_PTR)p;
@@ -3213,17 +3259,39 @@ static DWORD WINAPI back_thread(LPVOID p)
     for (;;) {
         int n = recvfrom(s, b, sizeof(b) - 1, 0, NULL, NULL);
         if (n == SOCKET_ERROR) { if (WSAGetLastError() == WSAECONNRESET) continue; break; }
-        if (n < 5 || !g_classic) continue;
-        b[n] = 0;
-        if (!strstr(b + 4, "getchallenge") && !strstr(b + 4, "connect")) continue;
+        if (n < 4 || !g_classic) continue;          /* port faqat shu tugma uchun: o'yinning har qanday paketi (avval server so'rovi, keyin getchallenge) - tugma bosildi */
         HWND g = game_window();
         if (g && !InterlockedExchange(&g_go_new, 1)) PostMessageW(g, WM_CLOSE, 0, 0);
     }
     closesocket(s);
     return 0;
 }
+/* Eski launcherda o'yin brauzeri ochilmasligi uchun platform/mmb_home_page.html bo'sh bo'lishi kerak (NextClient: bo'sh fayl -
+ * brauzer yo'q). O'yin ochilayotganda yangilovchi (nDirect) bu faylga sayt manzilini qaytarib yozadi - shuning uchun o'yin
+ * ochilgandan keyingi 90 s davomida papka o'zgarishini kutamiz va fayl to'lsa darhol bo'shatamiz. Kutish protsessorni sarflamaydi */
+static DWORD WINAPI home_guard_thread(LPVOID unused)
+{
+    wchar_t dir[MAX_PATH], home[MAX_PATH];
+    path_join(dir, g_dir, L"platform");
+    path_join(home, g_dir, L"platform\\mmb_home_page.html");
+    HANDLE ch = FindFirstChangeNotificationW(dir, FALSE, FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME);
+    DWORD t0 = GetTickCount();
+    while (g_classic && GetTickCount() - t0 < 90000) {
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        if (GetFileAttributesExW(home, GetFileExInfoStandard, &a) && (a.nFileSizeLow || a.nFileSizeHigh)) {
+            SetFileAttributesW(home, FILE_ATTRIBUTE_NORMAL);
+            HANDLE f = CreateFileW(home, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, TRUNCATE_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (f != INVALID_HANDLE_VALUE) { CloseHandle(f); InterlockedIncrement(&g_home_fixes); }
+        }
+        if (ch != INVALID_HANDLE_VALUE) { if (WaitForSingleObject(ch, 100) == WAIT_OBJECT_0) FindNextChangeNotification(ch); }
+        else Sleep(50);
+    }
+    if (ch != INVALID_HANDLE_VALUE) FindCloseChangeNotification(ch);
+    return 0;
+}
 static void back_listen(void)
 {
+    { HANDLE hg = CreateThread(NULL, 0, home_guard_thread, NULL, 0, NULL); if (hg) CloseHandle(hg); }
     static BOOL started = FALSE;
     if (started) return;
     WSADATA wd; if (WSAStartup(MAKEWORD(2, 2), &wd) != 0) return;
@@ -3454,6 +3522,9 @@ static BOOL run_game(void)
         if (g_fsg_moves && !g_probx[0]) {             /* o'yin oynasi monitor burchagidan siljigan edi - joyiga qo'yildi (admin > Muammolar) */
             _snprintf(g_probx, sizeof(g_probx), "moves=%ld%%20tops=%ld%%20%s", (long)g_fsg_moves, (long)g_fsg_tops, g_fsg_info); g_probx[sizeof(g_probx) - 1] = 0;
             prob_send("tb_fix", 0); g_probx[0] = 0; }
+        if (g_classic && !g_probx[0]) {                /* eski launcher: o'yin ochilganda sayt manzili necha marta qaytib yozildi (0 - brauzerni hech kim tiklamadi) */
+            _snprintf(g_probx, sizeof(g_probx), "session%%20home_fix=%ld", (long)InterlockedExchange(&g_home_fixes, 0)); g_probx[sizeof(g_probx) - 1] = 0;
+            prob_send("classic", 0); g_probx[0] = 0; }
         tune_end();
         DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
         rec_session_end();

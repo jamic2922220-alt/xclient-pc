@@ -1,21 +1,21 @@
-/* Eski launcher: bosh ekranda (chap menyu tagida) tugma - launcher 1.0.224+; bosilsa tasdiq oynasi,
- * "Ha, qayta ochish" - launcherga "classic" buyrug'i. Eski launcherda (1.0.223) tugma ko'rinmaydi */
+/* Eski launcher: bosh ekranda (chap menyu tagida) tugma - launcher 1.0.225+; bosilsa tasdiq oynasi,
+ * "Ha, qayta ochish" - launcherga "classic" buyrug'i. Eski launcherda (1.0.224 va eski) tugma ko'rinmaydi */
 const { page } = require('./lib');
 (async () => {
   const { b, p, errs } = await page({ db: { device: 'testdev0005', fx: 1, lang: 'uz', pcid: 'testpc0000001', pck: 'k' }, wait: 1000 });
   const res = []; const ok = (c, m) => res.push((c ? 'ok  ' : 'XATO') + ' ' + m);
-  let ver = '1.0.223'; const vc = [];
+  let ver = '1.0.224'; const vc = [];
   await p.route('**/xc_api.php*', r => { const d = r.request().postData() || '';
     if (/^a=opts&/.test(d)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, d: 'testpc0000001', o: { res: '', scr: '1920x1080', win: 0, age: 5, ver: ver } }) });
     if (/^a=vcmd&/.test(d)) { vc.push(decodeURIComponent(d)); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     return r.continue(); });
   const vis = () => p.evaluate(() => { const e = document.getElementById('miClassic'); return e && e.offsetParent ? e.textContent.trim() : null; });
   await p.reload(); await p.waitForTimeout(4500);
-  ok(await vis() === null, 'eski launcher (1.0.223): bosh ekranda tugma yo\'q');
-  ver = '1.0.224'; await p.reload(); await p.waitForTimeout(4500);
+  ok(await vis() === null, 'eski launcher (1.0.224): bosh ekranda tugma yo\'q');
+  ver = '1.0.225'; await p.reload(); await p.waitForTimeout(4500);
   await p.evaluate(() => { document.querySelectorAll('[data-act="close"]').forEach(c => { if (c.offsetParent) c.click(); }); }); await p.waitForTimeout(300);
   const t1 = await vis();
-  ok(t1 && /Eski launcher/.test(t1) && /Yengil/.test(t1), 'launcher 1.0.224: bosh ekranda "Eski launcher" tugmasi (yengil izohi bilan) (' + t1 + ')');
+  ok(t1 && /Eski launcher/.test(t1) && /Yengil/.test(t1), 'launcher 1.0.225: bosh ekranda "Eski launcher" tugmasi (yengil izohi bilan) (' + t1 + ')');
   const box = await p.evaluate(() => { const r = document.getElementById('miClassic').getBoundingClientRect(), m = document.getElementById('menu').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, mb: m.bottom, h: innerHeight }; });
   ok(box.bottom <= box.h, 'tugma ekran ichida (' + Math.round(box.bottom) + ' <= ' + box.h + ')');
   await p.click('#miClassic'); await p.waitForTimeout(500);
