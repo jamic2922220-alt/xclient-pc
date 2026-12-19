@@ -3353,6 +3353,22 @@ static void back_listen(void)
     if (!t) { closesocket(s); return; }
     CloseHandle(t); started = TRUE;
 }
+/* "Bad file cl_dlls/particleman.dll": ba'zi serverlar resurs ro'yxatida shu faylni beradi. O'yinda u bo'lmasa, o'yin uni serverdan
+ * yuklamoqchi bo'ladi, lekin dll yuklashni (to'g'ri) rad etadi va kirish to'xtaydi. Fayl joyida bo'lsa - hech narsa yuklanmaydi.
+ * cstrike/cl_dlls da yo'q bo'lsa, o'yinning o'z valve/cl_dlls dagi nusxasidan (o'sha kutubxona) qo'yamiz. Hisobot: pman_fix */
+static void ensure_particleman(void)
+{
+    wchar_t c[MAX_PATH], v[MAX_PATH];
+    path_join(c, g_dir, L"cstrike\\cl_dlls\\particleman.dll");
+    if (file_exists(c)) return;
+    path_join(v, g_dir, L"valve\\cl_dlls\\particleman.dll");
+    BOOL ok = file_exists(v) && (mkdirs_for(c), CopyFileW(v, c, TRUE));
+    if (ini_int(L"pmanr") < 3) {
+        ini_set_int(L"pmanr", ini_int(L"pmanr") + 1);
+        _snprintf(g_probx, sizeof(g_probx), "valve=%d%%20fixed=%d", file_exists(v) ? 1 : 0, ok ? 1 : 0); g_probx[sizeof(g_probx) - 1] = 0;
+        prob_send("pman_fix", 0); g_probx[0] = 0;
+    }
+}
 static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
@@ -3366,6 +3382,7 @@ static BOOL run_game(void)
     lang_bg();
     setup_main_menu();
     if (g_classic) back_listen();
+    ensure_particleman();
     remove_game_links();
     ensure_scheme();
     ensure_launcher_cfg();
