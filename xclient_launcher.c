@@ -590,6 +590,35 @@ static void game_dir_link(void)
     if (SUCCEEDED(ci)) CoUninitialize();
 }
 
+/* ---- Klassik CS 1.6 menyusi (1.0.224) ----
+ * Ba'zi o'yinchilar X CLIENT menyusi o'rniga oddiy CS 1.6 menyusini xohlaydi. Klassik rejim - o'yin hl.exe orqali ochiladi
+ * (asl CS 1.6 menyusi), yangilanish, F10 video va tezlashtirish launcherda qoladi. Rejim yorliq bilan tanlanadi:
+ * ish stolida "CS 1.6 - klassik menyu" (XCLauncher.exe --classic). Oddiy X CLIENT yorlig'i - X CLIENT menyusi. Saqlanadigan holat yo'q -
+ * o'yinchi qaytish yo'lini yo'qotmaydi. Menyudagi "Klassik menyu" tugmasi yorliqni yaratadi va o'yinni darhol klassik rejimda qayta ochadi */
+static BOOL g_classic = FALSE;
+static void classic_link(void)
+{
+    wchar_t d[MAX_PATH], lnk[MAX_PATH], tgt[MAX_PATH];
+    if (!g_dir[0] || FAILED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, d))) return;
+    path_join(lnk, d, L"CS 1.6 - klassik menyu.lnk");
+    if (GetFileAttributesW(lnk) != INVALID_FILE_ATTRIBUTES) return;
+    path_join(tgt, g_dir, L"XCLauncher.exe");
+    if (GetFileAttributesW(tgt) == INVALID_FILE_ATTRIBUTES) lstrcpynW(tgt, g_self, MAX_PATH);
+    HRESULT ci = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    IShellLinkW *sl = NULL;
+    if (FAILED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&sl))) { if (SUCCEEDED(ci)) CoUninitialize(); return; }
+    IPersistFile *pf = NULL;
+    wchar_t ico[MAX_PATH]; path_join(ico, g_dir, L"hl.exe");
+    sl->lpVtbl->SetPath(sl, tgt);
+    sl->lpVtbl->SetArguments(sl, L"--classic");
+    sl->lpVtbl->SetWorkingDirectory(sl, g_dir);
+    sl->lpVtbl->SetIconLocation(sl, GetFileAttributesW(ico) != INVALID_FILE_ATTRIBUTES ? ico : tgt, 0);
+    sl->lpVtbl->SetDescription(sl, L"Counter-Strike 1.6 \u2014 oddiy (klassik) menyu bilan. X CLIENT menyusi: X CLIENT yorlig'i");
+    if (SUCCEEDED(sl->lpVtbl->QueryInterface(sl, &IID_IPersistFile, (void **)&pf))) { pf->lpVtbl->Save(pf, lnk, TRUE); pf->lpVtbl->Release(pf); }
+    sl->lpVtbl->Release(sl);
+    if (SUCCEEDED(ci)) CoUninitialize();
+}
+
 /* CS 1.6 (boost-top PRO) o'rnatuvchisi ish stoli va Pusk menyusiga o'z yorliqlarini qo'yadi - o'yinchi "ikkita client
  * o'rnatildi" deb o'ylaydi. O'yin papkamizdagi fayllarga olib boradigan, X CLIENT ga tegishli bo'lmagan yorliqlarni o'chiramiz
  * (o'yin fayllari qoladi - X CLIENT ularni ishlatadi). Boshqa sborkalar yorliqlariga tegmaymiz: faqat nishoni g_dir ichida bo'lsa. */
@@ -3160,6 +3189,7 @@ static BOOL run_game(void)
      * bir martalik ochilmaslik (antivirus, yangilanish) o'yinchini eski hl.exe da qoldirib ketardi. Eski format (1) - darhol qayta sinash */
     { int uh = ini_int(L"usehl"); if (uh && (uh == 1 || day_now() - uh >= 3)) ini_set_int(L"usehl", 0); }
     if (ini_int(L"usehl")) { wchar_t hl[MAX_PATH]; path_join(hl, g_dir, L"hl.exe"); if (GetFileAttributesW(hl) != INVALID_FILE_ATTRIBUTES) lstrcpyW(exe, hl); }
+    if (g_classic) { wchar_t hl[MAX_PATH]; path_join(hl, g_dir, L"hl.exe"); if (GetFileAttributesW(hl) != INVALID_FILE_ATTRIBUTES) lstrcpyW(exe, hl); }   /* klassik CS 1.6 menyusi */
     if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) path_join(exe, g_dir, L"hl.exe");
     if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) {
         MessageBoxW(NULL, L"O‘yin fayllari (cstrike.exe) topilmadi. X CLIENT ni to‘liq paketdan qayta o‘rnating.", L"X CLIENT", MB_ICONERROR);
@@ -3357,6 +3387,12 @@ static BOOL run_game(void)
         if (g_dplay[0]) {                            /* menyuda demo "Ko'rish": o'yinni biz yopdik - yiqilish emas. Demo hl.exe da, keyin o'yin qayta */
             CloseHandle(pi.hProcess);
             demo_run_hl();
+            g_demo_cycle = TRUE;
+            return TRUE;
+        }
+        if (InterlockedExchange(&g_go_classic, 0)) {   /* menyuda "Klassik menyu": o'yin klassik CS 1.6 menyusi bilan qayta ochiladi */
+            CloseHandle(pi.hProcess);
+            g_classic = TRUE; prob_send("classic", 0);
             g_demo_cycle = TRUE;
             return TRUE;
         }
@@ -4021,6 +4057,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
     CoInitialize(NULL);
     g_t0 = GetTickCount();
     GetModuleFileNameW(NULL, g_self, MAX_PATH);
+    if (cmdline && wcsstr(cmdline, L"--classic")) g_classic = TRUE;   /* "CS 1.6 - klassik menyu" yorlig'i */
     if (cmdline && !wcsncmp(cmdline, L"--prefetch ", 11)) {   /* o'yin yopilgach: server fayllarini fonda yuklash (oynasiz) */
         { const wchar_t *a = cmdline + 11; if (*a == L'"') a++; lstrcpynW(g_dir, a, MAX_PATH); size_t l = wcslen(g_dir); if (l && g_dir[l - 1] == L'"') g_dir[l - 1] = 0; }
         HANDLE pm = CreateMutexW(NULL, FALSE, L"Local\\XClientPrefetch");
@@ -4159,7 +4196,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
         /* yangi launcher bilan qayta ishga tushamiz */
         STARTUPINFOW si = { sizeof(si) };
         PROCESS_INFORMATION pi;
-        if (CreateProcessW(g_self, NULL, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) {
+        wchar_t rcl[MAX_PATH + 20]; _snwprintf(rcl, MAX_PATH + 20, L"\"%s\" --classic", g_self); rcl[MAX_PATH + 19] = 0;   /* klassik yorliqdan ochilgan bo'lsa - rejim saqlansin */
+        if (CreateProcessW(g_self, g_classic ? rcl : NULL, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) {
             CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
             return 0;
         }
