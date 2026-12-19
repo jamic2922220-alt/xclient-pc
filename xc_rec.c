@@ -2602,6 +2602,7 @@ static void vid_exec(const char *line)
         return;
     }
     if (!strncmp(line, "dclean", 6)) { dfix_clean(); return; }
+    if (!strncmp(line, "nsrv ", 5)) { char a[80] = ""; sscanf(line + 5, "%79s", a); net_set_server(a); return; }   /* menyu: shu serverga ulandi ("-" - chiqdi) */
     char c[8] = "", n[24] = "", tk[40] = ""; int fa = 0, fb = 0;
     if (sscanf(line, "%7s %23s %d %d", c, n, &fa, &fb) < 1) return;
     if (!strcmp(c, "share") || !strcmp(c, "utg")) sscanf(line, "%*s %*s %39s", tk);

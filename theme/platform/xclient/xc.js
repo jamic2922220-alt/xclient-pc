@@ -2058,6 +2058,7 @@ function onConnectEvt(addr, inGame) {
   cmd('host_framerate 0');          // demo o'zi ham ulanish hodisasini berishi mumkin - demo paytida tegmaymiz (serverga ulanish 'Connecting to' bilan ushlanadi)
   if (QUEUE_IP && addr !== QUEUE_IP && addr !== CONNECTED) stopQueue();   // hozirgi serverning o'z hodisalari (xarita almashishi) bekor qilmaydi   // boshqa serverga (konsol, o'yin ro'yxati) kirildi - navbat bekor
   if (addr !== CONNECTED) { CONNECTED = addr; ESC_OPEN = false; gpStart(addr); setTimeout(restCheck, 3000); setTimeout(function () { if (CONNECTED === addr) aimNetApply(addr); }, inGame ? 1500 : 6000);
+    nmSrv(addr); NM = null; nmBox();
     if (inGame && OPTS && (OPTS.ontop || OPTS.flash)) vidCmd('conn', '', { ta: (OPTS.ontop ? 1 : 0) | (OPTS.flash ? 2 : 0) }, true);   /* serverga ulandi: oyna tepaga / ikonka miltillaydi (launcher) */
     if (!inGame) applyPw(addr); startGame(addr); musicSync();   // serverda mp3 chalinmasin: o'yin ovozlarini bo'g'adi
     pingPresence(); renderAll(); sparks(); voiceWarm(); }
@@ -2069,6 +2070,8 @@ function onDisconnectEvt() {
   if (JOIN && now() - JOIN.t > 1500) joinAbort();
   if (LOCAL_ON || (BOT_SESS && !CONNECTED)) { LOCAL_ON = false; BOT_SESS = null; BOT_PEND = null; if (AIMT) { if (AIMT.t0) aimtEnd(); AIMT = null; } fxClass(); sparks(); renderBar(); if (!was) return; }   // botlar bilan mashq tugadi
   gpEnd();
+  if (was && !isLocalAddr(was)) nmSrv('-');
+  NM = null; nmBox();
   setTimeout(musicSync, 500);
   if (CUR) { CUR.d = Math.round((now() - CUR.t) / 1000); persist(); cloudSave(); sendStat(CUR); }
   stopRecord();
@@ -2216,7 +2219,7 @@ function quick() { var b = bestServer(); if (b) connect(b.ip); else toast(T('no_
 
 /* ============================================================ bosh ekran */
 function pbar(s) { var p = s.max ? Math.min(100, Math.round(s.pl * 100 / s.max)) : 0; return '<span class="pbar"><i style="width:' + p + '%"></i></span>'; }
-function clBtn() { var b = $('miClassic'); if (b) b.style.display = PCID && !LITE && verGE(VERSION, '1.0.225') ? '' : 'none'; }   // "Eski launcher" tugmasi (launcher 1.0.225+: 1.0.224 da eski rejimda sayt menyusi ham ochilib qolardi)
+function clBtn() { var b = $('miClassic'); if (b) b.style.display = PCID && !LITE && !CONNECTED && !LOCAL_ON && verGE(VERSION, '1.0.225') ? '' : 'none'; }   // serverda (ESC) yashirin - menyu uzun, pastki qator ostida qolardi. "Eski launcher" tugmasi (launcher 1.0.225+: 1.0.224 da eski rejimda sayt menyusi ham ochilib qolardi)
 function renderHome() {
   var b = CONNECTED ? srv(CONNECTED) : bestServer();
   // turnir kartasi
@@ -4495,6 +4498,44 @@ function gpEnd() {
   api('gperf', { d: PCID || '', ip: pf.ip, pm: pm, px: px, l: LASTPERF.l, n: n, dur: dur, fps: S && S.fps || 0, lg: S && S.lowgfx ? 1 : 0, w: pcWeak() ? 1 : 0 }, function () {});
   if ((pm >= 120 || LASTPERF.l >= 10) && !DB.dnd) setTimeout(function () { if (!CONNECTED) toast(T(LASTPERF.l >= 10 ? 'pf_loss' : 'pf_ping').replace('{p}', pm).replace('{l}', LASTPERF.l), 9000); }, 12000);
 }
+/* ---- Lag aniqlagich (launcher 1.0.230+, xc_net.c): menyu serverni aytadi (vcmd nsrv), launcher o'yin paytida router, internet (1.1.1.1)
+ * va serverga pingni o'lchaydi, xulosani saytga yozadi (nmon). ESC bosilganda shu yerda: "Internet barqaror" yoki lag qayerda va nima qilish kerak.
+ * O'yin paytida menyu hech narsa so'ramaydi (getServerInfo o'yinni qotiradi) - o'lchashni launcher qiladi ---- */
+var NM = null, NM_T = 0;
+function nmSrv(addr) { if (PCID && verGE(VERSION, '1.0.230')) vidCmd('nsrv', addr || '-', null, true); }
+function nmParse(s) { var o = {}; each(String(s || '').split(';'), function (kv) { var i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }); return o; }
+function nmLoad() {
+  if (!PCID || !CONNECTED || LOCAL_ON || now() - NM_T < 4000) return;
+  NM_T = now();
+  api('nmget', { d: PCID }, function (r) { NM = r && r.ok && r.s && r.age >= 0 && r.age <= 90 && CONNECTED ? nmParse(r.s) : null; nmBox(); if (curModal === 'mdSide' && sideMode === 'nm') nmPane(); });
+}
+function nmBox() {
+  var b = $('nmBox'); if (!b) return;
+  if (!NM || !CONNECTED || !T('nm_' + NM.v) || T('nm_' + NM.v) === 'nm_' + NM.v) { b.style.display = 'none'; return; }
+  var v = NM.v;
+  b.className = 'nmb' + (v === 'ok' ? ' ok' : v === 'wait' ? '' : ' bad');
+  b.innerHTML = '<i></i><b>' + esc(T('nm_' + v)) + '</b>' + (+NM.sp > 0 ? '<span>' + esc(T('nm_ping').replace('{p}', NM.sp)) + '</span>' : '');
+  b.style.display = '';
+}
+function nmRow(lbl, a, j, l) {
+  var bad = +a >= 0 && (+l >= 5 || +j >= 25);
+  return '<div class="nmr' + (bad ? ' bad' : '') + '"><b>' + esc(lbl) + '</b><span>' + esc(+a >= 0 ? T('nm_row').replace('{a}', a).replace('{j}', j).replace('{l}', l) : T('nm_na')) + '</span></div>';
+}
+function nmPane() {
+  if (!NM) return;
+  var v = NM.v, HG = { torrent: 'torrent', steam: 'Steam', epic: 'Epic Games', battlenet: 'Battle.net', ea: 'EA app', onedrive: 'OneDrive', dropbox: 'Dropbox', gdrive: 'Google Drive', ydisk: 'Yandex Disk', mega: 'MEGA' };
+  var hs = []; each(String(NM.h || '').split(','), function (h) { if (h === 'winupdate') hs.push(T('nm_wu')); else if (h === 'browser') hs.push(T('nm_br')); else if (HG[h]) hs.push(HG[h]); });
+  var adv = v === 'band' ? (hs.length ? T('nm_a_band').replace('{h}', hs.join(', ')) : T('nm_a_band0')) : T('nm_a_' + v);
+  var h = '<div class="fqw"><div class="chk ' + (v === 'ok' ? 'ok' : v === 'wait' ? '' : 'bad') + '" style="margin-bottom:12px">' + esc(T('nm_' + v)) + '</div>' +
+    nmRow(T('nm_r'), NM.gp, NM.gj, NM.gl) + nmRow(T('nm_i'), NM.ip, NM.ij, NM.il) + nmRow(T('nm_s') + ' (' + (srv(CONNECTED).name || CONNECTED) + ')', NM.sp, NM.sj, NM.sl) +
+    (+NM.dn >= 100 || +NM.up >= 60 ? '<div class="mut" style="margin:8px 0">' + esc(T('nm_dn').replace('{d}', NM.dn).replace('{u}', NM.up)) + '</div>' : '') +
+    '<div class="mut" style="margin:12px 0">' + esc(adv) + '</div>' +
+    (+NM.wf > 0 ? '<div class="mut" style="margin-bottom:12px;color:#7ee35a">' + esc(T('nm_wf')) + '</div>' : '') +
+    (v === 'srv' ? '<a class="btn red big" data-act="servers">' + esc(T('nm_srvs')) + '</a>' : '') + '</div>';
+  openSide('nm', T('nm_t'), h);
+}
+try { if (NC && NC.gameUi && NC.gameUi.addEventListener) NC.gameUi.addEventListener('show', function () { if (CONNECTED) setTimeout(nmLoad, 300); }); } catch (e) {}
+setInterval(function () { if (CONNECTED && uiShown() && !playing()) nmLoad(); }, 20000);   // ESC menyusi uzoq ochiq tursa - yangilanadi
 /* launcher: oxirgi o'yinda CS kompyuter kuchiga tiralgan (bitta yadro 90%+) - yengillashtirishni bir marta taklif qilamiz */
 function cpuHiOffer(ch, n) {
   if (n > 20 || DB.cpuhi === ch) return;
@@ -4820,6 +4861,7 @@ function act(a) {
   if (a === 'lanhost') { DB.bots = DB.bots || {}; DB.bots.lan = 1; persist(); return botsPane(); }
   if (a === 'botgo') return botsGo();
   if (a === 'lagfix') return lagFix();
+  if (a === 'nmpane') return nmPane();
   if (a === 'lagfix2') return lagFix(true);
   if (a === 'res43') { OPTS.res = best43(); OPTS.resx = 1; OPTS.resl = 0; resWinFix(); saveOpts(T('v_rs2')); return showSetTab('video'); }   // 4:3 saqlanadi, rasm tiniqroq
   if (a === 'resauto') { OPTS.res = ''; OPTS.resx = 0; OPTS.resl = 0; saveOpts(T('v_rs2')); return showSetTab('video'); }   // o'yin monitor o'lchamida (tiniq)

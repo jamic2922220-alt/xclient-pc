@@ -1075,6 +1075,25 @@ if ($a === 'perfl') {
     wr('dev/' . $d, $o); unlock();
     echo 'ok'; exit;
 }
+/* Lag aniqlagich (launcher 1.0.230+): o'yin paytida launcher router, internet va serverga pingni o'lchaydi, qisqa natijani shu yerga
+ * yuboradi (holat o'zgarsa yoki 30 s da bir). Menyu ESC bosilganda nmget bilan o'qib "lag qayerda" ni ko'rsatadi */
+if ($a === 'nmon') {
+    header('Content-Type: text/plain'); header('Cache-Control: no-store');
+    $d = strtolower(p('d')); $s = p('s');
+    if (!preg_match('/^[a-z0-9]{8,40}$/', $d) || !is_file(XC_DIR . '/dev/' . $d . '.php') || !preg_match('/^[a-z0-9=;,._\-]{1,400}$/i', $s) || rl_count('nmon' . $d, 3600) >= 200) exit;
+    rl_add('nmon' . $d, 3600);
+    if (!is_dir(XC_DIR . '/nm')) @mkdir(XC_DIR . '/nm', 0755, true);
+    wr('nm/' . $d, array('t' => time(), 's' => $s));
+    echo 'ok'; exit;
+}
+if ($a === 'nmget') {
+    header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
+    $d = strtolower(p('d'));
+    if (!preg_match('/^[a-z0-9]{8,40}$/', $d) || !is_file(XC_DIR . '/dev/' . $d . '.php')) out(array('ok' => false));
+    if (!dev_ok($d, rd('dev/' . $d, array()))) out(array('ok' => false));
+    $x = rd('nm/' . $d, array());
+    out(array('ok' => true, 'age' => isset($x['t']) ? time() - (int)$x['t'] : -1, 's' => isset($x['s']) ? $x['s'] : ''));
+}
 /* Yiqilish dampi (launcher 1.0.139+): o'yin ishga tushmasa launcher minidump yozadi va 1 MB bo'laklab yuboradi.
  * Faqat admin kaliti bilan olinadi (dmplist / dmpget) - o'yin ishlab chiqaruvchisiga (NextClient) berish uchun */
 if ($a === 'dmpup') {
@@ -1982,7 +2001,7 @@ case 'tg_unlink':
  * Kunlik fayl: probs/<sana> = [tur => [kompyuter => 1]] - har tur bo'yicha nechta kompyuterda bo'lgani ---------- */
 case 'prob':
     $k = p('k');
-    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'f1_join', 'f1_in', 'f1_fail', 'f1_stuck', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx', 'rl_ok', 'rl_fail', 'rl_nosrv', 'rl_tok', 'rl_off', 'rl_sock', 'rl_full', 'rl_busy', 'tb_fix', 'classic', 'classic_back', 'pman_fix'), true)) out(array('ok' => true));
+    if (!in_array($k, array('hitch', 'demo_bar', 'net_slow', 'dl_net', 'dl_disk', 'dl_perm', 'av_del', 'setup_no', 'setup_fail', 'menu_wd', 'menu_lite', 'offline', 'dl_mirror', 'gpu_nodrv', 'safe_mode', 'autover', 'start_fail', 'game_crash', 'proc_fail', 'launch_err', 'smart_fix', 'elev_fixed', 'elev_uac', 'gpu_virt', 'fw_ok', 'fw_fail', 'ram_low', 'dl_short', 'upd_fail', 'shot_black', 'f1_join', 'f1_in', 'f1_fail', 'f1_stuck', 'join_stuck', 'join_slow', 'join_fail', 'mob_crash', 'mob_anr', 'mob_lowmem', 'mob_join', 'mob_upd', 'vc_ok', 'vc_fail', 'vc_deny', 'mob_lite', 'bind_fix', 'start_aff', 'aff_ok', 'appinit', 't0_fix', 'tls12_on', 'mob_scope', 'prefetch', 'demo_hl', 'res_mm', 'res_ok', 'demo_dbg', 'nc_api', 'res_stx', 'rl_ok', 'rl_fail', 'rl_nosrv', 'rl_tok', 'rl_off', 'rl_sock', 'rl_full', 'rl_busy', 'tb_fix', 'classic', 'classic_back', 'pman_fix', 'netmon'), true)) out(array('ok' => true));
     if (rl_count('pb' . client_ip(), 3600) >= 30) out(array('ok' => true));
     rl_add('pb' . client_ip(), 3600);
     $who = strtolower(p('d')); if (!preg_match('/^[a-z0-9]{8,40}$/', $who)) $who = 'ip' . substr(md5(client_ip()), 0, 10);
@@ -2680,6 +2699,7 @@ case 'vcmd':
     $o = rd('dev/' . $d, array());
     if (!dev_ok($d, $o)) fail('nolaunch', 'XCLauncher.exe topilmadi');
     $c = p('c'); $n = in_array($c, array('sopen', 'sdel'), true) ? shot_name(p('n')) : vid_name(p('n'));
+    if ($c === 'nsrv') $n = preg_match('/^[a-z0-9.\-]{1,64}:\d{1,5}$/i', p('n')) ? strtolower(p('n')) : '';   // o'yinchi ulangan server (launcher lagni o'lchaydi); '' - chiqdi
     if ($c === 'dplay') {                                // oddiy demo: launcher o'yinni yopib, demoni hl.exe da ochadi - faqat launcher yuborgan ro'yxatdagi nom
         $dn = (string)p('n');                            // ro'yxatda bo'lmasa ham (shu o'yinda yozilgan) - launcher faylni o'zi tekshiradi
         if (!dem_ok($dn)) fail('bad', 'Demo nomi noto\'g\'ri');
@@ -2691,7 +2711,7 @@ case 'vcmd':
     $ux = '';
     if ($c === 'utg') { unlock(); $bn = tg_botname(); lock(); $o = rd('dev/' . $d, array());   // bot nomi (tg_bot - faqat yoqilgan belgisi)
         if (!preg_match('/^\d{6}$/', p('n')) || strlen($bn) < 5) fail('bad', 'bad'); $n = p('n'); $ux = ' ' . substr($bn, 0, 32); }   // sopen/sdel/sfold - F11 skrinshotlar
-    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean', 'vdir', 'vdrst', 'dbar', 'relay', 'classic'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
+    if (!in_array($c, array('open', 'del', 'folder', 'trim', 'clip', 'opt', 'edit', 'share', 'conn', 'lan', 'fw', 'sopen', 'sdel', 'sfold', 'usite', 'uapk', 'utg', 'dplay', 'relaunch', 'dfix', 'dclean', 'vdir', 'vdrst', 'dbar', 'relay', 'classic', 'nsrv'), true) || (in_array($c, array('open', 'del', 'trim', 'edit', 'share', 'sopen', 'sdel', 'dplay'), true) && $n === '')) fail('bad', 'bad');
     $tk = '';
     if ($c === 'share') {                                 // ulashish: faqat akkaunt bilan, kuniga 10 ta
         unlock(); $su = auth(); lock(); $o = rd('dev/' . $d, array());

@@ -111,6 +111,7 @@ static void url_escape(char *out, size_t cap, const char *in)
  * o'yin bor fayllar bilan ochiladi. 0 - cheklov yo'q (yangilanishni yuklash, o'yin yopilgandan keyingi ishlar) */
 static wchar_t g_err[256];                         /* launcher yopilishida ko'rsatiladigan xato (pastda ham e'lon qilingan) */
 static void prob_send(const char *kind, DWORD wait);   /* admin panel > Muammolar (pastda) */
+static void net_set_server(const char *a);              /* xc_net.c: menyu aytgan server (lag aniqlagich) */
 static void fn_send(const char *stage);   /* admin panel > Voronka: birinchi ochilish bosqichlari (har bosqich bir marta) */
 static char g_probx[1800];
 static char g_updx[160];             /* yangilanish xatosi tafsiloti (upd_fail) */
@@ -2553,6 +2554,7 @@ static BOOL handle_running_game(void)
 #include "xc_rec.c"   /* F10: o'yinni MP4 qilib yozish */
 #include "xc_radar.c" /* radar xaritasi: overview'i yo'q xaritalar uchun */
 #include "xc_tune.c"  /* o'yin paytida Windows'ni moslash, yiqilishni tuzatish */
+#include "xc_net.c"   /* o'yin paytida: Wi-Fi qidiruvi to'xtaydi, taymer 1 ms, lag aniqlagich */
 
 /* yuklangan fayllar (cstrike_downloads) - 30 kundan eskilari va hajmi: o'yin yopilgandan keyin (o'yin papkadan foydalanmayotganda).
  * Oldin o'yin ochilishidan OLDIN papka uch marta aylanib chiqilardi (minglab fayl - bir necha soniya) */
@@ -3573,6 +3575,7 @@ static BOOL run_game(void)
               HANDLE ft = CreateThread(NULL, 0, fsg_thread, dup, 0, NULL); if (ft) CloseHandle(ft); else CloseHandle(dup); } }
         if (!ini_int(L"snd_warm_off")) { HANDLE sw = CreateThread(NULL, 0, snd_warm_thread, NULL, 0, NULL); if (sw) CloseHandle(sw); }   /* ovozlar Windows keshiga - birinchi otishda qotmasin */
         tune_begin();                                /* quvvat rejimi, sichqoncha, fon dasturlari - o'yin yopilguncha */
+        net_begin(pi.hProcess);                      /* Wi-Fi ping sakrashlari, taymer, lag qayerdaligi */
         perf_begin(pi.hProcess);                     /* lag sababi: o'yin protsessorni qancha band qilyapti */
         HANDLE gcw = gcw_start(pi.dwProcessId);      /* avval sababsiz yiqilgan kompyuter: yiqilish sababini ushlash */
         /* o'yin davomida launcher orqada turadi (F10, Windows sozlamalari). Uning ishlatmayotgan xotirasini Windows'ga qaytaramiz -
@@ -3591,6 +3594,7 @@ static BOOL run_game(void)
         if (g_classic && !g_probx[0]) {                /* eski launcher: o'yin ochilganda sayt manzili necha marta qaytib yozildi (0 - brauzerni hech kim tiklamadi) */
             _snprintf(g_probx, sizeof(g_probx), "session%%20home_fix=%ld", (long)InterlockedExchange(&g_home_fixes, 0)); g_probx[sizeof(g_probx) - 1] = 0;
             prob_send("classic", 0); g_probx[0] = 0; }
+        net_end();
         tune_end();
         DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
         rec_session_end();

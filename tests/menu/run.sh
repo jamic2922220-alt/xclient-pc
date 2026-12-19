@@ -54,6 +54,7 @@ node "$HERE/winm.js" || rc=1
 node "$HERE/keys.js" || rc=1
 node "$HERE/fitzoom.js" || rc=1
 node "$HERE/langsplit.js" || rc=1                                    # tillar alohida fayllarda (XC_MIN=1)
+node "$HERE/netmon.js" || rc=1                                       # lag aniqlagich (launcher 1.0.230+)
 python3 "$HERE/visual.py" "$XC_SHOTS" ${1:-} || rc=1
 echo "Skrinshotlar: $XC_SHOTS"
 kill $SRV 2>/dev/null

@@ -1210,3 +1210,19 @@ html.xc-play *, html.xc-play *:before, html.xc-play *:after { -webkit-animation-
 .ncll { list-style: none; margin: 0 0 20px; padding: 0; }
 .ncll li { position: relative; padding: 9px 0 9px 36px; font-size: 14px; line-height: 1.45; color: #d6cfd3; border-top: 1px solid rgba(255,255,255,0.06); }
 .ncll li b { position: absolute; left: 4px; top: 9px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 12px; color: #b9cf8f; background: rgba(150,170,120,0.18); }
+
+/* lag aniqlagich (ESC menyusi, serverda, pastki qatorda "O'ynayapti" yonida): launcher o'lchagan natija - bosilsa batafsil */
+#bar .nmb { float: left; position: relative; margin: 13px 0 0 0; height: 26px; line-height: 24px; max-width: 420px; padding: 0 12px 0 26px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); color: #d9d2d6; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#bar .nmb i { position: absolute; left: 10px; top: 8px; width: 8px; height: 8px; border-radius: 4px; background: #9a9a9a; }
+#bar .nmb b { font-weight: bold; color: inherit; }
+#bar .nmb span { margin-left: 8px; color: #a9a0a5; }
+#bar .nmb.ok { border-color: rgba(95,174,66,0.5); background: rgba(95,174,66,0.12); }
+#bar .nmb.ok i { background: #6fd04a; }
+#bar .nmb.bad { border-color: rgba(245,197,24,0.6); background: rgba(245,197,24,0.12); }
+#bar .nmb.bad i { background: #f5c518; }
+#bar .nmb.bad b { color: #ffd84a; }
+.nmr { display: block; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+.nmr b { display: block; font-size: 13px; color: #e8e0e4; }
+.nmr span { font-size: 12px; color: #a9a0a5; }
+.nmr.bad { background: rgba(245,197,24,0.10); }
+.nmr.bad span { color: #ffd84a; }
