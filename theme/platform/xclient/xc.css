@@ -1188,17 +1188,23 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 html.xc-play *, html.xc-play *:before, html.xc-play *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; -webkit-transition: none !important; transition: none !important; }
 .bts .lcard .lansv { margin-top: 10px; }
 
-/* "Eski launcher" tugmasi (bosh ekran, chap menyu tagida): 2 qator - nomi + "yengil" izohi */
-.mcl { display: block; position: relative; margin: 18px 0 0 12px; width: 300px; height: 52px; padding: 0 34px 0 58px; border-radius: 12px; cursor: pointer; text-decoration: none;
-  color: #d9e2c8; white-space: nowrap; overflow: hidden;
-  background: -webkit-linear-gradient(left, rgba(76,88,62,0.55), rgba(40,46,34,0.35)); border: 1px solid rgba(150,170,120,0.38); }
-.mcl span { display: block; padding-top: 8px; font-size: 15px; line-height: 19px; font-weight: bold; letter-spacing: .3px; }
-.mcl em { display: block; font-style: normal; font-size: 12px; line-height: 16px; color: #a9b892; }
-.mcl b { position: absolute; left: 10px; top: 9px; width: 34px; height: 34px; line-height: 0; border-radius: 9px; background: rgba(150,170,120,0.18); border: 1px solid rgba(150,170,120,0.35); color: #b9cf8f; text-align: center; }
-.mcl b svg { margin-top: 7px; }
-.mcl i { position: absolute; right: 14px; top: 0; line-height: 50px; font-style: normal; font-size: 22px; color: #9fb27f; }
-.mcl:hover { color: #fff; border-color: rgba(185,207,143,0.75); background: -webkit-linear-gradient(left, rgba(96,112,76,0.70), rgba(48,56,40,0.45)); }
-.mcl:hover em { color: #c9d6b3; }
+/* "Eski launcher" tugmasi (bosh ekran, chap menyu tagida): klassik yashil karta - nomi, "yengil" izohi, CS 1.6 belgisi */
+.mcl { display: block; position: relative; margin: 20px 0 0 12px; width: 318px; height: 60px; padding: 0 40px 0 66px; border-radius: 14px; cursor: pointer; text-decoration: none;
+  color: #e4ecd2; white-space: nowrap; overflow: hidden; box-sizing: border-box;
+  background: -webkit-linear-gradient(left, rgba(88,104,64,0.72), rgba(52,62,40,0.55) 60%, rgba(34,40,28,0.45));
+  border: 1px solid rgba(170,196,120,0.45); box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08); -webkit-transition: border-color .2s, box-shadow .2s, -webkit-transform .2s; }
+.mcl:before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: -webkit-linear-gradient(left, rgba(255,255,255,0), rgba(255,255,255,0.10), rgba(255,255,255,0)); -webkit-transform: skewX(-20deg); }
+.mcl:hover:before { left: 120%; -webkit-transition: left .7s; }
+.mcl span { display: block; padding-top: 10px; font-size: 16px; line-height: 20px; font-weight: bold; letter-spacing: .4px; }
+.mcl em { display: block; font-style: normal; font-size: 12px; line-height: 18px; color: #b3c49a; }
+.mcl b { position: absolute; left: 11px; top: 10px; width: 40px; height: 40px; line-height: 0; border-radius: 11px; color: #d6e8b0; text-align: center;
+  background: -webkit-linear-gradient(top, rgba(170,196,120,0.35), rgba(110,130,80,0.25)); border: 1px solid rgba(190,214,140,0.45); }
+.mcl b svg { margin-top: 10px; }
+.mcl u { position: absolute; right: 30px; top: 11px; text-decoration: none; font-size: 10px; font-weight: bold; letter-spacing: .8px; line-height: 16px; padding: 0 6px; border-radius: 8px;
+  color: #1f2618; background: #b9cf8f; }
+.mcl i { position: absolute; right: 12px; top: 0; line-height: 58px; font-style: normal; font-size: 24px; color: #b9cf8f; }
+.mcl:hover { color: #fff; border-color: rgba(200,226,150,0.85); box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 0 3px rgba(170,196,120,0.15); -webkit-transform: translateY(-1px); }
+.mcl:hover em { color: #d0ddb8; }
 .nclp { padding: 4px 2px; }
 .nclt { font-size: 15px; line-height: 1.55; color: #e8e0e4; margin-bottom: 14px; }
 .ncll { list-style: none; margin: 0 0 20px; padding: 0; }

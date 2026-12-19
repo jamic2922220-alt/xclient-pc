@@ -2086,27 +2086,40 @@ static void upload_shots(void)
  * 127.0.0.1:XC_BACK_PORT ga ulanmoqchi bo'ladi, launcher shu paketni ushlab o'yinni yangi menyu bilan qayta ochadi (back_thread).
  * "notmulti": serverda o'ynayotganda ko'rinmaydi. Oddiy rejimda apply_theme_dir bo'sh faylni qaytaradi */
 #define XC_BACK_PORT 27919
+/* eski launcher bosh menyusidagi TOP serverlar (classic_top_fetch to'ldiradi): manzil va "nom  23/32 · de_dust2" */
+static char g_top_ip[5][64], g_top_lb[5][160]; static int g_top_n = 0;
 static void classic_menu(void)
 {
     wchar_t p[MAX_PATH]; path_join(p, g_dir, L"cstrike\\resource\\GameMenu.res");
     BOOL ru = !strncmp(g_lang, "ru", 2), en = !strncmp(g_lang, "en", 2);
     const char *rnd = ru ? "\xD0\xA1\xD0\xBB\xD1\x83\xD1\x87\xD0\xB0\xD0\xB9\xD0\xBD\xD1\x8B\xD0\xB9 \xD1\x81\xD0\xB5\xD1\x80\xD0\xB2\xD0\xB5\xD1\x80" : en ? "Random server" : "Tasodifiy server";
-    const char *nw = ru ? "> \xD0\x9D\xD0\xBE\xD0\xB2\xD1\x8B\xD0\xB9 \xD0\xBB\xD0\xB0\xD1\x83\xD0\xBD\xD1\x87\xD0\xB5\xD1\x80 (X CLIENT)" : en ? "> New launcher (X CLIENT)" : "> Yangi launcher (X CLIENT)";
-    char b[1400];
-    int n = _snprintf(b, sizeof(b),
-        "\"GameMenu\"\r\n{\r\n"
-        "\t\"1\" { \"label\" \"#GameUI_GameMenu_ResumeGame\" \"command\" \"ResumeGame\" \"OnlyInGame\" \"1\" }\r\n"
-        "\t\"2\" { \"label\" \"#GameUI_GameMenu_Disconnect\" \"command\" \"Disconnect\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n"
-        "\t\"3\" { \"label\" \"#GameUI_GameMenu_PlayerList\" \"command\" \"OpenPlayerListDialog\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n"
-        "\t\"4\" { \"label\" \"\" \"command\" \"\" \"OnlyInGame\" \"1\" }\r\n"
-        "\t\"5\" { \"label\" \"%s\" \"command\" \"ConnectToRandomServer\" }\r\n"
-        "\t\"6\" { \"label\" \"\" \"command\" \"\" }\r\n"
-        "\t\"7\" { \"label\" \"#GameUI_GameMenu_FindServers\" \"command\" \"OpenServerBrowser\" }\r\n"
-        "\t\"8\" { \"label\" \"#GameUI_GameMenu_NewGame\" \"command\" \"OpenCreateMultiplayerGameDialog\" }\r\n"
-        "\t\"9\" { \"label\" \"#GameUI_GameMenu_Options\" \"command\" \"OpenOptionsDialog\" }\r\n"
-        "\t\"10\" { \"label\" \"%s\" \"command\" \"ConnectTo 127.0.0.1:%d\" \"notmulti\" \"1\" }\r\n"
-        "\t\"11\" { \"label\" \"#GameUI_GameMenu_Quit\" \"command\" \"Quit\" }\r\n"
-        "}\r\n", rnd, nw, XC_BACK_PORT);
+    /* "Yangi launcher" - eng tepada, katta harflar va yulduzcha bilan (ko'pchilik pastdagi oddiy qatorni sezmasdi) */
+    const char *nw = ru ? "\xC2\xBB\xC2\xBB X CLIENT \xE2\x80\x94 \xD0\x9F\xD0\x95\xD0\xA0\xD0\x95\xD0\x99\xD0\xA2\xD0\x98 \xD0\x9D\xD0\x90 \xD0\x9D\xD0\x9E\xD0\x92\xD0\xAB\xD0\x99 \xD0\x9B\xD0\x90\xD0\xA3\xD0\x9D\xD0\xA7\xD0\x95\xD0\xA0 \xC2\xAB\xC2\xAB"
+                  : en ? "\xC2\xBB\xC2\xBB X CLIENT \xE2\x80\x94 SWITCH TO THE NEW LAUNCHER \xC2\xAB\xC2\xAB" : "\xC2\xBB\xC2\xBB X CLIENT \xE2\x80\x94 YANGI LAUNCHERGA O'TISH \xC2\xAB\xC2\xAB";
+    const char *tp = ru ? "\xD0\xA2\xD0\x9E\xD0\x9F \xD0\xA1\xD0\x95\xD0\xA0\xD0\x92\xD0\x95\xD0\xA0\xD0\xAB:" : en ? "TOP SERVERS:" : "TOP SERVERLAR:";
+    char b[4096]; int n = 0, id = 1;
+#define GM(...) do { if (n >= 0 && n < (int)sizeof(b)) { int w_ = _snprintf(b + n, sizeof(b) - n, __VA_ARGS__); n = (w_ < 0) ? -1 : n + w_; } } while (0)
+    GM("\"GameMenu\"\r\n{\r\n");
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_ResumeGame\" \"command\" \"ResumeGame\" \"OnlyInGame\" \"1\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_Disconnect\" \"command\" \"Disconnect\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_PlayerList\" \"command\" \"OpenPlayerListDialog\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"\" \"command\" \"\" \"OnlyInGame\" \"1\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"%s\" \"command\" \"ConnectTo 127.0.0.1:%d\" \"notmulti\" \"1\" }\r\n", id++, nw, XC_BACK_PORT);
+    GM("\t\"%d\" { \"label\" \"\" \"command\" \"\" \"notmulti\" \"1\" }\r\n", id++);
+    if (g_top_n > 0) {
+        GM("\t\"%d\" { \"label\" \"%s\" \"command\" \"\" \"notmulti\" \"1\" }\r\n", id++, tp);
+        for (int i = 0; i < g_top_n; i++)
+            GM("\t\"%d\" { \"label\" \"   %d. %s\" \"command\" \"ConnectTo %s\" \"notmulti\" \"1\" }\r\n", id++, i + 1, g_top_lb[i], g_top_ip[i]);
+        GM("\t\"%d\" { \"label\" \"\" \"command\" \"\" \"notmulti\" \"1\" }\r\n", id++);
+    }
+    GM("\t\"%d\" { \"label\" \"%s\" \"command\" \"ConnectToRandomServer\" }\r\n", id++, rnd);
+    GM("\t\"%d\" { \"label\" \"\" \"command\" \"\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_FindServers\" \"command\" \"OpenServerBrowser\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_NewGame\" \"command\" \"OpenCreateMultiplayerGameDialog\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_Options\" \"command\" \"OpenOptionsDialog\" }\r\n", id++);
+    GM("\t\"%d\" { \"label\" \"#GameUI_GameMenu_Quit\" \"command\" \"Quit\" }\r\n", id++);
+    GM("}\r\n");
+#undef GM
     if (n <= 0 || n >= (int)sizeof(b)) return;
     long cn = 0; char *cur = read_all(p, &cn);
     BOOL same = cur && cn == n && !memcmp(cur, b, n); free(cur);
@@ -3294,6 +3307,91 @@ static DWORD WINAPI fsg_thread(LPVOID arg)
     CloseHandle(proc);
     return 0;
 }
+/* Eski launcher bosh menyusi uchun TOP 5 server - X CLIENT menyusining o'ng tomonidagi ro'yxat bilan bir xil manbadan:
+ * reklama (top.php, avval), X CLIENT serverlari va master ro'yxati. Hammasiga bitta soketdan A2S_INFO, 1.2 s gacha javob kutiladi;
+ * reklama serverlari birinchi, qolganlari o'yinchi soni bo'yicha. Faqat eski rejimda, o'yin ochilishidan oldin */
+typedef struct { char ip[64]; int paid, ok, pl, mx; char nm[64], mp[32]; } TopSrv;
+static void top_add(TopSrv *t, int *n, int cap, const char *ip, int paid)
+{
+    unsigned a, b, c, d, port;
+    if (*n >= cap || sscanf(ip, "%u.%u.%u.%u:%u", &a, &b, &c, &d, &port) != 5 || a > 255 || b > 255 || c > 255 || d > 255 || !port || port > 65535) return;
+    for (int i = 0; i < *n; i++) if (!strcmp(t[i].ip, ip)) { if (paid) t[i].paid = 1; return; }
+    memset(&t[*n], 0, sizeof(TopSrv)); lstrcpynA(t[*n].ip, ip, 64); t[*n].paid = paid; (*n)++;
+}
+static void top_clean(char *s)     /* GameMenu.res qatoriga xavfsiz: qo'shtirnoq, \, {} yo'q; UTF-8 harf o'rtasidan kesilmaydi */
+{
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, NULL, 0)) {   /* ruscha serverlar nomi ko'pincha cp1251 da */
+        wchar_t wb[80]; char ub[64];
+        if (MultiByteToWideChar(1251, 0, s, -1, wb, 80) && WideCharToMultiByte(CP_UTF8, 0, wb, -1, ub, sizeof(ub), NULL, NULL)) lstrcpynA(s, ub, 64);
+    }
+    char *w = s;
+    for (char *r = s; *r; r++) if (*r != '"' && *r != '\\' && *r != '{' && *r != '}') *w++ = *r;
+    *w = 0;
+    size_t L = strlen(s);
+    if (L > 34) { size_t k = 34; while (k > 0 && ((unsigned char)s[k] & 0xC0) == 0x80) k--; s[k] = 0; lstrcatA(s, ".."); }
+    while ((w = strstr(s, "  ")) != NULL) memmove(w, w + 1, strlen(w));
+}
+static void classic_top_fetch(void)
+{
+    static TopSrv t[64]; int n = 0;
+    g_top_n = 0;
+    char *tp = http_get(XC_SITE "top.php", NULL);
+    for (char *q = tp; q && (q = strstr(q, "\"ip\":\"")) != NULL; ) { q += 6; char ip[64]; int k = 0; while (*q && *q != '"' && k < 63) ip[k++] = *q++; ip[k] = 0; top_add(t, &n, 64, ip, 1); }
+    free(tp);
+    top_add(t, &n, 64, "212.47.58.89:27015", 0); top_add(t, &n, 64, "212.47.58.40:27015", 0);
+    char *ms = http_get(XC_MASTER_URL, NULL);
+    for (char *line = ms; line && *line && n < 64;) {
+        char *next = strchr(line, '\n'); if (next) *next++ = 0;
+        char kind[8], addr[64];
+        if (sscanf(line, " %7s %63s", kind, addr) == 2 && (!strcmp(kind, "gs") || !strcmp(kind, "ip"))) top_add(t, &n, 64, addr, 0);
+        line = next;
+    }
+    free(ms);
+    WSADATA wd; if (!n || WSAStartup(MAKEWORD(2, 2), &wd) != 0) return;
+    SOCKET so = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (so == INVALID_SOCKET) return;
+    rl_noreset(so);
+    static const char q[] = "\xFF\xFF\xFF\xFFTSource Engine Query";
+    struct sockaddr_in ad[64];
+    for (int i = 0; i < n; i++) {
+        unsigned a, b, c, d, port; sscanf(t[i].ip, "%u.%u.%u.%u:%u", &a, &b, &c, &d, &port);
+        ZeroMemory(&ad[i], sizeof(ad[i])); ad[i].sin_family = AF_INET; ad[i].sin_port = htons((u_short)port);
+        ad[i].sin_addr.s_addr = htonl((a << 24) | (b << 16) | (c << 8) | d);
+        sendto(so, q, sizeof(q), 0, (struct sockaddr *)&ad[i], sizeof(ad[i]));
+    }
+    DWORD t0 = GetTickCount(); int got = 0;
+    while (got < n && GetTickCount() - t0 < 1200) {
+        fd_set fs; FD_ZERO(&fs); FD_SET(so, &fs); struct timeval tv = { 0, 100000 };
+        if (select(0, &fs, NULL, NULL, &tv) <= 0) continue;
+        char bf[1400]; struct sockaddr_in from; int fl = sizeof(from);
+        int r = recvfrom(so, bf, sizeof(bf), 0, (struct sockaddr *)&from, &fl);
+        if (r < 6 || *(int *)bf != -1) continue;
+        int i = 0; for (; i < n; i++) if (ad[i].sin_addr.s_addr == from.sin_addr.s_addr && ad[i].sin_port == from.sin_port) break;
+        if (i == n || t[i].ok) continue;
+        if (bf[4] == 'A' && r >= 9) { char q2[sizeof(q) + 4]; memcpy(q2, q, sizeof(q)); memcpy(q2 + sizeof(q), bf + 5, 4); sendto(so, q2, sizeof(q2), 0, (struct sockaddr *)&from, sizeof(from)); continue; }
+        const char *p = bf + 5, *end = bf + r; char tmp[64];
+        if (bf[4] == 'm') { p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, t[i].nm, 64); p = lan_str(p, end, t[i].mp, 32); p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, tmp, sizeof(tmp)); }
+        else if (bf[4] == 'I') { p++; p = lan_str(p, end, t[i].nm, 64); p = lan_str(p, end, t[i].mp, 32); p = lan_str(p, end, tmp, sizeof(tmp)); p = lan_str(p, end, tmp, sizeof(tmp)); p += 2; }
+        else continue;
+        t[i].pl = p + 1 < end ? (unsigned char)p[0] : 0; t[i].mx = p + 1 < end ? (unsigned char)p[1] : 0;
+        t[i].ok = 1; got++;
+    }
+    closesocket(so);
+    for (int k = 0; k < 5; k++) {                  /* tanlash: javob berganlar; reklama avval, keyin ko'p o'yinchi */
+        int best = -1;
+        for (int i = 0; i < n; i++) {
+            if (!t[i].ok || t[i].ok == 2) continue;
+            if (best < 0 || t[i].paid > t[best].paid || (t[i].paid == t[best].paid && t[i].pl > t[best].pl)) best = i;
+        }
+        if (best < 0) break;
+        t[best].ok = 2;
+        char nm[64]; lstrcpynA(nm, t[best].nm[0] ? t[best].nm : t[best].ip, 64); top_clean(nm);
+        char mp[32]; lstrcpynA(mp, t[best].mp, 32); top_clean(mp);
+        lstrcpynA(g_top_ip[g_top_n], t[best].ip, 64);
+        _snprintf(g_top_lb[g_top_n], 160, "%s%s   %d/%d%s%s", t[best].paid ? "\xC2\xBB " : "", nm, t[best].pl, t[best].mx, mp[0] ? " \xC2\xB7 " : "", mp);
+        g_top_lb[g_top_n][159] = 0; g_top_n++;
+    }
+}
 /* Eski launcher menyusidagi "Yangi launcher" tugmasi (classic_menu): o'yin 127.0.0.1:XC_BACK_PORT ga ulanish paketini yuboradi.
  * Faqat loopback'da tinglaymiz (Windows faervoli so'ramaydi), oqim recvfrom'da uxlaydi - protsessor sarflanmaydi */
 static volatile LONG g_go_new = 0, g_home_fixes = 0;
@@ -3360,6 +3458,7 @@ static BOOL run_game(void)
     apply_theme_dir(L"");
     fix_override_bg();
     lang_bg();
+    if (g_classic) classic_top_fetch();           /* eski launcher: bosh menyuda TOP 5 server */
     setup_main_menu();
     if (g_classic) back_listen();
     remove_game_links();
