@@ -185,21 +185,24 @@ function load() {
   if (!DB.device) { DB.device = ''; for (var i = 0; i < 16; i++) DB.device += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); }
 }
 /* o'yin paytida (menyu yopiq, serverda) har kill/o'limda butun DB ni yozish va saytga dstate yuborish o'yinni qotirardi
- * (menyu o'yin kadrlari bilan bir oqimda). O'yin paytida: mahalliy yozuv faqat o'yinchi o'lganda yoki 10 daqiqada bir (a15b31e0 hisoboti: qotishlar kill qatoridan keyin); saytga - menyu ochilganda / serverdan chiqqanda */
-var P_TM = 0, P_SITE = false;
+ * (menyu o'yin kadrlari bilan bir oqimda). Avval o'yinchi o'lganda / 10 daqiqada bir yozilardi - kuchsiz kompyuterlarda baribir
+ * 1.7 s gacha qotish ([api:save] hisobotlari). Endi o'yin paytida diskka umuman yozilmaydi: mahalliy va saytga - menyu ochilganda / serverdan chiqqanda */
+var P_TM = 0, P_SITE = false, GEO_DIRTY = false;
 function persistNow(local) {
   clearTimeout(P_TM); P_TM = 0;
   try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {}
+  if (GEO_DIRTY) geoSave();
   if (typeof playing === 'function' && playing()) HITCH_API = { a: 'save', t: now() };
   if (local) { P_SITE = true; return; }
   P_SITE = false; if (typeof statePush === 'function') statePush();
 }
 function persist() {
-  if (typeof playing === 'function' && playing()) { P_SITE = true; if (!P_TM) P_TM = setTimeout(function () { persistNow(playing()); }, 600000); return; }
+  if (typeof playing === 'function' && playing()) { P_SITE = true; return; }   // o'yin paytida yozmaymiz - menyu ochilganda / serverdan chiqqanda
   persistNow();
 }
 function persistFlush() { if (P_TM || P_SITE) persistNow(); }
-function persistDead() { if (P_TM) setTimeout(function () { if (P_TM) persistNow(playing()); }, 1200); }   // o'yinchi o'ldi (kuzatuvchi) - mahalliy yozuv shu paytda sezilmaydi
+try { window.addEventListener('unload', function () { if (P_SITE) persistNow(true); }); } catch (e) {}   // o'yin yopilayotganda (quit) - mahalliy yozuv
+function persistDead() {}   // eski: o'lganda mahalliy yozuv - u ham qotirardi, endi o'yin paytida yozilmaydi
 
 /* ============================================================ ekranga moslash (1600x900 dizayn) */
 function fit() {
@@ -1257,6 +1260,7 @@ function itemIp(it) { if (typeof it === 'string') it = { ip: it }; var ip = norm
 /* ---- serverlar davlati (geo.php -> ip-api.com) va bayroq (saytdagi media/flags) ---- */
 var GEO = {}, GEO_PEND = [], GEO_ASKED = {}, GEO_TM = 0;
 try { GEO = JSON.parse(localStorage.getItem('xc_geo') || '{}') || {}; } catch (e) { GEO = {}; }
+function geoSave() { GEO_DIRTY = false; try { localStorage.setItem('xc_geo', JSON.stringify(GEO)); } catch (e) {} }
 function hostOf(ip) { return String(ip || '').replace(/:\d+$/, ''); }
 function flagOf(ip) {
   var cc = GEO[hostOf(ip)];
@@ -1276,7 +1280,7 @@ function needGeo(ips) {
       if (!r) return;
       var n = 0;
       for (var h in r) if (r.hasOwnProperty(h) && /^[a-z]{2}$/.test(r[h])) { GEO[h] = r[h]; n++; }
-      if (n) { try { localStorage.setItem('xc_geo', JSON.stringify(GEO)); } catch (e) {} renderSoon(); }
+      if (n) { if (typeof playing === 'function' && playing()) { GEO_DIRTY = true; P_SITE = true; } else geoSave(); renderSoon(); }   // o'yin paytida diskka yozmaymiz
       if (GEO_PEND.length) needGeo([]);
     };
     x.send('ips=' + encodeURIComponent(list.join(',')));

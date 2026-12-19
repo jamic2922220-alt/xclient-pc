@@ -30,6 +30,7 @@ php "$HERE/seed.php" "$W/xc_data"
 export XC_SHOTS="$W/shots"; mkdir -p "$XC_SHOTS"
 node "$HERE/crawl.js" || rc=1
 node "$HERE/ingame.js" || rc=1
+node "$HERE/nosave.js" || rc=1                                       # o'yin paytida menyu diskka yozmaydi (qotish)
 node "$HERE/aimnet.js" || rc=1
 node "$HERE/firstask.js" || rc=1
 node "$HERE/scorekills.js" || rc=1
