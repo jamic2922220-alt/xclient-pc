@@ -518,7 +518,7 @@ function loadOpts() {
     setTimeout(resCheck, 4000);
     if (r.o.safe && !SAFE) { SAFE = 1; fxClass(); sparks(); }
     if (r.o.cpuhi && now() / 1000 - r.o.cpuhi < 3 * 86400 && DB.cpuhi !== r.o.cpuhi && !(S && S.lowgfx)) { var ch = r.o.cpuhi; setTimeout(function () { cpuHiOffer(ch, 0); }, 9000); }   // oxirgi o'yinda kompyuter kuchi yetmadi
-    if (r.o.hw) { HW = r.o.hw; if (r.o.os) HW.os = r.o.os; if (DB.fx == null && hwClass() === 'weak') { DB.fx = 0; persist(); api('prob', { k: 'menu_lite', d: PCID || '' }, function () {}); } sparks(); }   // kuchsiz kompyuter - yengil menyu
+    if (r.o.hw) { HW = r.o.hw; if (r.o.os) HW.os = r.o.os; if (DB.fx == null && hwClass() === 'weak') { DB.fx = 0; persist(); api('prob', { k: 'menu_lite', d: PCID || '' }, function () {}); } sparks(); if (S && S.sfps == null && sfpsOn(S)) { SFPS_WAS = true; each(['r_dynamic 0', 'violence_hgibs 0', 'cl_weather 0', 'mp_decals 300'], function (x) { cmd(x); }); } }   // kuchsiz kompyuter - yengil menyu
     nativeFix();                                   // HW dan keyin (kuchsiz kompyuterni bilish uchun)
     lagResUndo();
     heroLoad();
@@ -3103,6 +3103,8 @@ function aimNetApply(ip, quiet) {
   each(aimNetCmds(a), function (c) { cmd(c); });
   if (!quiet && !same) toast(T('an_set').replace('{t}', T('an_' + a.t)).replace('{p}', a.p).replace('{l}', a.l), 4500);
 }
+var SFPS_WAS = false;
+function sfpsOn(s) { return !!s && (s.sfps === 1 || (s.sfps == null && !!HW && hwClass() !== 'strong')); }
 function settingsCmds(s) {
   var n = NETS[s.net] || NETS.fast, c = [];
   if (PW_NAME && CONNECTED) c.push('name ' + q(PW_NAME));      // shu serverda VIP nik bilan kirilgan - tegli nik bilan almashtirmaymiz
@@ -3129,6 +3131,11 @@ function settingsCmds(s) {
   if (s.ultra) c.push('cl_weather 0', 'gl_spriteblend 0', 'violence_hblood 0', 'violence_hgibs 0', 'cl_corpsestay 0', 'r_mirroralpha 0', 'gl_wateramp 0', 'gl_keeptjunctions 0');
   else if (s.ultra === 0 && ULTRA_WAS) c.push('cl_weather 1', 'gl_spriteblend 1', 'violence_hblood 1', 'violence_hgibs 1', 'cl_corpsestay 600', 'r_mirroralpha 1', 'gl_keeptjunctions 1');
   ULTRA_WAS = !!s.ultra;
+  /* Barqaror FPS: otishmada FPS'ni eng ko'p tushiradigan effektlar - o'q chaqnashi yorug'ligi (r_dynamic), tana bo'laklari, yomg'ir/qor, ko'p
+   * o'q izlari. Qon (o'q tekkanini ko'rsatadi), skinlar, teksturalar va spreylar qoladi. Kuchsiz/o'rtacha kompyuterda o'zi yoqiq */
+  if (sfpsOn(s)) c.push('r_dynamic 0', 'violence_hgibs 0', 'cl_weather 0', 'mp_decals 300');
+  else if (SFPS_WAS && !s.ultra) c.push('violence_hgibs 1', 'cl_weather 1');
+  SFPS_WAS = sfpsOn(s);
   /* 10208500 dagi "tiniq teksturalar" o'yinchilarga yoqmadi - bir marta CS 1.6 ning asl qiymatlariga qaytaramiz */
   if (!DB.texrev) { c.push('gl_ansio 16', 'gl_max_size 512', 'gl_texturemode GL_LINEAR_MIPMAP_LINEAR'); DB.texrev = 1; persist(); }
   /* qurolni yashirish, xarita oxirida avtomatik skrinshot, aniq qadam tovushlari (xona aks-sadosi o'chiq - qadamlar yo'nalishi aniqroq) */
@@ -3991,11 +3998,12 @@ var PANES = {
       '<div class="ph2 m">' + esc(T('so_q')) + '</div>' + tg('hisnd', 'so_hi') + tg('steps', 'so_steps', 'so_steps2') + seg('mixa', 'so_mix', [[0.1, 'so_mix2'], [0.15, 'so_mix3']]) + '</div>';
   },
   video: function () {
+    if (E.sfps == null) E.sfps = sfpsOn(E) ? 1 : 0;   // avtomatik qiymat - tugma to'g'ri holatda chiqsin
     return '<div class="pane l"><div class="ph2">' + esc(T('v_title')) + '</div>' +
       seg('fps', 'v_fps', [[100, '100'], [144, '144'], [200, '200'], [300, '300'], [500, '500']]) +
       '<div class="mut" style="margin:-6px 0 8px;font-size:12px">' + esc(T('v_fps2')) + '</div>' +
       sl('bright', 'v_brt', 0, 2, 0.1) + sl('gamma', 'v_gam', 1, 3, 0.1) + sl('fov', 'v_fov', 70, 100, 1, 'v_fov2') + sl('vmfov', 'v_vm', 70, 100, 1) + sl('decals', 'v_dec', 300, 4000, 100) +
-      tg('showfps', 'v_showfps') + tg('dyn', 'v_dyn') + tg('lowgfx', 'v_low', 'v_rs') + '</div>' +
+      tg('showfps', 'v_showfps') + tg('dyn', 'v_dyn') + tg('sfps', 'v_sfps', 'v_sfps2') + tg('lowgfx', 'v_low', 'v_rs') + '</div>' +
       '<div class="pane r"><div class="ph2">' + esc(T('v_scr')) + '</div>' +
       (VID_DIRTY ? '<div class="chk" style="margin:0 0 10px">' + esc(T('v_rl_t')) + ' <a class="btn red" data-act="relaunch" style="margin-left:6px">' + esc(T('v_rl')) + '</a></div>' : '') +
       '<div class="fr"><div class="lb">' + esc(T('v_ar')) + '</div><div class="ct2 seg">' + vseg('ar', scrAr(), [['43', 'v_ar43'], ['169', 'v_ar169'], ['1610', 'v_ar1610']]) + '</div></div>' +

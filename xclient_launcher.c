@@ -3546,6 +3546,7 @@ static BOOL run_game(void)
     FILETIME ft0; GetSystemTimeAsFileTime(&ft0);
     InterlockedExchange(&g_game_seen, 0);
     if (o_tune) ram_offer();                            /* xotira kam bo'lsa - og'ir dasturlarni yopishni taklif qilish, bo'shatish */
+    gpu_prefer(exe);                                    /* ikki videokartali noutbuk: o'yin kuchli videokartada ochilsin */
     if (game_spawn(exe, cmd, &si, &pi)) {
         if (!g_st && g_t0) g_st = GetTickCount() - g_t0;   /* birinchi ochilish: launcher bosilgandan o'yin ochilguncha */
         if (g_one) { CloseHandle(g_one); g_one = NULL; }   /* o'yin ochildi - endi yana bosilsa, yangi launcher uni topib oldinga chiqaradi */

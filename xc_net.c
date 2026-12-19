@@ -78,6 +78,41 @@ static void timer_off(void)
     g_tper = FALSE;
 }
 
+/* ---------------- 4) ikki videokartali noutbuk ----------------
+ * Ko'p noutbukda kuchsiz ichki (Intel/AMD) va kuchli (NVIDIA/AMD) videokarta bor; Windows CS 1.6 ni ko'pincha ichkisida ochadi -
+ * FPS 2-3 barobar past. Windows 10 1803+ "Параметры > Дисплей > Графика" dagi rasmiy tanlov: HKCU\...\DirectX\UserGpuPreferences,
+ * qiymat nomi - o'yin exe yo'li, "GpuPreference=2;" - yuqori unumdorlik. O'yinchi o'zi tanlagan bo'lsa (biz yozmagan qiymat) - tegmaymiz */
+static volatile LONG g_gpup = 0;                 /* 0 bitta videokarta / aniqlanmadi, 1 hozir tanlandi, 2 avval biz tanlaganmiz, 3 o'yinchi o'zi tanlagan */
+static char g_gpun[160] = "";                    /* kuchli videokarta nomi (hisobot uchun) */
+static void gpu_prefer(const wchar_t *exe)
+{
+    InterlockedExchange(&g_gpup, 0); g_gpun[0] = 0;
+    if (!o_tune || !exe || !exe[0] || ini_int(L"gpup_off")) return;
+    HMODULE dx = LoadLibraryW(L"dxgi.dll"); if (!dx) return;
+    t_CreateDXGIFactory1 cf = (t_CreateDXGIFactory1)GetProcAddress(dx, "CreateDXGIFactory1");
+    IDXGIFactory1 *fac = NULL; IDXGIAdapter1 *ad = NULL; int ig = 0, dg = 0;
+    if (!cf || FAILED(cf(&IID_IDXGIFactory1, (void **)&fac))) return;
+    for (UINT a = 0; a < 8 && IDXGIFactory1_EnumAdapters1(fac, a, &ad) != DXGI_ERROR_NOT_FOUND; a++) {
+        DXGI_ADAPTER_DESC1 d;
+        if (SUCCEEDED(IDXGIAdapter1_GetDesc1(ad, &d)) && !(d.Flags & 2 /* SOFTWARE */) && d.VendorId != 0x1414 /* Microsoft Basic */) {
+            BOOL disc = d.VendorId == 0x10DE || ((d.VendorId == 0x1002 || d.VendorId == 0x8086) && d.DedicatedVideoMemory >= ((SIZE_T)2 << 30));
+            if (disc) { dg++; if (!g_gpun[0]) WideCharToMultiByte(CP_UTF8, 0, d.Description, -1, g_gpun, sizeof(g_gpun), NULL, NULL); } else ig++;
+        }
+        IDXGIAdapter1_Release(ad); ad = NULL;
+    }
+    IDXGIFactory1_Release(fac);
+    if (!dg || !ig) { g_gpun[0] = 0; return; }   /* bitta videokarta (kompyuter, oddiy noutbuk) - tanlash kerak emas */
+    HKEY k; wchar_t cur[64]; DWORD t = 0, sz = sizeof(cur);
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\DirectX\\UserGpuPreferences", 0, NULL, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, NULL, &k, NULL) != ERROR_SUCCESS) return;
+    if (RegQueryValueExW(k, exe, NULL, &t, (BYTE *)cur, &sz) == ERROR_SUCCESS) {
+        InterlockedExchange(&g_gpup, ini_int(L"gpup") ? 2 : 3);           /* qiymat bor: biz yozganmiz yoki o'yinchi o'zi tanlagan */
+    } else {
+        static const wchar_t v[] = L"GpuPreference=2;";
+        if (RegSetValueExW(k, exe, 0, REG_SZ, (const BYTE *)v, sizeof(v)) == ERROR_SUCCESS) { ini_set_int(L"gpup", 1); InterlockedExchange(&g_gpup, 1); }
+    }
+    RegCloseKey(k);
+}
+
 /* ---------------- 3) lag aniqlagich ---------------- */
 #define NM_N 30
 typedef struct { short v[NM_N]; int n, pos; } NmSer;                     /* v: ms, -1 - javob kelmadi */
@@ -275,9 +310,9 @@ static void net_end(void)
     wifi_off();
     timer_off();
     LONG tot = 0; for (int i = 0; i < 7; i++) if (i != 5) tot += g_nm_cnt[i];
-    if ((tot >= 30 || g_wifi_fix) && !g_probx[0]) {                       /* admin > Muammolar: lag qayerda bo'lgani (o'lchovlar soni) */
-        char raw[200]; _snprintf(raw, sizeof(raw), "ok=%ld lan=%ld isp=%ld srv=%ld band=%ld lag=%ld wifi=%ld wfix=%ld eco=%ld tper=%d", (long)g_nm_cnt[0], (long)g_nm_cnt[1], (long)g_nm_cnt[2],
-            (long)g_nm_cnt[3], (long)g_nm_cnt[4], (long)g_nm_cnt[6], (long)g_wifi, (long)g_wifi_fix, (long)g_ecoff, (int)(g_tper_was ? 1 : 0)); raw[199] = 0;
+    if ((tot >= 30 || g_wifi_fix || g_gpup == 1) && !g_probx[0]) {                       /* admin > Muammolar: lag qayerda bo'lgani (o'lchovlar soni) */
+        char raw[400]; _snprintf(raw, sizeof(raw), "ok=%ld lan=%ld isp=%ld srv=%ld band=%ld lag=%ld wifi=%ld wfix=%ld eco=%ld tper=%d gpup=%ld gpu=%.60s", (long)g_nm_cnt[0], (long)g_nm_cnt[1], (long)g_nm_cnt[2],
+            (long)g_nm_cnt[3], (long)g_nm_cnt[4], (long)g_nm_cnt[6], (long)g_wifi, (long)g_wifi_fix, (long)g_ecoff, (int)(g_tper_was ? 1 : 0), (long)g_gpup, g_gpun); raw[399] = 0;
         url_escape(g_probx, sizeof(g_probx), raw); prob_send("netmon", 0); g_probx[0] = 0;
     }
 }
