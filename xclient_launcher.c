@@ -1106,7 +1106,7 @@ static void apply_theme_dir(const wchar_t *rel)
         if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
         wchar_t r[MAX_PATH], from[MAX_PATH], to[MAX_PATH], bak[MAX_PATH];
         if (rel[0]) path_join(r, rel, fd.cFileName); else lstrcpynW(r, fd.cFileName, MAX_PATH);
-        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { apply_theme_dir(r); continue; }
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (_wcsicmp(r, L"xc_classic")) apply_theme_dir(r); continue; }   /* xc_classic - faqat eski launcher uchun manba (classic_look) */
         if (ndirect_managed(r)) continue;
         path_join(from, src, fd.cFileName);
         path_join(to, g_dir, r);
@@ -2130,6 +2130,30 @@ static BOOL vdf_is(const char *key, const char *val)
     BOOL r = k && strstr(k + strlen(qk), qv);
     free(b); return r;
 }
+/* Klassik CS 1.6 foni (xc_theme/xc_classic/800_R_C_loading.tga, 4x3 bo'lak, 800x600) -> cstrike_<til>/resource/background/xcc_*.tga
+ * va layout fayli shu bo'laklarga. Oddiy rejimda lang_bg layoutni yana X CLIENT foniga yozadi */
+static BOOL classic_bg(const wchar_t *mod, const wchar_t *layout)
+{
+    wchar_t from[MAX_PATH], to[MAX_PATH], f[48], t[MAX_PATH];
+    for (int r = 1; r <= 3; r++) for (int c = 0; c < 4; c++) {
+        _snwprintf(f, 48, L"xc_theme\\xc_classic\\800_%d_%c_loading.tga", r, L'a' + c);
+        path_join(from, g_dir, f);
+        _snwprintf(t, MAX_PATH, L"%s\\resource\\background\\xcc_%d_%c.tga", mod, r, L'a' + c); t[MAX_PATH - 1] = 0;
+        path_join(to, g_dir, t);
+        if (!file_exists(from)) return FALSE;
+        if (!file_exists(to) || !same_file(from, to)) copy_known(from, to);
+    }
+    char lay[1400]; size_t len = (size_t)_snprintf(lay, sizeof(lay), "resolution\t800\t600\r\n\r\n");
+    for (int r = 1; r <= 3; r++) {
+        for (int c = 0; c < 4; c++)
+            len += _snprintf(lay + len, sizeof(lay) - len, "resource/background/xcc_%d_%c.tga\t\tscaled\t\t%d\t%d\r\n", r, 'a' + c, c * 256, (r - 1) * 256);
+        len += _snprintf(lay + len, sizeof(lay) - len, "\r\n");
+    }
+    FILE *o = _wfopen(layout, L"wb");
+    if (!o) return FALSE;
+    fwrite(lay, 1, len, o); fclose(o);
+    return TRUE;
+}
 static void classic_look(BOOL on)
 {
     if (!on) { if (vdf_is("Scheme", XC_CLASSIC_SCHEME)) vdf_set("Scheme", XC_SCHEME); return; }
@@ -2147,7 +2171,10 @@ static void classic_look(BOOL on)
                 _snwprintf(sub, MAX_PATH, L"%s\\resource\\%s", fd.cFileName, lay[i]); sub[MAX_PATH - 1] = 0;
                 path_join(p, g_dir, sub);
                 long n = 0; char *b = read_all(p, &n);
-                if (b && (strstr(b, "/xc_") || strstr(b, "/xcl_"))) { SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL); DeleteFileW(p); }
+                if (b && (strstr(b, "/xc_") || strstr(b, "/xcl_"))) {
+                    SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL);
+                    if (!classic_bg(fd.cFileName, p)) DeleteFileW(p);   /* klassik CS 1.6 foni; manba bo'lmasa - sborkaning o'zi */
+                }
                 free(b);
             }
         } while (FindNextFileW(h, &fd));
@@ -2156,8 +2183,9 @@ static void classic_look(BOOL on)
     wchar_t lg[MAX_PATH], bk[MAX_PATH];
     path_join(lg, g_dir, L"cstrike\\resource\\logo_game.tga");
     path_join(bk, g_dir, L"xclient_backup\\cstrike\\resource\\logo_game.tga");
+    wchar_t cl[MAX_PATH]; path_join(cl, g_dir, L"xc_theme\\xc_classic\\logo_game.tga");   /* klassik "Counter-Strike" yozuvi */
     SetFileAttributesW(lg, FILE_ATTRIBUTE_NORMAL);
-    if (!file_exists(bk) || !CopyFileW(bk, lg, FALSE)) DeleteFileW(lg);
+    if (!(file_exists(cl) && CopyFileW(cl, lg, FALSE)) && !(file_exists(bk) && CopyFileW(bk, lg, FALSE))) DeleteFileW(lg);
 }
 static void setup_main_menu(void)
 {
@@ -2401,12 +2429,29 @@ static void clear_menu_cache(void)
     int done = GetPrivateProfileIntW(L"x", L"cachebuild", 0, ini);
     if (GetPrivateProfileIntW(L"x", L"mhfix", 0, ini)) { done = -1; WritePrivateProfileStringW(L"x", L"mhfix", NULL, ini); }   /* menyu sayti tuzaldi - eski (buzilgan) javob xotirada qolmasin */
     if (done == g_build || g_build <= 0) return;
-    path_join(p, g_dir, L"htmlcache");
-    if (GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES) {
-        SHFILEOPSTRUCTW op = {0};
-        op.wFunc = FO_DELETE; op.pFrom = p;   /* pFrom ikki marta 0 bilan tugaydi */
-        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-        SHFileOperationW(&op);
+    /* Faqat sahifalar keshi o'chiriladi. Akkaunt, sozlamalar va sevimlilar (Local Storage, cookie, databases) qoladi -
+     * avval butun htmlcache o'chirilardi va har launcher yangilanishida o'yinchi akkauntdan chiqib qolardi (1.0.226) */
+    wchar_t hc[MAX_PATH], mask[MAX_PATH];
+    path_join(hc, g_dir, L"htmlcache");
+    path_join(mask, hc, L"*");
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW(mask, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            const wchar_t *n = fd.cFileName;
+            if (!wcscmp(n, L".") || !wcscmp(n, L"..")) continue;
+            if (!_wcsicmp(n, L"Local Storage") || !_wcsicmp(n, L"databases") || !_wcsicmp(n, L"IndexedDB") || !_wcsicmp(n, L"Session Storage")
+                || !_wcsnicmp(n, L"Cookies", 7) || wcsstr(n, L".localstorage")) continue;
+            memset(p, 0, sizeof(p));
+            path_join(p, hc, n);
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                SHFILEOPSTRUCTW op = {0};
+                op.wFunc = FO_DELETE; op.pFrom = p;   /* pFrom ikki marta 0 bilan tugaydi */
+                op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+                SHFileOperationW(&op);
+            } else { SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL); DeleteFileW(p); }
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
     }
     wchar_t w[24]; _snwprintf(w, 24, L"%d", g_build);
     WritePrivateProfileStringW(L"x", L"cachebuild", w, ini);
