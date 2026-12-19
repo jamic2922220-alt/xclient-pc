@@ -42,6 +42,7 @@ node "$HERE/gshare.js" || rc=1
 node "$HERE/demoplay.js" || rc=1
 node "$HERE/vdir.js" || rc=1
 node "$HERE/res.js" || rc=1
+node "$HERE/classic.js" || rc=1                                      # eski NextClient menyusi tugmasi
 node "$HERE/tg.js" || rc=1
 node "$HERE/offnade.js" || rc=1
 node "$HERE/feat2.js" || rc=1

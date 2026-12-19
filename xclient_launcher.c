@@ -590,6 +590,37 @@ static void game_dir_link(void)
     if (SUCCEEDED(ci)) CoUninitialize();
 }
 
+/* ---- Eski NextClient menyusi (1.0.224) ----
+ * Ko'pchilik o'yinchilar X CLIENT menyusi o'rniga NextClient'ning o'z (klassik, yashil) menyusini xohlaydi. NextClient bosh menyuda
+ * platform/mmb_home_page.html dagi manzilni ochadi; fayl bo'sh bo'lsa - brauzer umuman ochilmaydi va o'z menyusi chiqadi
+ * (NextClient: gameui/src/Browser/MainMenuBrowser.cpp, OpenHomePage). O'yin o'sha cstrike.exe, yangilanish, F10 video va tezlashtirish qoladi.
+ * Rejim yorliq bilan tanlanadi: ish stolida "CS 1.6 - NextClient menyu" (XCLauncher.exe --classic). Oddiy X CLIENT yorlig'i - X CLIENT menyusi
+ * (setup_main_menu manzilni qaytadan yozadi). Saqlanadigan holat yo'q - o'yinchi qaytish yo'lini yo'qotmaydi.
+ * Menyudagi "NextClient menyusi" tugmasi yorliqni yaratadi va o'yinni darhol shu rejimda qayta ochadi */
+static BOOL g_classic = FALSE;
+static void classic_link(void)
+{
+    wchar_t d[MAX_PATH], lnk[MAX_PATH], tgt[MAX_PATH];
+    if (!g_dir[0] || FAILED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, d))) return;
+    path_join(lnk, d, L"CS 1.6 - NextClient menyu.lnk");
+    if (GetFileAttributesW(lnk) != INVALID_FILE_ATTRIBUTES) return;
+    path_join(tgt, g_dir, L"XCLauncher.exe");
+    if (GetFileAttributesW(tgt) == INVALID_FILE_ATTRIBUTES) lstrcpynW(tgt, g_self, MAX_PATH);
+    HRESULT ci = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    IShellLinkW *sl = NULL;
+    if (FAILED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&sl))) { if (SUCCEEDED(ci)) CoUninitialize(); return; }
+    IPersistFile *pf = NULL;
+    wchar_t ico[MAX_PATH]; path_join(ico, g_dir, L"cstrike.exe");
+    sl->lpVtbl->SetPath(sl, tgt);
+    sl->lpVtbl->SetArguments(sl, L"--classic");
+    sl->lpVtbl->SetWorkingDirectory(sl, g_dir);
+    sl->lpVtbl->SetIconLocation(sl, GetFileAttributesW(ico) != INVALID_FILE_ATTRIBUTES ? ico : tgt, 0);
+    sl->lpVtbl->SetDescription(sl, L"Counter-Strike 1.6 \u2014 eski NextClient menyusi bilan. X CLIENT menyusi: X CLIENT yorlig'i");
+    if (SUCCEEDED(sl->lpVtbl->QueryInterface(sl, &IID_IPersistFile, (void **)&pf))) { pf->lpVtbl->Save(pf, lnk, TRUE); pf->lpVtbl->Release(pf); }
+    sl->lpVtbl->Release(sl);
+    if (SUCCEEDED(ci)) CoUninitialize();
+}
+
 /* CS 1.6 (boost-top PRO) o'rnatuvchisi ish stoli va Pusk menyusiga o'z yorliqlarini qo'yadi - o'yinchi "ikkita client
  * o'rnatildi" deb o'ylaydi. O'yin papkamizdagi fayllarga olib boradigan, X CLIENT ga tegishli bo'lmagan yorliqlarni o'chiramiz
  * (o'yin fayllari qoladi - X CLIENT ularni ishlatadi). Boshqa sborkalar yorliqlariga tegmaymiz: faqat nishoni g_dir ichida bo'lsa. */
@@ -2057,10 +2088,14 @@ static void setup_main_menu(void)
     long n = 0;
     char *cur = read_all(home, &n);
     if (cur && !strstr(cur, XC_HOME)) {
-        if (GetFileAttributesW(orig) == INVALID_FILE_ATTRIBUTES && !strstr(cur, "xclient") && !strstr(cur, "?xc=")) {
+        if (n > 0 && GetFileAttributesW(orig) == INVALID_FILE_ATTRIBUTES && !strstr(cur, "xclient") && !strstr(cur, "?xc=")) {   /* n > 0: NextClient menyusi rejimi qoldirgan bo'sh fayl asl manzil emas */
             FILE *o = _wfopen(orig, L"wb");
             if (o) { fwrite(cur, 1, n, o); fclose(o); }
         }
+    }
+    if (g_classic) {                                 /* eski NextClient menyusi: bo'sh fayl - NextClient o'z menyusini ko'rsatadi */
+        if (!cur || n > 0) { mkdirs_for(home); SetFileAttributesW(home, FILE_ATTRIBUTE_NORMAL); FILE *f = _wfopen(home, L"wb"); if (f) fclose(f); }
+        free(cur); return;
     }
     if (g_offline) {
         /* internet yo'q: sayt menyusi ochilmaydi (qora/xato sahifa) - o'yin brauzeri kompyuterdagi oflayn menyuni ochadi.
@@ -3360,6 +3395,12 @@ static BOOL run_game(void)
             g_demo_cycle = TRUE;
             return TRUE;
         }
+        if (InterlockedExchange(&g_go_classic, 0)) {   /* menyuda "NextClient menyusi": o'yin eski NextClient menyusi bilan qayta ochiladi */
+            CloseHandle(pi.hProcess);
+            g_classic = TRUE; prob_send("classic", 0);
+            g_demo_cycle = TRUE;
+            return TRUE;
+        }
         if (InterlockedExchange(&g_game_relaunch, 0)) {   /* menyuda "Hozir qayta ochish" (ekran o'lchami / rejim) - yiqilish emas */
             CloseHandle(pi.hProcess);
             fetch_opts();
@@ -4021,6 +4062,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
     CoInitialize(NULL);
     g_t0 = GetTickCount();
     GetModuleFileNameW(NULL, g_self, MAX_PATH);
+    if (cmdline && wcsstr(cmdline, L"--classic")) g_classic = TRUE;   /* "CS 1.6 - NextClient menyu" yorlig'i */
     if (cmdline && !wcsncmp(cmdline, L"--prefetch ", 11)) {   /* o'yin yopilgach: server fayllarini fonda yuklash (oynasiz) */
         { const wchar_t *a = cmdline + 11; if (*a == L'"') a++; lstrcpynW(g_dir, a, MAX_PATH); size_t l = wcslen(g_dir); if (l && g_dir[l - 1] == L'"') g_dir[l - 1] = 0; }
         HANDLE pm = CreateMutexW(NULL, FALSE, L"Local\\XClientPrefetch");
@@ -4159,7 +4201,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
         /* yangi launcher bilan qayta ishga tushamiz */
         STARTUPINFOW si = { sizeof(si) };
         PROCESS_INFORMATION pi;
-        if (CreateProcessW(g_self, NULL, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) {
+        wchar_t rcl[MAX_PATH + 20]; _snwprintf(rcl, MAX_PATH + 20, L"\"%s\" --classic", g_self); rcl[MAX_PATH + 19] = 0;   /* klassik yorliqdan ochilgan bo'lsa - rejim saqlansin */
+        if (CreateProcessW(g_self, g_classic ? rcl : NULL, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) {
             CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
             return 0;
         }

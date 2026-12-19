@@ -188,6 +188,7 @@ function load() {
  * (menyu o'yin kadrlari bilan bir oqimda). Avval o'yinchi o'lganda / 10 daqiqada bir yozilardi - kuchsiz kompyuterlarda baribir
  * 1.7 s gacha qotish ([api:save] hisobotlari). Endi o'yin paytida diskka umuman yozilmaydi: mahalliy va saytga - menyu ochilganda / serverdan chiqqanda */
 var P_TM = 0, P_SITE = false, GEO_DIRTY = false;
+var CL_ASK = false;                                 // "NextClient menyusi" tugmasi: birinchi bosishda tasdiq so'raladi
 function persistNow(local) {
   clearTimeout(P_TM); P_TM = 0;
   try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {}
@@ -3974,6 +3975,7 @@ var PANES = {
         (resAr(OPTS.res) === '43' && best43() !== OPTS.res ? ' <a class="btn" data-act="res43" style="margin-left:6px">' + esc(T('v_small43').replace('{r}', best43().replace('x', '\u00d7'))) + '</a><div class="mut small" style="margin-top:6px">' + esc(T('v_small43h')) + '</div>' : '') + '</div>' : '') +
       '<div class="fr"><div class="lb">' + esc(T('v_mode')) + '</div><div class="ct2 seg">' + vseg('win', String(winEff()), [['0', 'v_m_full'], ['1', 'v_m_win'], ['2', 'v_m_bl']]) + '</div></div>' +
       '<div class="mut small" style="margin:-4px 0 10px">' + esc(T(winEff() === 2 ? 'v_m_blh' : winEff() === 0 ? 'v_m_fullh' : 'v_m_winh')) + '</div>' +
+      (PCID && verGE(VERSION, '1.0.224') ? '<div class="chk" style="margin:4px 0 10px">' + esc(T('v_cl_t')) + ' <a class="btn' + (CL_ASK ? ' red' : '') + '" data-act="classic" style="margin-left:6px">' + esc(T(CL_ASK ? 'v_cl_ok' : 'v_cl')) + '</a></div>' : '') +   // eski NextClient menyusi (launcher 1.0.224+)
       tg('vsync', 'v_vsync') + tg('hdm', 'v_hdm', 'v_rs') + tg('addons', 'v_addons', 'v_rs') + votg('stretch', 'v_stretch', 'v_rs') + tg('hor', 'v_hor') +
       tg('detail', 'v_detail') + votg('ontop', 'v_ontop') + votg('flash', 'v_flash') + '</div>';
   },
@@ -4829,6 +4831,7 @@ function act(a) {
   if (a === 'settings') return openSettings();
   if (a === 'quit') { if (GMUTE) { cmd('volume ' + gameVol()); GMUTE = false; } return cmd('quit'); }   // jim holat config.cfg ga saqlanib qolmasin
   if (a === 'resume') { closeModal(); return cmd('cancelselect'); }
+  if (a === 'classic') { if (!CL_ASK) { CL_ASK = true; return showSetTab('video'); } CL_ASK = false; vidCmd('classic', '', null, true); toast(T('v_cl_w'), 9000); return; }   // 2-bosishda: o'yin eski NextClient menyusi bilan qayta ochiladi
   if (a === 'relaunch') { VID_DIRTY = false; vidCmd('relaunch', '', null, true); toast(T('v_rl_w'), 9000); return; }
   if (a === 'dmres') { demoPanelResume(); return cmd('cancelselect'); }
   if (a === 'dmback' || a === 'dmfwd') { var tg0 = dcNow() + (a === 'dmfwd' ? 10 : -10); demoPanelResume(); cmd('cancelselect'); setTimeout(function () { demoSeek(tg0); }, 150); return; }
