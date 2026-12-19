@@ -412,14 +412,15 @@ footer { color: var(--mut); font-size: 13px; text-align: center; padding: 30px 0
 .chips a:hover { border-color: var(--red); }
 section[id] { scroll-margin-top: 76px; }
 .hapk, .hmeta, .ios, .eba { display: none; }
-.is-and .eba { display: inline-flex; }
-.is-and .eyebrow:not(.eba) { display: none; }
 .is-and .hapk { display: inline-flex; }
 .hapk { background: linear-gradient(180deg, #45e08e, #1fa35b); box-shadow: 0 12px 34px rgba(47, 191, 113, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .hapk:hover { box-shadow: 0 18px 44px rgba(47, 191, 113, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .is-and .hmeta { display: block; }
-.is-and #dl, .is-and .hero .dl2 { display: none; }
-.is-and .hero .meta:not(.hmeta), .is-and .smg, .is-ios .smg, .is-mob .smg { display: none; }
+.is-and .hero .dl2 { display: none; }
+.dla { display: none; }
+.is-and .dla { display: inline; }
+.is-and .dlw { display: none; }
+.is-and .smg, .is-ios .smg, .is-mob .smg { display: none; }
 .is-ios .ios { display: block; margin-top: 12px; font-size: 13.5px; color: var(--mut); border-left: 3px solid var(--red); padding-left: 10px; max-width: 520px; }
 #upd:not(:empty):before { content: " · "; }
 .vt { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13.5px; color: var(--mut); text-decoration: none; border-bottom: 1px dashed var(--line2); }
@@ -490,13 +491,13 @@ section[id] { scroll-margin-top: 76px; }
 <div class="hbtns">
       <a class="dl" id="dl" href="https://github.com/jamic2922220-alt/xclient-pc/releases/download/xclient-latest/X-Client-Setup.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
-        <span data-t="dl">Bepul yuklab olish</span>
+        <span class="dlw" data-t="dl">Bepul yuklab olish</span><span class="dla" data-t="dl_pc">Kompyuter uchun yuklab olish</span>
       </a>
       <a class="dl apk hapk" href="https://mmb.boost-top.com/mobile/X-CLIENT.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg><span data-t="h_apk">APK yuklab olish — Android</span></a>
       <a class="dl2" href="#android"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22A11.4 11.4 0 0 0 12 8.1c-1.74 0-3.38.38-4.88 1.02L5.26 5.9a.4.4 0 0 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span><span data-t="and_b">Android (APK)</span><small data-t="and_bs">telefon uchun</small></span></a>
       </div>
       <div class="meta"><span id="ver">Windows 7/8/10/11</span> · <span data-t="free">bepul</span><span id="upd"></span></div>
-      <div class="meta hmeta" data-t="h_am">Android 5.0+ · ≈50 MB · bepul. Kompyuter uchun versiya ham bor — pastda.</div>
+      <div class="meta hmeta" data-t="h_am">APK: Android 5.0+ · ≈50 MB · bepul</div>
       <div class="ios" data-t="h_ios">iPhone uchun versiya hozircha yo'q. X CLIENT ni Windows kompyuter yoki Android telefonda o'ynash mumkin.</div>
       <a class="vt" id="vt" href="https://www.virustotal.com/" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-t="vt">Faylni VirusTotal'da tekshiring</span> ↗</a>
       <div class="stt" id="stt" hidden>
@@ -727,7 +728,7 @@ section[id] { scroll-margin-top: 76px; }
     q_t: 'Частые вопросы', q1: 'Windows предупреждает о «неизвестной программе»?', q4: 'Windows 11 пишет «Интеллектуальное управление приложениями заблокировало приложение»?', q4a: 'Это защита Smart App Control в Windows 11: она не запускает программы без цифровой подписи (это не вирус). Пуск → Безопасность Windows → Управление приложениями/браузером → Параметры интеллектуального управления приложениями → Выкл. Затем снова откройте X CLIENT. Внимание: после отключения Windows не позволит включить эту защиту обратно.', q1a: 'У лаунчера нет цифровой подписи, поэтому SmartScreen может предупредить. Нажмите «Подробнее» → «Выполнить в любом случае».',
     q2: 'Не будет бана или кика на серверах?', q2a: 'Нет. X CLIENT — не чит: он управляет только меню, настройками и обновлениями и использует обычные настройки игры.',
     pk_t: 'Преимущества', pk_s: 'Что получают игроки X CLIENT.', fl_t: 'Что внутри лаунчера', fl_s: 'Полный список возможностей.',
-    nv_and: '📱 Android (телефон)', nv_imk: '⚡ Возможности', nv_cmp: '⚖ Отличия от обычной CS 1.6', nv_wk: '🏆 Герои недели', nv_orn: '🛠 Установка', nv_faq: '❓ Вопросы', nv_srv: '🎮 Серверы (онлайн)', nv_cfg: '⚙ Настройки CS 1.6', nv_andp: '📲 Страница Android', c_and: 'Android', c_imk: 'Возможности', c_cmp: 'Сравнение', c_orn: 'Установка', c_faq: 'Вопросы', c_srv: 'Серверы', h_apk: 'Скачать APK — Android', h_am: 'Android 5.0+ · ≈50 МБ · бесплатно. Версия для компьютера — ниже.', h_ios: 'Версии для iPhone пока нет. В X CLIENT можно играть на компьютере с Windows или на телефоне Android.', vt: 'Проверьте файл на VirusTotal', g_cap: 'Настоящие скриншоты — из приложения X CLIENT для Android', sb_pc: 'Скачать бесплатно', sb_apk: 'Скачать APK — Android', st_dl: 'раз скачали', st_acc: 'аккаунтов игроков', q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', q5: 'Где скачать CS 1.6?', q5a: 'Здесь: внутри X-Client-Setup.exe уже есть Counter-Strike 1.6. Если КС 1.6 на компьютере нет — установится автоматически, если есть — X CLIENT добавится в существующую папку.', q6: 'Можно ли играть в CS 1.6 на телефоне?', q6a: 'Да. Скачайте приложение X CLIENT для Android (5.0+). При первом запуске загрузятся файлы игры, дальше играете на одних серверах с игроками на ПК.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
+    nv_and: '📱 Android (телефон)', nv_imk: '⚡ Возможности', nv_cmp: '⚖ Отличия от обычной CS 1.6', nv_wk: '🏆 Герои недели', nv_orn: '🛠 Установка', nv_faq: '❓ Вопросы', nv_srv: '🎮 Серверы (онлайн)', nv_cfg: '⚙ Настройки CS 1.6', nv_andp: '📲 Страница Android', c_and: 'Android', c_imk: 'Возможности', c_cmp: 'Сравнение', c_orn: 'Установка', c_faq: 'Вопросы', c_srv: 'Серверы', h_apk: 'Скачать APK — Android', h_am: 'APK: Android 5.0+ · ≈50 МБ · бесплатно', dl_pc: 'Скачать для компьютера', h_ios: 'Версии для iPhone пока нет. В X CLIENT можно играть на компьютере с Windows или на телефоне Android.', vt: 'Проверьте файл на VirusTotal', g_cap: 'Настоящие скриншоты — из приложения X CLIENT для Android', sb_pc: 'Скачать бесплатно', sb_apk: 'Скачать APK — Android', st_dl: 'раз скачали', st_acc: 'аккаунтов игроков', q3: 'Это платно?', q3a: 'Нет, полностью бесплатно.', q5: 'Где скачать CS 1.6?', q5a: 'Здесь: внутри X-Client-Setup.exe уже есть Counter-Strike 1.6. Если КС 1.6 на компьютере нет — установится автоматически, если есть — X CLIENT добавится в существующую папку.', q6: 'Можно ли играть в CS 1.6 на телефоне?', q6a: 'Да. Скачайте приложение X CLIENT для Android (5.0+). При первом запуске загрузятся файлы игры, дальше играете на одних серверах с игроками на ПК.', c_t: 'Готовы?', c_s: 'Скачайте и играйте через минуту.'
   };
   var PERKS = {
     uz: [['★', 'X CLIENT serverlarida VIP', 'X CLIENT orqali kirgan o\'yinchilarga serverlarimizda VIP bepul.'],
@@ -1135,13 +1136,9 @@ section[id] { scroll-margin-top: 76px; }
   /* yashirin bo'limga olib boradigan havolalar ko'rinmaydi */
   var hideDead = function () { document.querySelectorAll('.drp nav a[href^="#"], .chips a[href^="#"]').forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); a.style.display = t && !t.hidden ? '' : 'none'; }); };
   hideDead(); setTimeout(hideDead, 3000); setTimeout(hideDead, 8000);
-  /* pastki yopishqoq tugma: Android - APK, boshqalar - Windows */
+  /* pastki yopishqoq tugma: hammaga - Windows (kompyuter) versiyasi */
   var sb = $('sbar2'), sl = $('sbdl'), st = $('sbt');
-  if (AND) {
-    sl.href = 'https://mmb.boost-top.com/mobile/X-CLIENT.apk'; document.querySelector('.drdl').href = sl.href;
-    var stl = function () { st.textContent = ru() ? 'Скачать APK — Android' : 'APK yuklab olish — Android'; };
-    st.removeAttribute('data-t'); stl(); new MutationObserver(stl).observe(root, { attributes: true, attributeFilter: ['lang'] });
-  }
+  /* Android'da ham kompyuter versiyasi asosiy (APK - tepada ikkinchi tugma va Android bo'limida) */
   var hb = document.querySelector('.hbtns'), cta = document.querySelector('.cta'), andS = $('android'), past = false, nearEnd = false, inAnd = false;
   var upd = function () { var on = past && !nearEnd && !inAnd; sb.classList.toggle('on', on); sb.setAttribute('aria-hidden', on ? 'false' : 'true'); sl.tabIndex = on ? 0 : -1; };
   if ('IntersectionObserver' in window && hb) {
