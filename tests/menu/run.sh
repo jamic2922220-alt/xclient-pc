@@ -6,6 +6,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
 W=$(mktemp -d); PORT=8791; export XC_BASE=http://127.0.0.1:$PORT
 cp -r "$ROOT/web/site/." "$W/"; rm -rf "$W/xc_data"; mkdir -p "$W/xc_data"
 for f in xc.js xc.css xc_lang.js index.html ver.txt logo.png logo_big.png; do cp "$ROOT/theme/platform/xclient/$f" "$W/" 2>/dev/null; done
+# XC_MIN=1: chiqariladigan (siqilgan) xc.js/xc_lang.js bilan sinash
+if [ "${XC_MIN:-0}" = 1 ]; then for f in xc.js xc_lang.js; do npx --yes terser@5.31.0 "$ROOT/theme/platform/xclient/$f" --ecma 5 --ie8 --safari10 -c -m -o "$W/$f" || exit 1; done; echo "MIN: siqilgan JS bilan"; fi
 cp "$ROOT/theme/platform/xclient/index.html" "$W/xc.html"; cp -r "$ROOT/theme/platform/xclient/av" "$W/" 2>/dev/null
 (cd "$W" && exec php -S 127.0.0.1:$PORT >/dev/null 2>&1) & SRV=$!
 for i in $(seq 1 30); do curl -s -o /dev/null "$XC_BASE/ver.txt" && break; sleep 0.3; done

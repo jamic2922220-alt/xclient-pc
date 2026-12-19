@@ -280,6 +280,9 @@ var UI_VIS = true;
 function uiShown() { try { if (NC && NC.gameUi && typeof NC.gameUi.shown === 'boolean') return NC.gameUi.shown; } catch (e) {} return UI_VIS; }
 /* serverda o'ynalayotganda (ESC menyusi o'yin ustida) - effektlarsiz: aks holda o'yin FPS'i tushadi */
 var SAFE = 0;   // launcher xavfsiz rejimda (o'yin 3 marta ketma-ket yiqilgan) - shu safar effektsiz, odamchalarsiz
+/* doimiy qayta chiziladigan animatsiyalar (uchqunlar, odamchalar harakati) o'zi faqat kuchli kompyuterda yoqiladi; o'rtacha/kuchsizda -
+ * harakatsiz (o'yin brauzeri har kadrni o'yin oqimida chizadi). Sozlamalarda yoqish mumkin (DB.fx = 1) */
+function fxOn() { return DB.fx === 1 || (DB.fx == null && !!HW && hwClass() === 'strong'); }
 function lowFx() { return DB.fx === 0 || !!FX.off || !!CONNECTED || !!SAFE || localGame(); }
 function fxClass() { var h = document.documentElement; h.className = (h.className || '').replace(/(^|\s)lowfx(?=\s|$)/g, '') + (lowFx() ? ' lowfx' : ''); }
 function fxVisible() {
@@ -311,7 +314,7 @@ var HERO_LD = 0;
 /* odamchalar har doim ko'rinadi (faqat 3 marta yiqilgandan keyingi xavfsiz rejimda yo'q). Kuchsiz kompyuterda va o'yin ichida (ESC) -
  * harakatsiz rasm: har kadr qayta chizilmaydi, o'yin sekinlashmaydi */
 function heroWeak() { return !!SAFE; }
-function heroStill() { return DB.fx === 0 || !!LITE || (DB.fx == null && HW && hwClass() === 'weak'); }
+function heroStill() { return !fxOn() || !!LITE; }
 function heroLoad() {
   var h = $('hero'); if (!h) return;
   if (heroWeak()) { h.className = 'hnone'; HERO_OFF = true; return; }
@@ -377,7 +380,7 @@ function sparks() {
     }
   }
   clearInterval(FX.tm);
-  var on = DB.fx !== 0 && !FX.off && ptcMode() !== 'none';
+  var on = fxOn() && !FX.off && ptcMode() !== 'none';
   fxClass();
   each(FX.p, function (q) { q.el.style.display = on ? '' : 'none'; });
   if (!on) return;
@@ -493,7 +496,7 @@ function loadOpts() {
     setTimeout(resCheck, 4000);
     if (r.o.safe && !SAFE) { SAFE = 1; fxClass(); sparks(); }
     if (r.o.cpuhi && now() / 1000 - r.o.cpuhi < 3 * 86400 && DB.cpuhi !== r.o.cpuhi && !(S && S.lowgfx)) { var ch = r.o.cpuhi; setTimeout(function () { cpuHiOffer(ch, 0); }, 9000); }   // oxirgi o'yinda kompyuter kuchi yetmadi
-    if (r.o.hw) { HW = r.o.hw; if (r.o.os) HW.os = r.o.os; if (DB.fx == null && hwClass() === 'weak') { DB.fx = 0; persist(); sparks(); api('prob', { k: 'menu_lite', d: PCID || '' }, function () {}); } }   // kuchsiz kompyuter - yengil menyu
+    if (r.o.hw) { HW = r.o.hw; if (r.o.os) HW.os = r.o.os; if (DB.fx == null && hwClass() === 'weak') { DB.fx = 0; persist(); api('prob', { k: 'menu_lite', d: PCID || '' }, function () {}); } sparks(); }   // kuchsiz kompyuter - yengil menyu
     nativeFix();                                   // HW dan keyin (kuchsiz kompyuterni bilish uchun)
     lagResUndo();
     heroLoad();
@@ -4218,7 +4221,7 @@ var PANES = {
       otg('auto', 'sy_auto', 'sy_auto2') + otg('beta', 'sy_beta') + '</div>' +
       '<div class="pane r"><div class="ph2">' + esc(T('sy_start')) + '</div>' +
       otg('start', 'sy_win') +
-      '<div class="fr w"><div class="lb">' + esc(T('sy_fx')) + '<small>' + esc(T('sy_fx2')) + '</small></div><div class="tg' + (DB.fx !== 0 && !FX.off ? ' on' : '') + '" data-dbtg="fx"><i></i></div></div>' +
+      '<div class="fr w"><div class="lb">' + esc(T('sy_fx')) + '<small>' + esc(T('sy_fx2')) + '</small></div><div class="tg' + (fxOn() && !FX.off ? ' on' : '') + '" data-dbtg="fx"><i></i></div></div>' +
       '<div class="fr w"><div class="lb">' + esc(T('sy_dnd')) + '<small>' + esc(T('sy_dnd2')) + '</small></div><div class="tg' + (DB.dnd ? ' on' : '') + '" data-dbtg="dnd"><i></i></div></div>' +
       '<div class="ph2 m">' + esc(T('lk_title')) + '</div>' +
       '<div class="lkr"><span>' + esc(T('lk_bg')) + '</span>' + (function () { var x = ''; for (var k in BGS) if (BGS.hasOwnProperty(k)) x += '<a class="bgc' + ((DB.bgs || 'def') === k ? ' on' : '') + '" data-bgs="' + k + '" style="background:' + (BGS[k] ? '-webkit-radial-gradient(center, circle cover, ' + BGS[k] + ')' : '-webkit-radial-gradient(center, circle cover, #3a0d14 0%, #1c0b10 30%, #0f0a0e 60%, #09070a 100%)') + '" title="' + esc(T('bg_' + k)) + '"></a>'; return x; })() + '</div>' +
@@ -5240,7 +5243,7 @@ document.onclick = function (e) {
     persist(); botsPane(); return;
   }
   if ((el = closest(t, 'data-fq'))) { var fk = el.getAttribute('data-fq'); api('feedback', { text: 'Birinchi o\'yin: ' + fk + ' - ' + T('fq_' + fk), kind: 'first', nick: MYNAME || (S && S.name) || '', ver: VERSION }, function () {}); closeModal(); if (fk === 'lag') { api('gperf', { lag: 1 }, function () {}); lagFixPane(LASTPERF && (LASTPERF.pm >= 120 || LASTPERF.l >= 10) ? T('pf_was').replace('{p}', LASTPERF.pm).replace('{l}', LASTPERF.l) : ''); return; } toast(T(fk === 'good' ? 'fq_thx_g' : 'fq_thx'), 6000); return; }
-  if ((el = closest(t, 'data-dbtg'))) { var dk = el.getAttribute('data-dbtg'); var cur = dk === 'fx' ? (DB.fx !== 0 && !FX.off) : (dk === 'autosave' || dk === 'dnd' ? !!DB[dk] : DB[dk] !== 0); DB[dk] = cur ? 0 : 1; persist(); if (dk === 'fx') { FX.off = 0; FX.slow = 0; sparks(); heroLoad(); } if (dk === 'hol') applyBg(); if (dk === 'autosave') $('setNote').innerHTML = esc(ME && DB.autosave ? T('note_cloud') : T('note_local')); el.className = 'tg' + (DB[dk] ? ' on' : ''); return; }
+  if ((el = closest(t, 'data-dbtg'))) { var dk = el.getAttribute('data-dbtg'); var cur = dk === 'fx' ? (fxOn() && !FX.off) : (dk === 'autosave' || dk === 'dnd' ? !!DB[dk] : DB[dk] !== 0); DB[dk] = cur ? 0 : 1; persist(); if (dk === 'fx') { FX.off = 0; FX.slow = 0; sparks(); heroLoad(); } if (dk === 'hol') applyBg(); if (dk === 'autosave') $('setNote').innerHTML = esc(ME && DB.autosave ? T('note_cloud') : T('note_local')); el.className = 'tg' + (DB[dk] ? ' on' : ''); return; }
   if ((el = closest(t, 'data-misclaim'))) {
     var mid = el.getAttribute('data-misclaim');
     sendStat(null, function () { api('mission_claim', { id: mid }, function (r) {   // sayt bajarilganini o'zi tekshiradi - oxirgi o'yin natijasi avval yetib borsin
