@@ -171,9 +171,31 @@ function agoText(ts) {
 function setLang(code) {
   var map = { uzbek: 'uz', russian: 'ru', ukrainian: 'ua', english: 'en', turkish: 'tr', kazakh: 'kz', kyrgyz: 'kg', tajik: 'tj', azerbaijani: 'az', turkmen: 'tm' };
   code = String(code || '').toLowerCase();
-  CUR_LANG = LANG[code] ? code : (map[code] || 'uz');
+  CUR_LANG = LANG[code] || LPACK[code] ? code : (map[code] || 'uz');
   L = LANG[CUR_LANG] || LANG.uz;
   applyLang();
+  var c = CUR_LANG;
+  langPack(c, function () { if (CUR_LANG === c) { L = LANG[c] || LANG.uz; applyLang(); } });
+}
+/* Chiqarilgan menyuda (tools/build_menu.py) xc_lang.js da o'zbekcha va ruscha (ua/kz/kg/tj bilan) doim bor; inglizcha (tr/az/tm bilan)
+ * alohida xc_lang_en.js da - faqat kerak bo'lganda yuklanadi (index.html saqlangan tilni oldindan yuklaydi).
+ * Repodagi to'liq xc_lang.js bilan (XC_LANG_SPLIT yo'q) hech narsa yuklanmaydi */
+var LPACK = { en: 'en', tr: 'en', az: 'en', tm: 'en' }, LPACK_CB = {};
+function langPack(code, cb) {
+  var p = LPACK[code];
+  if (!p || !window.XC_LANG_SPLIT || LANG[p]) return;
+  if (LPACK_CB[p]) { LPACK_CB[p].push(cb); return; }
+  LPACK_CB[p] = [cb];
+  var u = '', ss = document.getElementsByTagName('script');
+  for (var i = 0; i < ss.length; i++) if (/xc_lang\.js/.test(ss[i].src || '')) u = ss[i].src;
+  if (!u) return;
+  var el = document.createElement('script'), done = function (ok) {
+    var l = LPACK_CB[p] || []; if (!ok) delete LPACK_CB[p]; else LPACK_CB[p] = [];
+    if (ok && LANG[p]) each(l, function (f) { try { f(); } catch (e) {} });
+  };
+  el.onload = function () { done(true); }; el.onerror = function () { done(false); };
+  el.src = u.replace('xc_lang.js', 'xc_lang_' + p + '.js');
+  document.getElementsByTagName('head')[0].appendChild(el);
 }
 
 /* ============================================================ mahalliy saqlash */

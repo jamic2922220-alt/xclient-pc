@@ -6,8 +6,9 @@ HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
 W=$(mktemp -d); PORT=8791; export XC_BASE=http://127.0.0.1:$PORT
 cp -r "$ROOT/web/site/." "$W/"; rm -rf "$W/xc_data"; mkdir -p "$W/xc_data"
 for f in xc.js xc.css xc_lang.js index.html ver.txt logo.png logo_big.png; do cp "$ROOT/theme/platform/xclient/$f" "$W/" 2>/dev/null; done
-# XC_MIN=1: chiqariladigan (siqilgan) xc.js/xc_lang.js bilan sinash
-if [ "${XC_MIN:-0}" = 1 ]; then for f in xc.js xc_lang.js; do npx --yes terser@5.31.0 "$ROOT/theme/platform/xclient/$f" --ecma 5 --ie8 --safari10 -c -m -o "$W/$f" || exit 1; done; echo "MIN: siqilgan JS bilan"; fi
+# XC_MIN=1: aynan saytga chiqariladigan paket (tools/build_menu.py: siqilgan JS/CSS, tillar alohida) bilan sinash
+if [ "${XC_MIN:-0}" = 1 ]; then python3 "$ROOT/tools/build_menu.py" "$W/rel.zip" --root >/dev/null 2>&1 || { echo "FAIL build_menu"; exit 1; }
+  (cd "$W" && python3 -m zipfile -e rel.zip . && rm -f rel.zip); echo "MIN: chiqariladigan paket (siqilgan, tillar alohida) bilan"; fi
 cp "$ROOT/theme/platform/xclient/index.html" "$W/xc.html"; cp -r "$ROOT/theme/platform/xclient/av" "$W/" 2>/dev/null
 (cd "$W" && exec php -S 127.0.0.1:$PORT >/dev/null 2>&1) & SRV=$!
 for i in $(seq 1 30); do curl -s -o /dev/null "$XC_BASE/ver.txt" && break; sleep 0.3; done
@@ -52,6 +53,7 @@ node "$HERE/upd.js" || rc=1
 node "$HERE/winm.js" || rc=1
 node "$HERE/keys.js" || rc=1
 node "$HERE/fitzoom.js" || rc=1
+node "$HERE/langsplit.js" || rc=1                                    # tillar alohida fayllarda (XC_MIN=1)
 python3 "$HERE/visual.py" "$XC_SHOTS" ${1:-} || rc=1
 echo "Skrinshotlar: $XC_SHOTS"
 kill $SRV 2>/dev/null
