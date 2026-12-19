@@ -3092,6 +3092,48 @@ static DWORD WINAPI lb_thread(LPVOID arg)
     CloseHandle(proc);
     return 0;
 }
+/* ---- Vazifalar paneli (pusk) o'yin ustida ko'rinib qolmasin (1.0.224) ----
+ * Windows 10/11 da chegarasiz oyna rejimida (standart) panel o'yin ustida qolib ketadi: o'yin oynasi monitor burchagidan
+ * siljigan bo'lsa yoki o'yin oldinga chiqqanda Windows uni "to'liq ekran" deb tanimasa. O'yin oldinda va chegarasiz, monitor
+ * o'lchamida bo'lsa: oyna monitor burchagiga qo'yiladi va "eng ustida" qilinadi (panel ostida qoladi). Boshqa dasturga o'tilsa
+ * (Alt+Tab) - darhol oddiy oynaga qaytadi. Demo paneli ishlayotganda tegmaymiz (u o'zi oynani 1 px kichraytiradi va eng ustida turadi).
+ * O'chirish: launcher.ini fsg_off=1 */
+static volatile LONG g_fsg_moves = 0, g_fsg_tops = 0; static char g_fsg_info[120] = "";
+static DWORD WINAPI fsg_thread(LPVOID arg)
+{
+    HANDLE proc = (HANDLE)arg; HWND g = NULL; BOOL mine = FALSE;
+    while (WaitForSingleObject(proc, 200) == WAIT_TIMEOUT) {
+        if (!g || !IsWindow(g)) { g = game_window(); mine = FALSE; if (!g) continue; }
+        BOOL istop = (GetWindowLongW(g, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+        if (g_db.on || g_db_rgn) {                   /* demo: panel o'zi boshqaradi */
+            if (mine && istop) SetWindowPos(g, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            mine = FALSE; continue;
+        }
+        BOOL fg = GetForegroundWindow() == g && !IsIconic(g);
+        if (!fg) {
+            if (mine && istop) SetWindowPos(g, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            mine = FALSE; continue;
+        }
+        LONG st = GetWindowLongW(g, GWL_STYLE);
+        MONITORINFO mi; mi.cbSize = sizeof(mi);
+        RECT r; if (!GetWindowRect(g, &r) || !GetMonitorInfoW(MonitorFromWindow(g, MONITOR_DEFAULTTONEAREST), &mi)) continue;
+        RECT m = mi.rcMonitor;
+        int gw = r.right - r.left, gh = r.bottom - r.top, mw = m.right - m.left, mh = m.bottom - m.top;
+        if ((st & WS_CAPTION) == WS_CAPTION || abs(gw - mw) > 2 || abs(gh - mh) > 2) continue;   /* oddiy oyna yoki kichik o'lcham - tegmaymiz */
+        if (r.left != m.left || r.top != m.top) {
+            if (!g_fsg_moves) { _snprintf(g_fsg_info, sizeof(g_fsg_info), "r=%ld,%ld,%dx%d_m=%ld,%ld,%dx%d_st=%08lx", r.left, r.top, gw, gh, m.left, m.top, mw, mh, (unsigned long)st); g_fsg_info[sizeof(g_fsg_info) - 1] = 0; }
+            SetWindowPos(g, NULL, m.left, m.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            InterlockedIncrement(&g_fsg_moves);
+        }
+        if (!istop) {
+            SetWindowPos(g, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            mine = TRUE; InterlockedIncrement(&g_fsg_tops);
+            if (g_ov && IsWindowVisible(g_ov)) SetWindowPos(g_ov, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);   /* REC belgisi o'yin ustida qolsin */
+        }
+    }
+    CloseHandle(proc);
+    return 0;
+}
 static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
@@ -3288,6 +3330,10 @@ static BOOL run_game(void)
         if (g_lb_w) { HANDLE dup = NULL;
           if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
               HANDLE lt = CreateThread(NULL, 0, lb_thread, dup, 0, NULL); if (lt) CloseHandle(lt); else CloseHandle(dup); } }
+        if (!g_lb_w && !ini_int(L"fsg_off")) { HANDLE dup = NULL;   /* vazifalar paneli o'yin ustida ko'rinmasin */
+          g_fsg_moves = 0; g_fsg_tops = 0; g_fsg_info[0] = 0;
+          if (DuplicateHandle(GetCurrentProcess(), pi.hProcess, GetCurrentProcess(), &dup, SYNCHRONIZE, FALSE, 0)) {
+              HANDLE ft = CreateThread(NULL, 0, fsg_thread, dup, 0, NULL); if (ft) CloseHandle(ft); else CloseHandle(dup); } }
         if (!ini_int(L"snd_warm_off")) { HANDLE sw = CreateThread(NULL, 0, snd_warm_thread, NULL, 0, NULL); if (sw) CloseHandle(sw); }   /* ovozlar Windows keshiga - birinchi otishda qotmasin */
         tune_begin();                                /* quvvat rejimi, sichqoncha, fon dasturlari - o'yin yopilguncha */
         perf_begin(pi.hProcess);                     /* lag sababi: o'yin protsessorni qancha band qilyapti */
@@ -3302,6 +3348,9 @@ static BOOL run_game(void)
             WaitForSingleObject(pi.hProcess, INFINITE);
         }
         if (gcw) { WaitForSingleObject(gcw, 20000); CloseHandle(gcw); }   /* kuzatuvchi yiqilish ma'lumotini yozib bo'lsin */
+        if (g_fsg_moves && !g_probx[0]) {             /* o'yin oynasi monitor burchagidan siljigan edi - joyiga qo'yildi (admin > Muammolar) */
+            _snprintf(g_probx, sizeof(g_probx), "moves=%ld%%20tops=%ld%%20%s", (long)g_fsg_moves, (long)g_fsg_tops, g_fsg_info); g_probx[sizeof(g_probx) - 1] = 0;
+            prob_send("tb_fix", 0); g_probx[0] = 0; }
         tune_end();
         DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
         rec_session_end();
