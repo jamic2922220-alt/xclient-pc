@@ -590,7 +590,8 @@ static void game_dir_link(void)
     if (SUCCEEDED(ci)) CoUninitialize();
 }
 
-/* ---- Eski NextClient menyusi (1.0.224) ----
+/* ---- Eski launcher (1.0.224) ----
+ * O'yinchilarga "Eski launcher" deb ko'rsatiladi: brauzer menyusisiz klassik CS 1.6 menyusi - kuchsiz kompyuterda yengil.
  * Ko'pchilik o'yinchilar X CLIENT menyusi o'rniga NextClient'ning o'z (klassik, yashil) menyusini xohlaydi. NextClient bosh menyuda
  * platform/mmb_home_page.html dagi manzilni ochadi; fayl bo'sh bo'lsa - brauzer umuman ochilmaydi va o'z menyusi chiqadi
  * (NextClient: gameui/src/Browser/MainMenuBrowser.cpp, OpenHomePage). O'yin o'sha cstrike.exe, yangilanish, F10 video va tezlashtirish qoladi.
@@ -602,7 +603,7 @@ static void classic_link(void)
 {
     wchar_t d[MAX_PATH], lnk[MAX_PATH], tgt[MAX_PATH];
     if (!g_dir[0] || FAILED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, d))) return;
-    path_join(lnk, d, L"CS 1.6 - NextClient menyu.lnk");
+    path_join(lnk, d, L"CS 1.6 - Eski launcher.lnk");
     if (GetFileAttributesW(lnk) != INVALID_FILE_ATTRIBUTES) return;
     path_join(tgt, g_dir, L"XCLauncher.exe");
     if (GetFileAttributesW(tgt) == INVALID_FILE_ATTRIBUTES) lstrcpynW(tgt, g_self, MAX_PATH);
@@ -615,7 +616,7 @@ static void classic_link(void)
     sl->lpVtbl->SetArguments(sl, L"--classic");
     sl->lpVtbl->SetWorkingDirectory(sl, g_dir);
     sl->lpVtbl->SetIconLocation(sl, GetFileAttributesW(ico) != INVALID_FILE_ATTRIBUTES ? ico : tgt, 0);
-    sl->lpVtbl->SetDescription(sl, L"Counter-Strike 1.6 \u2014 eski NextClient menyusi bilan. X CLIENT menyusi: X CLIENT yorlig'i");
+    sl->lpVtbl->SetDescription(sl, L"Counter-Strike 1.6 \u2014 eski launcher (yengil klassik menyu). Yangi launcher: X CLIENT yorlig'i");
     if (SUCCEEDED(sl->lpVtbl->QueryInterface(sl, &IID_IPersistFile, (void **)&pf))) { pf->lpVtbl->Save(pf, lnk, TRUE); pf->lpVtbl->Release(pf); }
     sl->lpVtbl->Release(sl);
     if (SUCCEEDED(ci)) CoUninitialize();
@@ -2080,6 +2081,39 @@ static void upload_shots(void)
  * Asl manzil bir marta platform/mmb_home_page.orig ga saqlanadi (o'chirishda qaytariladi). O'yin brauzeri "?..."
  * qo'shimchali manzilni ocholmaydi - shuning uchun alohida fayl nomi. Kompyuter id'si menyuga sayt orqali (IP) yetadi. */
 #define XC_HOME XC_SITE "xc.html"
+/* Eski launcher menyusi tugmalari. xc_theme dagi GameMenu.res bo'sh (X CLIENT menyusi saytda) - eski launcherda tugmalar
+ * bo'lmay qolardi. Klassik ro'yxat + "Yangi launcher" tugmasi: NextClient "ConnectTo <manzil>" buyrug'i bilan o'yin
+ * 127.0.0.1:XC_BACK_PORT ga ulanmoqchi bo'ladi, launcher shu paketni ushlab o'yinni yangi menyu bilan qayta ochadi (back_thread).
+ * "notmulti": serverda o'ynayotganda ko'rinmaydi. Oddiy rejimda apply_theme_dir bo'sh faylni qaytaradi */
+#define XC_BACK_PORT 27919
+static void classic_menu(void)
+{
+    wchar_t p[MAX_PATH]; path_join(p, g_dir, L"cstrike\\resource\\GameMenu.res");
+    BOOL ru = !strncmp(g_lang, "ru", 2), en = !strncmp(g_lang, "en", 2);
+    const char *rnd = ru ? "\xD0\xA1\xD0\xBB\xD1\x83\xD1\x87\xD0\xB0\xD0\xB9\xD0\xBD\xD1\x8B\xD0\xB9 \xD1\x81\xD0\xB5\xD1\x80\xD0\xB2\xD0\xB5\xD1\x80" : en ? "Random server" : "Tasodifiy server";
+    const char *nw = ru ? "> \xD0\x9D\xD0\xBE\xD0\xB2\xD1\x8B\xD0\xB9 \xD0\xBB\xD0\xB0\xD1\x83\xD0\xBD\xD1\x87\xD0\xB5\xD1\x80 (X CLIENT)" : en ? "> New launcher (X CLIENT)" : "> Yangi launcher (X CLIENT)";
+    char b[1400];
+    int n = _snprintf(b, sizeof(b),
+        "\"GameMenu\"\r\n{\r\n"
+        "\t\"1\" { \"label\" \"#GameUI_GameMenu_ResumeGame\" \"command\" \"ResumeGame\" \"OnlyInGame\" \"1\" }\r\n"
+        "\t\"2\" { \"label\" \"#GameUI_GameMenu_Disconnect\" \"command\" \"Disconnect\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n"
+        "\t\"3\" { \"label\" \"#GameUI_GameMenu_PlayerList\" \"command\" \"OpenPlayerListDialog\" \"OnlyInGame\" \"1\" \"notsingle\" \"1\" }\r\n"
+        "\t\"4\" { \"label\" \"\" \"command\" \"\" \"OnlyInGame\" \"1\" }\r\n"
+        "\t\"5\" { \"label\" \"%s\" \"command\" \"ConnectToRandomServer\" }\r\n"
+        "\t\"6\" { \"label\" \"\" \"command\" \"\" }\r\n"
+        "\t\"7\" { \"label\" \"#GameUI_GameMenu_FindServers\" \"command\" \"OpenServerBrowser\" }\r\n"
+        "\t\"8\" { \"label\" \"#GameUI_GameMenu_NewGame\" \"command\" \"OpenCreateMultiplayerGameDialog\" }\r\n"
+        "\t\"9\" { \"label\" \"#GameUI_GameMenu_Options\" \"command\" \"OpenOptionsDialog\" }\r\n"
+        "\t\"10\" { \"label\" \"%s\" \"command\" \"ConnectTo 127.0.0.1:%d\" \"notmulti\" \"1\" }\r\n"
+        "\t\"11\" { \"label\" \"#GameUI_GameMenu_Quit\" \"command\" \"Quit\" }\r\n"
+        "}\r\n", rnd, nw, XC_BACK_PORT);
+    if (n <= 0 || n >= (int)sizeof(b)) return;
+    long cn = 0; char *cur = read_all(p, &cn);
+    BOOL same = cur && cn == n && !memcmp(cur, b, n); free(cur);
+    if (same) return;
+    mkdirs_for(p); SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL);
+    FILE *f = _wfopen(p, L"wb"); if (f) { fwrite(b, 1, n, f); fclose(f); }
+}
 static void setup_main_menu(void)
 {
     wchar_t home[MAX_PATH], orig[MAX_PATH];
@@ -2093,9 +2127,9 @@ static void setup_main_menu(void)
             if (o) { fwrite(cur, 1, n, o); fclose(o); }
         }
     }
-    if (g_classic) {                                 /* eski NextClient menyusi: bo'sh fayl - NextClient o'z menyusini ko'rsatadi */
+    if (g_classic) {                                 /* eski launcher: bo'sh fayl - NextClient o'z menyusini ko'rsatadi */
         if (!cur || n > 0) { mkdirs_for(home); SetFileAttributesW(home, FILE_ATTRIBUTE_NORMAL); FILE *f = _wfopen(home, L"wb"); if (f) fclose(f); }
-        free(cur); return;
+        free(cur); classic_menu(); return;
     }
     if (g_offline) {
         /* internet yo'q: sayt menyusi ochilmaydi (qora/xato sahifa) - o'yin brauzeri kompyuterdagi oflayn menyuni ochadi.
@@ -3169,6 +3203,39 @@ static DWORD WINAPI fsg_thread(LPVOID arg)
     CloseHandle(proc);
     return 0;
 }
+/* Eski launcher menyusidagi "Yangi launcher" tugmasi (classic_menu): o'yin 127.0.0.1:XC_BACK_PORT ga ulanish paketini yuboradi.
+ * Faqat loopback'da tinglaymiz (Windows faervoli so'ramaydi), oqim recvfrom'da uxlaydi - protsessor sarflanmaydi */
+static volatile LONG g_go_new = 0;
+static DWORD WINAPI back_thread(LPVOID p)
+{
+    SOCKET s = (SOCKET)(ULONG_PTR)p;
+    char b[512];
+    for (;;) {
+        int n = recvfrom(s, b, sizeof(b) - 1, 0, NULL, NULL);
+        if (n == SOCKET_ERROR) { if (WSAGetLastError() == WSAECONNRESET) continue; break; }
+        if (n < 5 || !g_classic) continue;
+        b[n] = 0;
+        if (!strstr(b + 4, "getchallenge") && !strstr(b + 4, "connect")) continue;
+        HWND g = game_window();
+        if (g && !InterlockedExchange(&g_go_new, 1)) PostMessageW(g, WM_CLOSE, 0, 0);
+    }
+    closesocket(s);
+    return 0;
+}
+static void back_listen(void)
+{
+    static BOOL started = FALSE;
+    if (started) return;
+    WSADATA wd; if (WSAStartup(MAKEWORD(2, 2), &wd) != 0) return;
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == INVALID_SOCKET) return;
+    struct sockaddr_in a; memset(&a, 0, sizeof(a));
+    a.sin_family = AF_INET; a.sin_port = htons(XC_BACK_PORT); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(s, (struct sockaddr *)&a, sizeof(a)) != 0) { closesocket(s); return; }
+    HANDLE t = CreateThread(NULL, 0, back_thread, (LPVOID)(ULONG_PTR)s, 0, NULL);
+    if (!t) { closesocket(s); return; }
+    CloseHandle(t); started = TRUE;
+}
 static BOOL run_game(void)
 {
     wchar_t exe[MAX_PATH], cmd[1024];
@@ -3181,6 +3248,7 @@ static BOOL run_game(void)
     fix_override_bg();
     lang_bg();
     setup_main_menu();
+    if (g_classic) back_listen();
     remove_game_links();
     ensure_scheme();
     ensure_launcher_cfg();
@@ -3395,7 +3463,13 @@ static BOOL run_game(void)
             g_demo_cycle = TRUE;
             return TRUE;
         }
-        if (InterlockedExchange(&g_go_classic, 0)) {   /* menyuda "NextClient menyusi": o'yin eski NextClient menyusi bilan qayta ochiladi */
+        if (InterlockedExchange(&g_go_new, 0)) {       /* eski launcherda "Yangi launcher": o'yin X CLIENT menyusi bilan qayta ochiladi */
+            CloseHandle(pi.hProcess);
+            g_classic = FALSE; prob_send("classic_back", 0);
+            g_demo_cycle = TRUE;
+            return TRUE;
+        }
+        if (InterlockedExchange(&g_go_classic, 0)) {   /* menyuda "Eski launcher": o'yin eski launcher menyusi bilan qayta ochiladi */
             CloseHandle(pi.hProcess);
             g_classic = TRUE; prob_send("classic", 0);
             g_demo_cycle = TRUE;
@@ -4062,7 +4136,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmdline, int show)
     CoInitialize(NULL);
     g_t0 = GetTickCount();
     GetModuleFileNameW(NULL, g_self, MAX_PATH);
-    if (cmdline && wcsstr(cmdline, L"--classic")) g_classic = TRUE;   /* "CS 1.6 - NextClient menyu" yorlig'i */
+    if (cmdline && wcsstr(cmdline, L"--classic")) g_classic = TRUE;   /* "CS 1.6 - Eski launcher" yorlig'i */
     if (cmdline && !wcsncmp(cmdline, L"--prefetch ", 11)) {   /* o'yin yopilgach: server fayllarini fonda yuklash (oynasiz) */
         { const wchar_t *a = cmdline + 11; if (*a == L'"') a++; lstrcpynW(g_dir, a, MAX_PATH); size_t l = wcslen(g_dir); if (l && g_dir[l - 1] == L'"') g_dir[l - 1] = 0; }
         HANDLE pm = CreateMutexW(NULL, FALSE, L"Local\\XClientPrefetch");

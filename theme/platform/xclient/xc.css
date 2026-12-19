@@ -1187,3 +1187,20 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* o'yin paytida (menyu yopiq) animatsiyalar to'xtaydi - CEF orqada chizib protsessorni band qilmasin */
 html.xc-play *, html.xc-play *:before, html.xc-play *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; -webkit-transition: none !important; transition: none !important; }
 .bts .lcard .lansv { margin-top: 10px; }
+
+/* "Eski launcher" tugmasi (bosh ekran, chap menyu tagida): 2 qator - nomi + "yengil" izohi */
+.mcl { display: block; position: relative; margin: 18px 0 0 12px; width: 300px; height: 52px; padding: 0 34px 0 58px; border-radius: 12px; cursor: pointer; text-decoration: none;
+  color: #d9e2c8; white-space: nowrap; overflow: hidden;
+  background: -webkit-linear-gradient(left, rgba(76,88,62,0.55), rgba(40,46,34,0.35)); border: 1px solid rgba(150,170,120,0.38); }
+.mcl span { display: block; padding-top: 8px; font-size: 15px; line-height: 19px; font-weight: bold; letter-spacing: .3px; }
+.mcl em { display: block; font-style: normal; font-size: 12px; line-height: 16px; color: #a9b892; }
+.mcl b { position: absolute; left: 10px; top: 9px; width: 34px; height: 34px; line-height: 0; border-radius: 9px; background: rgba(150,170,120,0.18); border: 1px solid rgba(150,170,120,0.35); color: #b9cf8f; text-align: center; }
+.mcl b svg { margin-top: 7px; }
+.mcl i { position: absolute; right: 14px; top: 0; line-height: 50px; font-style: normal; font-size: 22px; color: #9fb27f; }
+.mcl:hover { color: #fff; border-color: rgba(185,207,143,0.75); background: -webkit-linear-gradient(left, rgba(96,112,76,0.70), rgba(48,56,40,0.45)); }
+.mcl:hover em { color: #c9d6b3; }
+.nclp { padding: 4px 2px; }
+.nclt { font-size: 15px; line-height: 1.55; color: #e8e0e4; margin-bottom: 14px; }
+.ncll { list-style: none; margin: 0 0 20px; padding: 0; }
+.ncll li { position: relative; padding: 9px 0 9px 36px; font-size: 14px; line-height: 1.45; color: #d6cfd3; border-top: 1px solid rgba(255,255,255,0.06); }
+.ncll li b { position: absolute; left: 4px; top: 9px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 12px; color: #b9cf8f; background: rgba(150,170,120,0.18); }

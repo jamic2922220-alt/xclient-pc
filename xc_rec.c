@@ -2069,7 +2069,7 @@ static void game_on_connect(int fl)
  * (run_game, g_dplay). Server egalari avtomatik yozdirgan demolar cstrike\ (yoki cstrike_downloads\) da turadi. */
 static wchar_t g_dplay[130] = L"";
 static BOOL g_demo_cycle = FALSE;
-static volatile LONG g_go_classic = 0;     /* menyu: "NextClient menyusi" - yorliq + o'yin eski NextClient menyusi bilan qayta (1.0.224) */
+static volatile LONG g_go_classic = 0;     /* menyu: "Eski launcher" - yorliq + o'yin eski launcher menyusi bilan qayta (1.0.224) */
 static volatile LONG g_game_relaunch = 0;   /* menyu: "o'yinni qayta ochish" (ekran o'lchami darhol kuchga kirsin) */
 /* server yozdirgan demolar nomida probel, qavs, nuqta, kirill harflari bo'ladi - faqat yo'l belgilarini taqiqlaymiz (UTF-8) */
 static BOOL dem_name_ok(const char *s)

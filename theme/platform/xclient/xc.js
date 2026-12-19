@@ -188,7 +188,6 @@ function load() {
  * (menyu o'yin kadrlari bilan bir oqimda). Avval o'yinchi o'lganda / 10 daqiqada bir yozilardi - kuchsiz kompyuterlarda baribir
  * 1.7 s gacha qotish ([api:save] hisobotlari). Endi o'yin paytida diskka umuman yozilmaydi: mahalliy va saytga - menyu ochilganda / serverdan chiqqanda */
 var P_TM = 0, P_SITE = false, GEO_DIRTY = false;
-var CL_ASK = false;                                 // "NextClient menyusi" tugmasi: birinchi bosishda tasdiq so'raladi
 function persistNow(local) {
   clearTimeout(P_TM); P_TM = 0;
   try { localStorage.setItem('xclient', JSON.stringify(DB)); } catch (e) {}
@@ -485,6 +484,7 @@ function loadOpts() {
     if (typeof OPTS.shots === 'object') OPTS.shots = 0;   // eski server: F11 ro'yxati 'shots' (galereya belgisi) ga tushgan edi
     if (r.o.f11) OPTS.f11 = r.o.f11;
     if (r.o.ver && !qparam('v')) { VERSION = r.o.ver; renderBar(); }
+    clBtn();
     if (r.o.lver) { LVER = r.o.lver; updCard(); }
     if (r.o.age != null) setTimeout(function () { launchCheck(r.o.age); }, 3500);
     if (r.o.cachemb != null && !qparam('c')) CACHE_MB = r.o.cachemb;
@@ -2191,6 +2191,7 @@ function quick() { var b = bestServer(); if (b) connect(b.ip); else toast(T('no_
 
 /* ============================================================ bosh ekran */
 function pbar(s) { var p = s.max ? Math.min(100, Math.round(s.pl * 100 / s.max)) : 0; return '<span class="pbar"><i style="width:' + p + '%"></i></span>'; }
+function clBtn() { var b = $('miClassic'); if (b) b.style.display = PCID && !LITE && verGE(VERSION, '1.0.224') ? '' : 'none'; }   // "Eski launcher" tugmasi (launcher 1.0.224+)
 function renderHome() {
   var b = CONNECTED ? srv(CONNECTED) : bestServer();
   // turnir kartasi
@@ -2228,6 +2229,7 @@ function renderHome() {
   $('frList').innerHTML = fr || '<div class="empty">' + (ME ? esc(T('no_fr')) : '<a data-act="login">' + esc(T('no_fr_login')) + '</a>') + '</div>';
   $('acct').style.display = ME || acxHidden() ? 'none' : ''; var xp = $('xpromo'); if (xp) xp.style.display = DB.pxx && now() - DB.pxx < 3 * 864e5 ? 'none' : ''; $('frCard').style.display = ME ? '' : 'none';
   var mc = $('mobCard'); if (mc) mc.style.display = ME && !LITE && !(DB.mobx && now() - DB.mobx < 14 * 864e5) ? '' : 'none';
+  clBtn();
   var tc = $('tgCard'); if (tc) {   // Telegram bot: ulanmaganlarga - doim (yopsa 14 kun), ulanganlarga - "botni ochish" (yopsa 60 kun)
     var tl = !!(ME && ME.tglinked), tx = DB.tgx && now() - DB.tgx < (tl ? 60 : 14) * 864e5;
     tc.style.display = ME && !LITE && !tx ? '' : 'none';
@@ -3975,7 +3977,6 @@ var PANES = {
         (resAr(OPTS.res) === '43' && best43() !== OPTS.res ? ' <a class="btn" data-act="res43" style="margin-left:6px">' + esc(T('v_small43').replace('{r}', best43().replace('x', '\u00d7'))) + '</a><div class="mut small" style="margin-top:6px">' + esc(T('v_small43h')) + '</div>' : '') + '</div>' : '') +
       '<div class="fr"><div class="lb">' + esc(T('v_mode')) + '</div><div class="ct2 seg">' + vseg('win', String(winEff()), [['0', 'v_m_full'], ['1', 'v_m_win'], ['2', 'v_m_bl']]) + '</div></div>' +
       '<div class="mut small" style="margin:-4px 0 10px">' + esc(T(winEff() === 2 ? 'v_m_blh' : winEff() === 0 ? 'v_m_fullh' : 'v_m_winh')) + '</div>' +
-      (PCID && verGE(VERSION, '1.0.224') ? '<div class="chk" style="margin:4px 0 10px">' + esc(T('v_cl_t')) + ' <a class="btn' + (CL_ASK ? ' red' : '') + '" data-act="classic" style="margin-left:6px">' + esc(T(CL_ASK ? 'v_cl_ok' : 'v_cl')) + '</a></div>' : '') +   // eski NextClient menyusi (launcher 1.0.224+)
       tg('vsync', 'v_vsync') + tg('hdm', 'v_hdm', 'v_rs') + tg('addons', 'v_addons', 'v_rs') + votg('stretch', 'v_stretch', 'v_rs') + tg('hor', 'v_hor') +
       tg('detail', 'v_detail') + votg('ontop', 'v_ontop') + votg('flash', 'v_flash') + '</div>';
   },
@@ -4831,7 +4832,13 @@ function act(a) {
   if (a === 'settings') return openSettings();
   if (a === 'quit') { if (GMUTE) { cmd('volume ' + gameVol()); GMUTE = false; } return cmd('quit'); }   // jim holat config.cfg ga saqlanib qolmasin
   if (a === 'resume') { closeModal(); return cmd('cancelselect'); }
-  if (a === 'classic') { if (!CL_ASK) { CL_ASK = true; return showSetTab('video'); } CL_ASK = false; vidCmd('classic', '', null, true); toast(T('v_cl_w'), 9000); return; }   // 2-bosishda: o'yin eski NextClient menyusi bilan qayta ochiladi
+  if (a === 'classic') {   // eski launcher: nima ekanini tushuntiruvchi oyna + tasdiq
+    var cf = '';
+    for (var ci = 1; ci <= 4; ci++) cf += '<li><b>' + (ci === 4 ? '&#9679;' : '&#10003;') + '</b><span>' + esc(T('v_cl_f' + ci)) + '</span></li>';
+    openSide('ncl', T('v_cl'), '<div class="nclp"><div class="nclt">' + esc(T('v_cl_t')) + '</div><ul class="ncll">' + cf + '</ul><a class="btn red" data-act="classicgo">' + esc(T('v_cl_ok')) + '</a></div>');
+    return;
+  }
+  if (a === 'classicgo') { closeModal(); vidCmd('classic', '', null, true); toast(T('v_cl_w'), 9000); return; }   // o'yin eski launcher menyusi bilan qayta ochiladi
   if (a === 'relaunch') { VID_DIRTY = false; vidCmd('relaunch', '', null, true); toast(T('v_rl_w'), 9000); return; }
   if (a === 'dmres') { demoPanelResume(); return cmd('cancelselect'); }
   if (a === 'dmback' || a === 'dmfwd') { var tg0 = dcNow() + (a === 'dmfwd' ? 10 : -10); demoPanelResume(); cmd('cancelselect'); setTimeout(function () { demoSeek(tg0); }, 150); return; }
