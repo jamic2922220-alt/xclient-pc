@@ -999,3 +999,27 @@ html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr
 /* bosh sahifa: 1-o'rin (oltin) belgisida raqam qora - oq raqam sariq fonda ko'rinmasdi */
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-rank.r1{color:#1f1300!important;text-shadow:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-rank.r2{color:#0f172a!important;text-shadow:none!important}
+
+/* Xizmatlar jadvali (TOP/BOOST/VIP/Tanlangan): oynali belgilar, yaltiroq nur, shisha qatorlar (2026-12) */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-pc{-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.25),0 10px 28px -20px var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .btr-prices .btr-pc{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px -18px var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ic{position:relative!important;overflow:hidden!important;isolation:isolate;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--s) 55%,#fff) 0%,var(--s) 48%,var(--s2) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 4px color-mix(in srgb,var(--s) 60%,#000),0 0 0 3px color-mix(in srgb,var(--s) 16%,transparent),0 8px 20px -6px var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ic::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:48%;border-radius:10px 10px 50% 50%/10px 10px 35% 35%;
+ background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.05));pointer-events:none;z-index:-1}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ic::after{content:"";position:absolute;top:-25%;bottom:-25%;left:-90%;width:55%;transform:skewX(-22deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);pointer-events:none;animation:btSvcShine 3.4s ease-in-out infinite}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-pc:nth-of-type(3) .btr-ic::after{animation-delay:.5s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-pc:nth-of-type(4) .btr-ic::after{animation-delay:1s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-pc:nth-of-type(5) .btr-ic::after{animation-delay:1.5s}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ic svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+/* Buyurtma tugmasi: shisha yaltirog'i va o'tib turadigan nur */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-order{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.12),0 8px 18px -8px var(--s)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-order::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-order::after{display:block!important;content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;transform:skewX(-20deg);
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);pointer-events:none;animation:btSvcShine 4s ease-in-out infinite;animation-delay:1.2s}
+/* "joy bo'sh" belgisi ham shishadek */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ok{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px -4px #22c55e!important}
+@media (prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-ic::after,html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-prices .btr-order::after{animation:none;display:none!important}}
