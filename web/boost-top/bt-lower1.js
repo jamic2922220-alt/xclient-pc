@@ -859,3 +859,30 @@
   new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* TOP-3: o'yinchilar sonini kartaga yozish (data-on, --pct, --rel) - CSS katta raqam/ustun uchun (2026-12) */
+(function () {
+  'use strict';
+  var T = { uz: "o'yinchi onlayn", ru: 'игроков онлайн', en: 'players online' };
+  function lang() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] ? l : 'ru'; }
+  function run() {
+    var g = document.querySelector('.btx-podium-grid'); if (!g) return;
+    var pods = g.querySelectorAll('.btx-pod'), d = [], top = 1, i;
+    for (i = 0; i < pods.length; i++) {
+      var s = pods[i].querySelector('.btx-pod-load strong'), m = s && s.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+      d.push(m ? [+m[1], +m[2]] : null); if (m && +m[1] > top) top = +m[1];
+    }
+    for (i = 0; i < pods.length; i++) {
+      if (!d[i]) continue;
+      var ld = pods[i].querySelector('.btx-pod-load'), on = String(d[i][0]), lb = T[lang()];
+      if (ld.getAttribute('data-on') !== on || ld.getAttribute('data-lbl') !== lb) { ld.setAttribute('data-on', on); ld.setAttribute('data-lbl', lb); ld.setAttribute('data-mx', '/' + d[i][1]); }
+      var pct = (d[i][1] ? Math.min(100, d[i][0] / d[i][1] * 100) : 0).toFixed(1), rel = (d[i][0] / top).toFixed(3);
+      if (pods[i].style.getPropertyValue('--pct') !== pct) pods[i].style.setProperty('--pct', pct);
+      if (pods[i].style.getPropertyValue('--rel') !== rel) pods[i].style.setProperty('--rel', rel);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  var t = 0;
+  new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; run(); }, 120); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
