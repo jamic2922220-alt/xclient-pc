@@ -1063,3 +1063,18 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .btp-ov .btp .btp-ft .btp-save:
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btp-ov .btp .btp-ft .btp-reset{background:var(--p-bg)!important;color:var(--p-text)!important;border-color:var(--p-line)!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .btp-ov .btp .btp-ft .btp-save.ok{background:#16a34a!important}
 @media (prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-palette .bt-pal-cur::after,html body .btp-ov .btp .btp-ft .btp-save::after{animation:none!important}}
+
+/* Bosh sahifa tepasi: Aurora (V3) */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top{background:var(--boost-surface-soft)!important;position:relative;overflow:hidden;isolation:isolate}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top::before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 0deg at 60% 50%,color-mix(in srgb,var(--boost-accent) 45%,transparent),transparent 25%,color-mix(in srgb,#7c3aed 35%,transparent) 40%,transparent 60%,color-mix(in srgb,#06b6d4 35%,transparent) 75%,transparent);filter:blur(60px);animation:bhSpin 24s linear infinite}
+@keyframes bhSpin{to{transform:rotate(360deg)}}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .bt-hero h1 em{background:linear-gradient(90deg,var(--boost-accent),#ec4899,#7c3aed,var(--boost-accent));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:bhFlow 6s linear infinite}
+@keyframes bhFlow{to{background-position:300% 0}}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .bt-kpi{border-radius:20px!important;border:0!important;background:var(--boost-surface)!important;box-shadow:0 12px 30px -16px rgba(10,14,24,.3)!important;position:relative}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .bt-kpi::before{content:"";position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--boost-accent),#ec4899)}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .btl-about{border-radius:24px!important;border:0!important;background:var(--boost-surface)!important;box-shadow:0 20px 50px -24px rgba(10,14,24,.35)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .btl-ab-ic{background:linear-gradient(135deg,var(--boost-accent),#ec4899)!important;border-radius:12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .btl-ab-b1{background:linear-gradient(90deg,var(--boost-accent),#ec4899)!important;border-radius:999px!important;border:0!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .btl-ab-b2{border-radius:999px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .bt-search button{background:linear-gradient(90deg,var(--boost-accent),#ec4899)!important}
+@media (prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top::before,html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-top .bt-hero h1 em{animation:none!important}}
