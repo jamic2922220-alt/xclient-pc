@@ -981,3 +981,21 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts
  font:800 11px/1 'IBM Plex Mono',monospace;color:var(--tx);background:color-mix(in srgb,var(--boost-surface,#fff) 85%,transparent);border:1px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:5px;padding:2px 4px;white-space:nowrap;pointer-events:none}
 html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .boost-listing-section.bts .bts-card .bts-spark i.bt-mx::after,html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .boost-listing-section.bts .bts-card .bts-spark i:last-of-type:not(.n)::after{background:rgba(10,14,24,.85)}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card .bts-cap{font-weight:700!important;color:var(--mu)!important;opacity:1!important;margin-top:4px!important;padding:0 6px}
+
+/* statistika grafigi: sichqoncha oynasi (tooltip) - fon to'q, yozuv oq (bt-redesign faqat eski klass nomiga fon bergan edi) (2026-12) */
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-stats body .btr-chartcard .highcharts-tooltip .highcharts-label-box,
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-stats body .btr-chartcard .highcharts-tooltip>path:not(.highcharts-shadow *){fill:#111827!important;fill-opacity:.94!important;stroke:var(--boost-accent,#2563eb)!important;stroke-width:1px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html).btr-stats body .btr-chartcard .highcharts-tooltip text,html:is(#l1,html):is(#l2,html):is(#l3,html).btr-stats body .btr-chartcard .highcharts-tooltip tspan{fill:#fff!important}
+/* statistika grafigi, tungi rejim: KUN/HAFTA/OY tugmalari va Dan/Gacha sanalari o'qiladigan bo'lsin */
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-selector-buttons .highcharts-button rect,
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-input rect{fill:rgba(255,255,255,.08)!important;stroke:rgba(255,255,255,.18)!important;stroke-width:1px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-selector-buttons .highcharts-button text,
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-input text{fill:#e5e7eb!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-selector-buttons .highcharts-button-pressed rect{fill:var(--boost-accent,#2563eb)!important;stroke:var(--boost-accent,#2563eb)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-selector-buttons .highcharts-button-pressed text{fill:var(--bt-on-accent,#fff)!important;font-weight:700}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-range-selector-buttons>text,
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].btr-stats body .btr-chartcard .highcharts-input-group>g>text{fill:#9ca3af!important}
+
+/* bosh sahifa: 1-o'rin (oltin) belgisida raqam qora - oq raqam sariq fonda ko'rinmasdi */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-rank.r1{color:#1f1300!important;text-shadow:none!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-rank.r2{color:#0f172a!important;text-shadow:none!important}
