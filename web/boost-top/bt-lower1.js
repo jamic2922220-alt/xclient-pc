@@ -1,5 +1,5 @@
 /* PERF: saytni yengillashtirish.
-   1) Globus kadrlari 30 fps, soat (millisekund) 10 fps - avval 60 fps edi.
+   1) Globus kadrlari 20 fps, soat (millisekund) 10 fps - avval 60 fps edi.
    2) Cheksiz bezak animatsiyalari (porlash, pulsatsiya, aylanish) 2.5 s dan keyin to'xtatiladi -
       ular har kadrda butun sahifani qayta chizdirib, protsessorni 50-70% band qilardi.
       Faqat yugurik qator (btlMarq) va jonli nuqta (btxPulse) qoladi. */
@@ -11,7 +11,7 @@
     var k = K.get(cb);
     if (k === undefined) {
       var s = ''; try { s = Function.prototype.toString.call(cb); } catch (e) {}
-      k = /getMilliseconds/.test(s) ? 100 : (/draw\(now\)/.test(s) && /lastFocus|st\.visible/.test(s)) ? 33 : 0;
+      k = /getMilliseconds/.test(s) ? 100 : (/draw\(now\)/.test(s) && /lastFocus|st\.visible/.test(s)) ? 50 : 0;
       try { K.set(cb, k); } catch (e) {}
     }
     return k;
@@ -1039,7 +1039,42 @@
     c.style.cssText = st; p.style.cssText = st;
     document.body.appendChild(p); document.body.appendChild(c);
     var x = c.getContext('2d'), px = p.getContext('2d');
-    var W, H, COL = 4, cols, h, MAX, flakes = [], N, dirty = true, last = 0, raf = 0;
+    var W, H, COL = 4, cols, h, MAX, flakes = [], N, dirty = true, last = 0, raf = 0, SC = 0.75, lastP = 0;
+    /* qor parchalari oldindan rasmga chiziladi (sprite): kichiklari yumshoq dumaloq, kattalari 6 qirrali kristall.
+       Kunduzgi rejimda havorang-kulrang chegara bilan - oq fonda ham ko'rinadi. */
+    var LIGHT = null, SPR = [];
+    function isLight() {
+      var t = document.documentElement.getAttribute('data-theme');
+      if (t) return t !== 'dark';
+      try { return !matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+    }
+    function sprites() {
+      var L = isLight(); if (L === LIGHT && SPR.length) return; LIGHT = L; SPR = [];
+      var Z = 64, k;
+      /* 0: yumshoq dumaloq */
+      var d = document.createElement('canvas'); d.width = d.height = Z; k = d.getContext('2d');
+      var g = k.createRadialGradient(32, 32, 0, 32, 32, 30);
+      if (L) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(225,236,250,1)'); g.addColorStop(0.62, 'rgba(110,150,210,1)'); g.addColorStop(0.85, 'rgba(110,150,210,.55)'); g.addColorStop(1, 'rgba(110,150,210,0)'); }
+      else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.6, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+      k.fillStyle = g; k.beginPath(); k.arc(32, 32, 30, 0, 6.2832); k.fill(); SPR.push(d);
+      /* 1-2: kristallar */
+      for (var v = 0; v < 2; v++) {
+        var e = document.createElement('canvas'); e.width = e.height = Z; k = e.getContext('2d'); k.translate(32, 32); k.lineCap = 'round';
+        function arms(col, w) {
+          k.strokeStyle = col; k.lineWidth = w;
+          for (var i = 0; i < 6; i++) { k.save(); k.rotate(i * Math.PI / 3); k.beginPath();
+            k.moveTo(0, 0); k.lineTo(0, -27);
+            k.moveTo(0, -12); k.lineTo(-7, -19); k.moveTo(0, -12); k.lineTo(7, -19);
+            if (v) { k.moveTo(0, -20); k.lineTo(-5, -25); k.moveTo(0, -20); k.lineTo(5, -25); }
+            k.stroke(); k.restore(); }
+        }
+        if (L) arms('rgba(90,130,190,.95)', 8);
+        else arms('rgba(160,200,255,.35)', 9);
+        arms('#ffffff', 4.2);
+        k.fillStyle = '#fff'; k.beginPath(); k.arc(0, 0, 4.5, 0, 6.2832); k.fill();
+        SPR.push(e);
+      }
+    }
     /* yozuv va bloklar ustidagi qor: element -> qatorlar uyumi (viewport koordinatada) */
     var LSEL = '.tm-headerbar,.bt-kpi,.btl-about,.bt-search,#btxPodium .btx-pod,.boost-page-head,#all_servers tbody tr,.uk-panel,.btx-btn-primary,.boost-side-item';
     var TSEL = 'h1,h2,h3,.bt-kpi b,.boost-logo-top';
@@ -1055,7 +1090,7 @@
       function add(el, i, r, off) {
         var y = r.top + (off || 0);
         if (r.width < 30 || r.bottom < 0 || y > H || y < 8) return;
-        ledges.push({ x: r.left, y: y, w: r.width, h: pileFor(el, i, r.width), m: off ? 5 : 7 });
+        ledges.push({ x: r.left, y: y, w: r.width, h: pileFor(el, i, r.width), m: off ? 5 : 7, f: !!(el.closest && el.closest('.boost-sticky-header')) });
       }
       document.querySelectorAll(LSEL).forEach(function (el) { add(el, 0, el.getBoundingClientRect()); });
       document.querySelectorAll(TSEL).forEach(function (el) {
@@ -1072,7 +1107,7 @@
       var a = L.h, i = Math.max(0, Math.min(a.length - 1, Math.round((f.x - L.x) / LC)));
       var edge = Math.min(i, a.length - 1 - i), cap = Math.min(L.m, 1.5 + edge * 0.9);
       if (a[i] >= cap) return false;
-      var v = f.r * 0.9;
+      var v = f.r * 0.6;
       for (var d = -4; d <= 4; d++) {
         var j = i + d; if (j < 0 || j >= a.length) continue;
         var e2 = Math.min(j, a.length - 1 - j), c2 = Math.min(L.m, 1.5 + e2 * 0.9);
@@ -1081,22 +1116,24 @@
       return true;
     }
     function nf(any) {
-      var r = Math.random() * 2.2 + 0.8;
-      var y0 = any ? Math.random() * H : -6; return { x: Math.random() * W, y: y0, py: y0, k: Math.random(), r: r, vy: 0.5 + r * 0.38, ph: Math.random() * 6.28, sw: 0.3 + Math.random() * 0.7 };
+      var r = Math.random() < 0.3 ? 3.2 + Math.random() * 2.6 : 1.3 + Math.random() * 1.9;
+      var y0 = any ? Math.random() * H : -10; return { x: Math.random() * W, y: y0, py: y0, k: Math.random(), r: r, vy: 0.45 + r * 0.22, ph: Math.random() * 6.28, sw: 0.3 + Math.random() * 0.7, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.03, s: Math.floor(Math.random() * 3) };
     }
     function size() {
       W = innerWidth; H = innerHeight;
-      c.width = p.width = W; c.height = p.height = H;
+      /* parchalar qatlami yarim o'lchamda chiziladi (4 marta kam piksel), uyum - to'liq */
+      c.width = Math.ceil(W * SC); c.height = Math.ceil(H * SC); p.width = W; p.height = H;
+      x.setTransform(SC, 0, 0, SC, 0, 0);
       var old = h; cols = Math.ceil(W / COL) + 1; h = new Float32Array(cols);
       if (old) for (var i = 0; i < cols && i < old.length; i++) h[i] = old[i];
-      MAX = W < 700 ? 34 : 52; N = W < 700 ? 40 : 80; dirty = true;
+      MAX = W < 700 ? 34 : 52; N = W < 700 ? 35 : 65; dirty = true;
       while (flakes.length < N) flakes.push(nf(true));
       flakes.length = N;
     }
     function land(f) {
       var i = Math.max(0, Math.min(cols - 1, Math.round(f.x / COL)));
       if (h[i] >= MAX) return;
-      var a = f.r * 0.9;
+      var a = f.r * 0.6;
       h[i] += a; if (i > 0) h[i - 1] += a * 0.5; if (i < cols - 1) h[i + 1] += a * 0.5;
       /* uyum sirpanadi: qo'shni ustundan 2 px dan baland bo'lsa, ortiqchasi yonga o'tadi */
       for (var k = 0; k < 3; k++) for (var j = 1; j < cols; j++) {
@@ -1107,7 +1144,7 @@
     }
     function drawPile() {
       px.clearRect(0, 0, W, H);
-      px.fillStyle = 'rgba(255,255,255,.96)'; px.shadowColor = 'rgba(120,160,220,.6)'; px.shadowBlur = 3; px.shadowOffsetY = 1;
+      px.fillStyle = 'rgba(255,255,255,.97)'; px.strokeStyle = LIGHT ? 'rgba(95,135,195,.95)' : 'rgba(150,185,235,.8)'; px.lineWidth = LIGHT ? 1.4 : 1;
       px.beginPath();
       for (var q = 0; q < ledges.length; q++) {
         var L = ledges[q], a = L.h, any = false;
@@ -1117,25 +1154,37 @@
         for (var z2 = 0; z2 < a.length; z2++) px.lineTo(L.x + z2 * LC, L.y - a[z2]);
         px.lineTo(L.x + L.w, L.y); px.closePath();
       }
-      px.fill(); px.shadowBlur = 0; px.shadowOffsetY = 0;
+      px.fill();
+      /* chegara faqat qorning ustki qirrasi bo'ylab (pastki chiziq chizilmaydi) */
+      px.beginPath();
+      for (var q2 = 0; q2 < ledges.length; q2++) {
+        var L2 = ledges[q2], b2 = L2.h, on = false;
+        for (var z3 = 0; z3 < b2.length; z3++) {
+          if (b2[z3] > 0.6) { var X = L2.x + z3 * LC, Y = L2.y - b2[z3]; if (on) px.lineTo(X, Y); else { px.moveTo(X, L2.y); px.lineTo(X, Y); on = true; } }
+          else if (on) { px.lineTo(L2.x + z3 * LC, L2.y); on = false; }
+        }
+      }
+      px.stroke();
       var top = 0; for (var i = 0; i < cols; i++) if (h[i] > top) top = h[i];
       if (top < 0.5) return;
       px.beginPath(); px.moveTo(0, H);
       for (var j = 0; j < cols; j++) px.lineTo(j * COL, H - h[j]);
       px.lineTo(W, H); px.closePath();
       var g = px.createLinearGradient(0, H - top, 0, H);
-      g.addColorStop(0, 'rgba(255,255,255,.97)'); g.addColorStop(1, 'rgba(226,236,250,.95)');
-      px.fillStyle = g; px.shadowColor = 'rgba(148,180,230,.55)'; px.shadowBlur = 6; px.fill();
-      px.shadowBlur = 0; px.strokeStyle = 'rgba(180,205,240,.9)'; px.lineWidth = 1; px.stroke();
+      g.addColorStop(0, 'rgba(255,255,255,.98)'); g.addColorStop(1, LIGHT ? 'rgba(200,218,242,.98)' : 'rgba(226,236,250,.95)');
+      px.fillStyle = g; px.fill();
+      px.strokeStyle = LIGHT ? 'rgba(95,135,195,.95)' : 'rgba(180,205,240,.9)'; px.lineWidth = LIGHT ? 1.6 : 1; px.stroke();
     }
     function frame(t) {
       raf = requestAnimationFrame(frame);
-      if (document.hidden || t - last < 32) return;
+      if (document.hidden || t - last < 40) return;
       var dt = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;
-      if (scrollY !== lastSY || t - lastR > 1500) { lastSY = scrollY; lastR = t; refresh(); }
-      x.clearRect(0, 0, W, H);
-      x.fillStyle = 'rgba(255,255,255,.92)'; x.strokeStyle = 'rgba(120,150,200,.35)'; x.lineWidth = 0.6;
-      x.beginPath();
+      var sc = scrollY !== lastSY;
+      /* aylantirishda har kadrda o'lchamaymiz: qatlamlarni siljitamiz, 300 ms da bir marta aniq o'lchaymiz */
+      if (sc) { var dy = scrollY - lastSY; lastSY = scrollY; for (var q0 = 0; q0 < ledges.length; q0++) if (!ledges[q0].f) ledges[q0].y -= dy; dirty = true; }
+      if (t - lastR > (sc ? 300 : 1500)) { lastR = t; refresh(); }
+      if (t - lastR < 50) sprites();
+      x.setTransform(SC, 0, 0, SC, 0, 0); x.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.ph += 0.02 * dt; f.y += f.vy * dt; f.x += Math.sin(f.ph) * f.sw * dt;
@@ -1151,12 +1200,16 @@
         }
         f.py = f.y;
         if (hit) { flakes[i] = nf(false); continue; }
-        x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.2832);
+        var D = f.r * (LIGHT ? 3.2 : 2.6);
+        if (f.r < 3) { x.setTransform(SC, 0, 0, SC, 0, 0); x.drawImage(SPR[0], f.x - D / 2, f.y - D / 2, D, D); }
+        else { f.a += f.va * dt; var cs = Math.cos(f.a) * SC, sn = Math.sin(f.a) * SC; D = f.r * 3.4;
+          x.setTransform(cs, sn, -sn, cs, f.x * SC, f.y * SC); x.drawImage(SPR[1 + (f.s % 2)], -D / 2, -D / 2, D, D); }
       }
-      x.fill(); x.stroke();
-      if (dirty) { dirty = false; drawPile(); }
+      x.setTransform(SC, 0, 0, SC, 0, 0);
+      /* uyum kamdan-kam qayta chiziladi: aylantirilganda darhol, aks holda 0.5 s da bir marta */
+      if (dirty && (sc || t - lastP > 500)) { dirty = false; lastP = t; drawPile(); }
     }
-    size(); addEventListener('resize', size);
+    sprites(); size(); addEventListener('resize', size);
     raf = requestAnimationFrame(frame);
     run = function () { cancelAnimationFrame(raf); removeEventListener('resize', size); c.remove(); p.remove(); };
   }
