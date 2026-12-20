@@ -1,3 +1,51 @@
+/* PERF: saytni yengillashtirish.
+   1) Globus kadrlari 30 fps, soat (millisekund) 10 fps - avval 60 fps edi.
+   2) Cheksiz bezak animatsiyalari (porlash, pulsatsiya, aylanish) 2.5 s dan keyin to'xtatiladi -
+      ular har kadrda butun sahifani qayta chizdirib, protsessorni 50-70% band qilardi.
+      Faqat yugurik qator (btlMarq) va jonli nuqta (btxPulse) qoladi. */
+(function () {
+  var R = window.requestAnimationFrame, C = window.cancelAnimationFrame;
+  if (!R || R.__btp) return;
+  var K = new WeakMap(), L = new WeakMap(), ids = {}, seq = 0;
+  function gap(cb) {
+    var k = K.get(cb);
+    if (k === undefined) {
+      var s = ''; try { s = Function.prototype.toString.call(cb); } catch (e) {}
+      k = /getMilliseconds/.test(s) ? 100 : (/draw\(now\)/.test(s) && /lastFocus|st\.visible/.test(s)) ? 33 : 0;
+      try { K.set(cb, k); } catch (e) {}
+    }
+    return k;
+  }
+  var raf = function (cb) {
+    var k = typeof cb === 'function' ? gap(cb) : 0;
+    if (!k) return R.call(window, cb);
+    var id = 'p' + (++seq);
+    var g = function (t) {
+      if (t - (L.get(cb) || 0) < k - 2) { ids[id] = R.call(window, g); return; }
+      delete ids[id]; L.set(cb, t); cb(t);
+    };
+    ids[id] = R.call(window, g);
+    return id;
+  };
+  raf.__btp = 1;
+  window.requestAnimationFrame = raf;
+  window.cancelAnimationFrame = function (id) {
+    if (typeof id === 'string' && id.charAt(0) === 'p') { if (ids[id]) C.call(window, ids[id]); delete ids[id]; return; }
+    return C.call(window, id);
+  };
+  var KEEP = { btlMarq: 1, btxPulse: 1 };
+  function sweep() {
+    if (!document.getAnimations || document.hidden) return;
+    var a = document.getAnimations();
+    for (var i = 0; i < a.length; i++) {
+      try {
+        var n = a[i].animationName;
+        if (n && !KEEP[n] && a[i].effect && a[i].effect.getTiming().iterations === Infinity) a[i].cancel();
+      } catch (e) {}
+    }
+  }
+  setTimeout(function () { sweep(); setInterval(sweep, 3000); }, 2500);
+})();
 /* bt-lower1.js — bosh sahifadagi serverlar jadvalini o'yinchilar soni bo'yicha (ko'pdan kamga) tartiblaydi. */
 (function () {
   if (!/^\/(index\.php)?$/.test(location.pathname)) return;
