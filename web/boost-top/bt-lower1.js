@@ -833,3 +833,29 @@
   new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* Palitra: "Saqlash" tugmasi. Sozlamalar baribir darhol saqlanadi (bt_pal); tugma tasdiqlab oynani yopadi (2026-12) */
+(function () {
+  'use strict';
+  var T = { uz: ['Saqlash', 'Saqlandi'], ru: ['Сохранить', 'Сохранено'], en: ['Save', 'Saved'] };
+  function lang() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] ? l : 'ru'; }
+  var CK = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function run() {
+    var ft = document.querySelector('.btp-ft');
+    if (!ft || ft.querySelector('.btp-save')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btp-save';
+    b.innerHTML = CK + '<span>' + T[lang()][0] + '</span>';
+    b.addEventListener('click', function () {
+      b.classList.add('ok'); b.querySelector('span').textContent = T[lang()][1];
+      setTimeout(function () {
+        var x = document.querySelector('.btp-x'); if (x) x.click();
+        b.classList.remove('ok'); b.querySelector('span').textContent = T[lang()][0];
+      }, 700);
+    });
+    ft.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
