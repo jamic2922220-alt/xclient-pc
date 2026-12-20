@@ -816,3 +816,20 @@
   new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* 24 soatlik grafik: kunning cho'qqisi ustunida son (CSS bt-mx) (2026-12) */
+(function () {
+  'use strict';
+  function run() {
+    var sp = document.querySelectorAll('.bts-spark:not([data-btmx])');
+    for (var i = 0; i < sp.length; i++) {
+      var bars = sp[i].querySelectorAll('i'), mx = null, mv = -1;
+      sp[i].setAttribute('data-btmx', '1');
+      for (var k = 0; k < bars.length; k++) { var v = parseInt(bars[k].getAttribute('data-v'), 10); if (v > mv) { mv = v; mx = bars[k]; } }
+      if (mx && mv > 0) { mx.className += ' bt-mx'; }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { run(); break; } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
