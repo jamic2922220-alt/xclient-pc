@@ -891,7 +891,7 @@
 (function () {
   'use strict';
   if (!window.fetch) return;
-  var T = { uz: ['Hozir', "Cho'qqi", "O'rtacha", '24 soat'], ru: ['Сейчас', 'Пик', 'Среднее', '24 часа'], en: ['Now', 'Peak', 'Average', '24 h'] };
+  var T = { uz: ['Hozir', "Cho'qqi", "O'rtacha", '24 soat', '-24s', '-12s', 'hozir'], ru: ['Сейчас', 'Пик', 'Среднее', '24 часа', '-24ч', '-12ч', 'сейчас'], en: ['Now', 'Peak', 'Average', '24 h', '-24h', '-12h', 'now'] };
   function L() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] || T.ru; }
   var mem = {}, q = [], busy = 0, TTL = 300000;
   function key(a) { return 'btst:' + a; }
@@ -933,14 +933,25 @@
       '<path class="a" d="' + area + '"/><path class="l" d="' + d + '" vector-effect="non-scaling-stroke"/>' +
       (last ? '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4"/>' : '') + '</svg>';
   }
+  function bars(h) {
+    var top = 1, mi = -1, li = -1, i, o = '';
+    for (i = 0; i < h.length; i++) if (h[i] != null) { li = i; if (mi < 0 || h[i] > h[mi]) mi = i; }
+    if (mi >= 0) top = Math.max(1, h[mi]);
+    for (i = 0; i < h.length; i++) {
+      if (h[i] == null) { o += '<i class="n"></i>'; continue; }
+      var c = (i === mi ? ' mx' + (li - mi > 3 ? ' lb' : '') : '') + (i === li ? ' ls lb' : '');
+      o += '<i class="' + c.trim() + '" style="height:' + Math.max(4, Math.round(h[i] / top * 100)) + '%" data-v="' + h[i] + '"></i>';
+    }
+    return o;
+  }
   function render(td, d) {
     var t = L(), h = (d.hist || []).slice(-24), v = h.filter(function (x) { return x != null; });
     var avg = v.length ? Math.round(v.reduce(function (s, x) { return s + x; }, 0) / v.length) : '–';
     var peak = d.peak != null ? d.peak : (v.length ? Math.max.apply(null, v) : '–');
     td.setAttribute('data-ok', '1');
-    td.innerHTML = '<div class="bt-st-c"><span class="k">' + t[3] + '</span>' + svg(h, d.max) + '</div>' +
-      '<div class="bt-st-n"><span><em><b>' + d.players + '</b><i>/' + d.max + '</i></em><small>' + t[0] + '</small></span>' +
-      '<span><em><b>' + peak + '</b></em><small>' + t[1] + '</small></span><span><em><b>' + avg + '</b></em><small>' + t[2] + '</small></span></div>';
+    td.innerHTML = '<div class="bt-st-n"><span><em><b>' + d.players + '</b><i>/' + d.max + '</i></em><small>' + t[0] + '</small></span>' +
+      '<span class="r"><small>' + t[1] + '</small><b>' + peak + '</b></span><span class="r"><small>' + t[2] + '</small><b>' + avg + '</b></span></div>' +
+      '<div class="bt-st-c"><div class="bt-st-b">' + bars(h) + '</div><div class="bt-st-ax"><span>' + t[4] + '</span><span>' + t[5] + '</span><span>' + t[6] + '</span></div></div>';
   }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var td = e.target; get(td.getAttribute('data-a'), function (d) { if (d) render(td, d); else td.setAttribute('data-ok', '0'); }); });
