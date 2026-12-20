@@ -886,3 +886,79 @@
   new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; run(); }, 120); })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
+
+/* Server ro'yxati: har qatorga 24 soatlik statistika (srvdata.php, faqat ko'ringan qatorlar, 5 daq kesh) (2026-12) */
+(function () {
+  'use strict';
+  if (!window.fetch) return;
+  var T = { uz: ['Hozir', "Cho'qqi", "O'rtacha", '24 soat'], ru: ['Сейчас', 'Пик', 'Среднее', '24 часа'], en: ['Now', 'Peak', 'Average', '24 h'] };
+  function L() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] || T.ru; }
+  var mem = {}, q = [], busy = 0, TTL = 300000;
+  function key(a) { return 'btst:' + a; }
+  function cached(a) {
+    if (mem[a] && Date.now() - mem[a].t < TTL) return mem[a].d;
+    try { var s = JSON.parse(sessionStorage.getItem(key(a)) || 'null'); if (s && Date.now() - s.t < TTL) { mem[a] = s; return s.d; } } catch (e) {}
+    return null;
+  }
+  function pump() {
+    while (busy < 3 && q.length) {
+      var job = q.shift(); busy++;
+      (function (a, cbs) {
+        fetch('/mmb/srvdata.php?s=' + encodeURIComponent(a) + '&_=' + Math.floor(Date.now() / 300000), { credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) { var s = { t: Date.now(), d: d }; mem[a] = s; try { sessionStorage.setItem(key(a), JSON.stringify(s)); } catch (e) {} } cbs.forEach(function (f) { f(d && d.ok ? d : null); }); })
+          .catch(function () { cbs.forEach(function (f) { f(null); }); })
+          .then(function () { busy--; pump(); });
+      })(job.a, job.cbs);
+    }
+  }
+  function get(a, cb) {
+    var c = cached(a); if (c) return cb(c);
+    for (var i = 0; i < q.length; i++) if (q[i].a === a) { q[i].cbs.push(cb); return; }
+    q.push({ a: a, cbs: [cb] }); pump();
+  }
+  function svg(h, mx) {
+    var W = 120, H = 34, n = h.length, top = Math.max(mx || 1, 1), pts = [], seg = [], i, d = '', area = '', last = null;
+    for (i = 0; i < n; i++) {
+      if (h[i] == null) { if (seg.length) pts.push(seg); seg = []; continue; }
+      var x = n > 1 ? i * W / (n - 1) : W / 2, y = H - 2 - Math.min(h[i], top) / top * (H - 6);
+      seg.push([x.toFixed(1), y.toFixed(1)]); last = [x, y];
+    }
+    if (seg.length) pts.push(seg);
+    pts.forEach(function (s) {
+      d += 'M' + s.map(function (p) { return p[0] + ' ' + p[1]; }).join('L');
+      area += 'M' + s[0][0] + ' ' + H + 'L' + s.map(function (p) { return p[0] + ' ' + p[1]; }).join('L') + 'L' + s[s.length - 1][0] + ' ' + H + 'Z';
+    });
+    return '<svg class="bt-st-g" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="a" d="' + area + '"/><path class="l" d="' + d + '" vector-effect="non-scaling-stroke"/>' +
+      (last ? '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4"/>' : '') + '</svg>';
+  }
+  function render(td, d) {
+    var t = L(), h = (d.hist || []).slice(-24), v = h.filter(function (x) { return x != null; });
+    var avg = v.length ? Math.round(v.reduce(function (s, x) { return s + x; }, 0) / v.length) : '–';
+    var peak = d.peak != null ? d.peak : (v.length ? Math.max.apply(null, v) : '–');
+    td.setAttribute('data-ok', '1');
+    td.innerHTML = '<div class="bt-st-c"><span class="k">' + t[3] + '</span>' + svg(h, d.max) + '</div>' +
+      '<div class="bt-st-n"><span><em><b>' + d.players + '</b><i>/' + d.max + '</i></em><small>' + t[0] + '</small></span>' +
+      '<span><em><b>' + peak + '</b></em><small>' + t[1] + '</small></span><span><em><b>' + avg + '</b></em><small>' + t[2] + '</small></span></div>';
+  }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var td = e.target; get(td.getAttribute('data-a'), function (d) { if (d) render(td, d); else td.setAttribute('data-ok', '0'); }); });
+  }, { rootMargin: '200px' }) : null;
+  function run() {
+    var rows = document.querySelectorAll('#all_servers tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i]; if (tr.id === 'empty' || tr.querySelector('td.bt-st')) continue;
+      var s = tr.querySelector('.bt-inline-addr span, td.boost-server-address span'); if (!s) continue;
+      var a = s.textContent.trim(); if (!/^[\d.]+:\d+$/.test(a)) continue;
+      var td = document.createElement('td'); td.className = 'bt-st'; td.setAttribute('data-a', a);
+      td.innerHTML = '<div class="bt-st-c"><svg class="bt-st-g" viewBox="0 0 120 34"></svg></div>';
+      tr.appendChild(td);
+      if (io) io.observe(td); else get(a, (function (x) { return function (d) { if (d) render(x, d); }; })(td));
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  var tm = 0;
+  new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; run(); }, 200); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
