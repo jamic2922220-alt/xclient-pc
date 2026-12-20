@@ -1021,3 +1021,169 @@
   new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; run(); }, 200); })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* QOR: tushadi va ekran pastida yig'iladi (sahifa yangilansa yo'qoladi). 1-dekabr - 28-fevral.
+   Palitra yonidagi tugma bilan o'chirib-yoqiladi (localStorage bt_snow).
+   Yengil: bitta canvas, 30 fps, tab yashirin bo'lsa to'xtaydi, uyum faqat o'zgarganda chiziladi. */
+(function () {
+  var mo = new Date().getMonth();
+  if (!(mo === 11 || mo === 0 || mo === 1)) return;
+  var KEY = 'bt_snow', run = null;
+  function want() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
+  function save(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} }
+  function start() {
+    if (run) return;
+    var c = document.createElement('canvas'), p = document.createElement('canvas');
+    c.id = 'btSnow'; p.id = 'btSnowPile';
+    var st = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+    c.style.cssText = st; p.style.cssText = st;
+    document.body.appendChild(p); document.body.appendChild(c);
+    var x = c.getContext('2d'), px = p.getContext('2d');
+    var W, H, COL = 4, cols, h, MAX, flakes = [], N, dirty = true, last = 0, raf = 0;
+    /* yozuv va bloklar ustidagi qor: element -> qatorlar uyumi (viewport koordinatada) */
+    var LSEL = '.tm-headerbar,.bt-kpi,.btl-about,.bt-search,#btxPodium .btx-pod,.boost-page-head,#all_servers tbody tr,.uk-panel,.btx-btn-primary,.boost-side-item';
+    var TSEL = 'h1,h2,h3,.bt-kpi b,.boost-logo-top';
+    var LP = new WeakMap(), ledges = [], lastSY = -1, lastR = 0, LC = 3;
+    function pileFor(el, idx, w) {
+      var arr = LP.get(el); if (!arr) { arr = []; LP.set(el, arr); }
+      var n = Math.max(2, Math.ceil(w / LC)), a = arr[idx];
+      if (!a || a.length !== n) { var b = new Float32Array(n); if (a) for (var i = 0; i < n && i < a.length; i++) b[i] = a[i]; a = arr[idx] = b; }
+      return a;
+    }
+    function refresh() {
+      ledges = [];
+      function add(el, i, r, off) {
+        var y = r.top + (off || 0);
+        if (r.width < 30 || r.bottom < 0 || y > H || y < 8) return;
+        ledges.push({ x: r.left, y: y, w: r.width, h: pileFor(el, i, r.width), m: off ? 5 : 7 });
+      }
+      document.querySelectorAll(LSEL).forEach(function (el) { add(el, 0, el.getBoundingClientRect()); });
+      document.querySelectorAll(TSEL).forEach(function (el) {
+        try { var rg = document.createRange(); rg.selectNodeContents(el); var rs = rg.getClientRects(), seen = {};
+          var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+          for (var i = 0; i < rs.length && i < 12; i++) { var k = Math.round(rs[i].top); if (seen[k]) continue; seen[k] = 1;
+            /* qator qutisi harflardan balandroq: qor harflarning ustki chizig'iga tushsin */
+            add(el, i + 1, rs[i], Math.max(0, (rs[i].height - fs) / 2) + fs * 0.2); } } catch (e) {}
+      });
+      if (ledges.length > 140) ledges.length = 140;
+      dirty = true;
+    }
+    function landL(L, f) {
+      var a = L.h, i = Math.max(0, Math.min(a.length - 1, Math.round((f.x - L.x) / LC)));
+      var edge = Math.min(i, a.length - 1 - i), cap = Math.min(L.m, 1.5 + edge * 0.9);
+      if (a[i] >= cap) return false;
+      var v = f.r * 0.9;
+      for (var d = -4; d <= 4; d++) {
+        var j = i + d; if (j < 0 || j >= a.length) continue;
+        var e2 = Math.min(j, a.length - 1 - j), c2 = Math.min(L.m, 1.5 + e2 * 0.9);
+        a[j] = Math.min(c2, a[j] + v * (1 - Math.abs(d) / 5));
+      }
+      return true;
+    }
+    function nf(any) {
+      var r = Math.random() * 2.2 + 0.8;
+      var y0 = any ? Math.random() * H : -6; return { x: Math.random() * W, y: y0, py: y0, k: Math.random(), r: r, vy: 0.5 + r * 0.38, ph: Math.random() * 6.28, sw: 0.3 + Math.random() * 0.7 };
+    }
+    function size() {
+      W = innerWidth; H = innerHeight;
+      c.width = p.width = W; c.height = p.height = H;
+      var old = h; cols = Math.ceil(W / COL) + 1; h = new Float32Array(cols);
+      if (old) for (var i = 0; i < cols && i < old.length; i++) h[i] = old[i];
+      MAX = W < 700 ? 34 : 52; N = W < 700 ? 40 : 80; dirty = true;
+      while (flakes.length < N) flakes.push(nf(true));
+      flakes.length = N;
+    }
+    function land(f) {
+      var i = Math.max(0, Math.min(cols - 1, Math.round(f.x / COL)));
+      if (h[i] >= MAX) return;
+      var a = f.r * 0.9;
+      h[i] += a; if (i > 0) h[i - 1] += a * 0.5; if (i < cols - 1) h[i + 1] += a * 0.5;
+      /* uyum sirpanadi: qo'shni ustundan 2 px dan baland bo'lsa, ortiqchasi yonga o'tadi */
+      for (var k = 0; k < 3; k++) for (var j = 1; j < cols; j++) {
+        var d = h[j] - h[j - 1];
+        if (d > 2 || d < -2) { h[j] -= d / 3; h[j - 1] += d / 3; }
+      }
+      dirty = true;
+    }
+    function drawPile() {
+      px.clearRect(0, 0, W, H);
+      px.fillStyle = 'rgba(255,255,255,.96)'; px.shadowColor = 'rgba(120,160,220,.6)'; px.shadowBlur = 3; px.shadowOffsetY = 1;
+      px.beginPath();
+      for (var q = 0; q < ledges.length; q++) {
+        var L = ledges[q], a = L.h, any = false;
+        for (var z = 0; z < a.length; z++) if (a[z] > 0.4) { any = true; break; }
+        if (!any) continue;
+        px.moveTo(L.x, L.y);
+        for (var z2 = 0; z2 < a.length; z2++) px.lineTo(L.x + z2 * LC, L.y - a[z2]);
+        px.lineTo(L.x + L.w, L.y); px.closePath();
+      }
+      px.fill(); px.shadowBlur = 0; px.shadowOffsetY = 0;
+      var top = 0; for (var i = 0; i < cols; i++) if (h[i] > top) top = h[i];
+      if (top < 0.5) return;
+      px.beginPath(); px.moveTo(0, H);
+      for (var j = 0; j < cols; j++) px.lineTo(j * COL, H - h[j]);
+      px.lineTo(W, H); px.closePath();
+      var g = px.createLinearGradient(0, H - top, 0, H);
+      g.addColorStop(0, 'rgba(255,255,255,.97)'); g.addColorStop(1, 'rgba(226,236,250,.95)');
+      px.fillStyle = g; px.shadowColor = 'rgba(148,180,230,.55)'; px.shadowBlur = 6; px.fill();
+      px.shadowBlur = 0; px.strokeStyle = 'rgba(180,205,240,.9)'; px.lineWidth = 1; px.stroke();
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (document.hidden || t - last < 32) return;
+      var dt = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;
+      if (scrollY !== lastSY || t - lastR > 1500) { lastSY = scrollY; lastR = t; refresh(); }
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,.92)'; x.strokeStyle = 'rgba(120,150,200,.35)'; x.lineWidth = 0.6;
+      x.beginPath();
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.ph += 0.02 * dt; f.y += f.vy * dt; f.x += Math.sin(f.ph) * f.sw * dt;
+        if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
+        var gi = Math.max(0, Math.min(cols - 1, Math.round(f.x / COL)));
+        if (f.y >= H - h[gi] - f.r * 0.5) { land(f); flakes[i] = nf(false); continue; }
+        var hit = false;
+        for (var q = 0; q < ledges.length; q++) {
+          var L = ledges[q];
+          if (f.x < L.x || f.x > L.x + L.w) continue;
+          var li = Math.max(0, Math.min(L.h.length - 1, Math.round((f.x - L.x) / LC))), ty = L.y - L.h[li];
+          if (f.py < ty && f.y >= ty) { if (f.k < 0.6 && landL(L, f)) { hit = true; dirty = true; } break; }
+        }
+        f.py = f.y;
+        if (hit) { flakes[i] = nf(false); continue; }
+        x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.2832);
+      }
+      x.fill(); x.stroke();
+      if (dirty) { dirty = false; drawPile(); }
+    }
+    size(); addEventListener('resize', size);
+    raf = requestAnimationFrame(frame);
+    run = function () { cancelAnimationFrame(raf); removeEventListener('resize', size); c.remove(); p.remove(); };
+  }
+  function stop() { if (run) { run(); run = null; } }
+  var TT = { uz: ['Qorni o\'chirish', 'Qorni yoqish'], ru: ['Выключить снег', 'Включить снег'], en: ['Turn snow off', 'Turn snow on'] };
+  function lang() { try { var l = localStorage.getItem('boost_lang'); if (TT[l]) return l; } catch (e) {} return (document.documentElement.lang || 'ru').slice(0, 2) === 'uz' ? 'uz' : 'ru'; }
+  var ICO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.2 9.6l3.4.9-.9 3.4M20.8 14.4l-3.4-.9.9-3.4M3.6 14.6l3.4-.9-.9-3.4M20.4 9.4l-3.4.9.9 3.4"/></svg>';
+  function sync() {
+    var on = !!run, t = TT[lang()][on ? 0 : 1];
+    document.querySelectorAll('.bt-snow-tg').forEach(function (b) { b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = t; b.setAttribute('aria-label', t); });
+  }
+  function addBtns() {
+    document.querySelectorAll('.bt-palette').forEach(function (pal) {
+      var nx = pal.nextElementSibling;
+      if (nx && nx.classList.contains('bt-snow-tg')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'bt-snow-tg'; b.innerHTML = ICO;
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (run) { stop(); save(false); } else { start(); save(true); } sync(); });
+      pal.parentNode.insertBefore(b, pal.nextSibling);
+    });
+    sync();
+  }
+  function init() {
+    var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (want() && !reduce) start();
+    addBtns();
+    var k = 0, iv = setInterval(function () { addBtns(); if (++k > 20) clearInterval(iv); }, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
