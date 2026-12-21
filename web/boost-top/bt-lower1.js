@@ -1247,3 +1247,29 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* KONNEKTLAR: server sahifasidagi "Ulanishlar" tugmalariga "Bugun" / "Kecha" yozuvi qo'shiladi.
+   Tugmalarni NDirect connects moduli chiqaradi; bu yerda faqat yozuv qo'yiladi (bosish ishi o'zgarmaydi). */
+(function () {
+  if (!/\/servers\//.test(location.pathname)) return;
+  var T = { uz: ['Bugun', 'Kecha'], ru: ['Сегодня', 'Вчера'], en: ['Today', 'Yesterday'] };
+  function lang() { try { var l = localStorage.getItem('boost_lang'); if (T[l]) return l; } catch (e) {} return (document.documentElement.lang || 'ru').slice(0, 2) === 'uz' ? 'uz' : 'ru'; }
+  function put() {
+    var done = false;
+    document.querySelectorAll('.boost-server-facts').forEach(function (f) {
+      var bs = f.querySelectorAll('button.uk-button-mini');
+      if (bs.length < 2) return;
+      var t = T[lang()];
+      for (var i = 0; i < 2; i++) {
+        var b = bs[i], n = b.getAttribute('data-btc');
+        if (n == null) { n = b.textContent.trim(); b.setAttribute('data-btc', n); }
+        var want = t[i] + ': ' + n;
+        if (b.textContent !== want) b.textContent = want;
+        b.title = t[i];
+      }
+      done = true;
+    });
+    return done;
+  }
+  var k = 0, iv = setInterval(function () { if (put() && ++k > 6 || ++k > 40) clearInterval(iv); }, 500);
+})();
