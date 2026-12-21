@@ -1345,3 +1345,58 @@
   put(); setTimeout(put, 0); setTimeout(put, 1500); setTimeout(put, 5000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put);
 })();
+
+/* ULASHISH MENYUSI: kartaning overflow:hidden i menyuni kesib qo'yardi (kompyuterda faqat oq chiziq ko'rinardi,
+   telefonda pastki bo'limlar ustiga chiqib, pastki panel tagida qolardi). Menyu ochilganda body ga ko'chiriladi va
+   o'zimiz joylaymiz: kompyuterda tugma yonida (pastda joy bo'lmasa tepada), telefonda pastki panel ustida, fon xiralashadi. */
+(function () {
+  var open = null, back = null;
+  function mob() { return innerWidth <= 700; }
+  function navH() {
+    var e = (document.elementsFromPoint ? document.elementsFromPoint(innerWidth / 2, innerHeight - 4) : []).filter(function (x) { return !x.closest('.bt-sh-back, .bt-sh-pt'); })[0], h = 0;
+    while (e && e !== document.body) { var s = getComputedStyle(e); if (s.position === 'fixed' && e.getBoundingClientRect().bottom >= innerHeight - 2) { h = e.getBoundingClientRect().height; break; } e = e.parentElement; }
+    return h < innerHeight / 2 ? h : 0;
+  }
+  function place() {
+    if (!open) return;
+    var m = open.m, b = open.sh.querySelector('.bts-sb') || open.sh, r = b.getBoundingClientRect(), st = m.style;
+    if (mob()) {
+      st.cssText = 'display:block;position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:' + (navH() + 12) + 'px;z-index:2147483100;max-height:' + Math.max(240, innerHeight - navH() - 40) + 'px;overflow:auto';
+      return;
+    }
+    var w = 300, mh = m.offsetHeight || 330, left = Math.min(innerWidth - w - 12, Math.max(12, r.right - w)),
+      top = r.bottom + 10 + mh <= innerHeight - 8 ? r.bottom + 10 : Math.max(8, r.top - 10 - mh);
+    st.cssText = 'display:block;position:fixed;width:' + w + 'px;left:' + left + 'px;top:' + top + 'px;right:auto;bottom:auto;z-index:2147483100';
+  }
+  function close() {
+    if (!open) return;
+    open.m.remove(); open.sh.classList.remove('on');
+    if (back) { back.remove(); back = null; }
+    open = null;
+  }
+  function check() {
+    if (open && !open.sh.classList.contains('on')) close();
+    var sh = document.querySelector('.bts-share.on'); if (!sh) return;
+    var m = sh.querySelector('.bts-menu'); if (!m) return;
+    if (open && open.sh !== sh) close();
+    /* body da --c-card kabi o'zgaruvchilar bo'lmasa, kartadagisi olinadi */
+    var cs = getComputedStyle(m), card = sh.closest('.bts-card') || sh;
+    ['--c-card', '--c-line', '--c-text', '--c-muted', '--c-soft', '--s'].forEach(function (v) { var x = getComputedStyle(card).getPropertyValue(v); if (x) m.style.setProperty(v, x.trim()); });
+    var bg = cs.backgroundColor, keep = m.getAttribute('style') || '';
+    document.body.appendChild(m); m.classList.add('bt-sh-pt');
+    if (!m.style.getPropertyValue('--c-card')) m.style.background = bg;
+    open = { sh: sh, m: m, keep: keep };
+    if (mob()) { back = document.createElement('div'); back.className = 'bt-sh-back'; back.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,.45);z-index:2147483099'; back.addEventListener('click', close); document.body.appendChild(back); }
+    place();
+    var vars = m.getAttribute('style'); /* place() style'ni almashtiradi - o'zgaruvchilarni qayta qo'yamiz */
+    ['--c-card', '--c-line', '--c-text', '--c-muted', '--c-soft', '--s'].forEach(function (v) { var x = getComputedStyle(card).getPropertyValue(v); if (x) m.style.setProperty(v, x.trim()); });
+    if (!getComputedStyle(m).getPropertyValue('--c-card')) m.style.background = bg;
+  }
+  document.addEventListener('click', function (e) {
+    if (open && !open.m.contains(e.target) && !(e.target.closest && e.target.closest('.bts-sb'))) { close(); return; }
+    setTimeout(check, 0);
+  });
+  addEventListener('scroll', function () { if (open && !mob()) place(); }, { passive: true });
+  addEventListener('resize', function () { if (open) { place(); var c = open.sh.closest('.bts-card') || open.sh; ['--c-card', '--c-line', '--c-text', '--c-muted', '--c-soft', '--s'].forEach(function (v) { var x = getComputedStyle(c).getPropertyValue(v); if (x) open.m.style.setProperty(v, x.trim()); }); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
