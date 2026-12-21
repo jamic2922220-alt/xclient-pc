@@ -1336,6 +1336,68 @@ static char *read_all(const wchar_t *path, long *len)
     return b;
 }
 
+/* O'yindagi "Серверы > Избранное" dan o'lik / keraksiz serverlarni olib tashlash (har ochilishda, o'yin ochilishidan oldin).
+ * 157.22.130.26 va 89.126.221.220 - egasining eski serverlari (endi 212.47.58.89 da), BELGAMING - begona server.
+ * Fayl: platform/config/ServerBrowser.vdf (NextClient ba'zan cstrike/ ga yozadi). Faqat "Favorites" ichidagi
+ * shu serverlarning bloklari o'chiriladi, qolgan hammasi (filtrlar, boshqa sevimlilar) o'z holicha qoladi. */
+static const char *FAV_DROP_ADDR[] = { "157.22.130.26:", "89.126.221.220:", NULL };
+static const char *FAV_DROP_NAME[] = { "BELGAMING", "\xD0\x97\xD0\xB0\xD0\xBA\xD1\x83\xD1\x80\xD0\xB8\xD1\x82\xD1\x8C \xD0\xBD\xD0\xB5 \xD0\xBD\xD0\xB0\xD0\xB9\xD0\xB4\xD0\xB5\xD1\x82\xD1\x81\xD1\x8F", NULL };
+static const char *ci_find(const char *h, const char *e, const char *n)
+{
+    size_t k = strlen(n);
+    for (; h + k <= e; h++) if (!_strnicmp(h, n, k)) return h;
+    return NULL;
+}
+static BOOL fav_bad(const char *a, const char *b)
+{
+    int i;
+    for (i = 0; FAV_DROP_ADDR[i]; i++) if (ci_find(a, b, FAV_DROP_ADDR[i])) return TRUE;
+    for (i = 0; FAV_DROP_NAME[i]; i++) if (ci_find(a, b, FAV_DROP_NAME[i])) return TRUE;
+    return FALSE;
+}
+static void clean_favorites_file(const wchar_t *rel)
+{
+    wchar_t p[MAX_PATH];
+    long n = 0;
+    path_join(p, g_dir, rel);
+    char *b = read_all(p, &n);
+    if (!b || n <= 0) { free(b); return; }
+    char *end = b + n;
+    const char *fv = ci_find(b, end, "\"Favorites\"");
+    char *o = fv ? strchr(fv, '{') : NULL;
+    if (!o) { free(b); return; }
+    /* "Favorites" { "1" { ... } "2" { ... } } - ichki bloklar ichma-ich emas */
+    char *out = (char *)malloc(n + 1), *w = out, *r = b;
+    if (!out) { free(b); return; }
+    BOOL changed = FALSE;
+    size_t pre = (size_t)(o + 1 - b);
+    memcpy(w, b, pre); w += pre; r = o + 1;
+    for (;;) {
+        char *q = r; while (q < end && (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\n')) q++;
+        if (q >= end || *q == '}' || *q != '"') break;              /* Favorites tugadi */
+        char *kq = strchr(q + 1, '"'); if (!kq) break;
+        char *ob = kq + 1; while (ob < end && *ob != '{' && *ob != '"' && *ob != '}') ob++;
+        if (ob >= end || *ob != '{') break;                         /* kutilmagan format - tegmaymiz */
+        char *cb = strchr(ob, '}'); if (!cb) break;
+        char *nx = cb + 1; while (nx < end && (*nx == '\r' || *nx == '\n')) nx++;
+        char *ls = q; while (ls > r && ls[-1] != '\n') ls--;          /* blok qatorining boshi: oldingi qator oxiri saqlanadi */
+        memcpy(w, r, (size_t)(ls - r)); w += ls - r;
+        if (fav_bad(ob, cb)) changed = TRUE;
+        else { memcpy(w, ls, (size_t)(nx - ls)); w += nx - ls; }
+        r = nx;
+    }
+    memcpy(w, r, (size_t)(end - r)); w += end - r;
+    if (changed) {
+        FILE *f = _wfopen(p, L"wb");
+        if (f) { fwrite(out, 1, (size_t)(w - out), f); fclose(f); }
+    }
+    free(out); free(b);
+}
+static void clean_favorites(void)
+{
+    clean_favorites_file(L"platform\\config\\ServerBrowser.vdf");
+    clean_favorites_file(L"cstrike\\ServerBrowser.vdf");
+}
 /* Sinovda o'yin brauzeri (CEF1) file:/// sahifani ochmadi - xato sahifasi chiqdi. Shuning uchun X CLIENT menyusi
  * saytda (mmb.boost-top.com) turadi va bosh menyu manzili asl holida qoladi. Oldingi versiya yozgan
  * file:/// manzilni shu yerda qaytaramiz. */
@@ -3387,6 +3449,7 @@ static BOOL run_game(void)
     ensure_particleman();
     remove_game_links();
     ensure_scheme();
+    clean_favorites();                           /* Избранное: eski o'lik manzillar va BELGAMING */
     ensure_launcher_cfg();
     if (o_ok) hud_scale();
     if (o_ok) chat_font();                       /* chat yozuvi o'lchami (Sozlamalar > HUD) */
