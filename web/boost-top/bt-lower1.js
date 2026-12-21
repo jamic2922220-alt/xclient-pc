@@ -1022,7 +1022,7 @@
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
 
-/* QOR: tushadi va ekran pastida yig'iladi (sahifa yangilansa yo'qoladi). 1-dekabr - 28-fevral.
+/* QOR: tushadi va faqat ekran pastida yig'iladi (yozuvlar ustida qolmaydi) (sahifa yangilansa yo'qoladi). 1-dekabr - 28-fevral.
    Palitra yonidagi tugma bilan o'chirib-yoqiladi (localStorage bt_snow).
    Yengil: bitta canvas, 30 fps, tab yashirin bo'lsa to'xtaydi, uyum faqat o'zgarganda chiziladi. */
 (function () {
@@ -1075,46 +1075,7 @@
         SPR.push(e);
       }
     }
-    /* yozuv va bloklar ustidagi qor: element -> qatorlar uyumi (viewport koordinatada) */
-    var LSEL = '.tm-headerbar,.bt-kpi,.btl-about,.bt-search,#btxPodium .btx-pod,.boost-page-head,#all_servers tbody tr,.uk-panel,.btx-btn-primary,.boost-side-item';
-    var TSEL = 'h1,h2,h3,.bt-kpi b,.boost-logo-top';
-    var LP = new WeakMap(), ledges = [], lastSY = -1, lastR = 0, LC = 3;
-    function pileFor(el, idx, w) {
-      var arr = LP.get(el); if (!arr) { arr = []; LP.set(el, arr); }
-      var n = Math.max(2, Math.ceil(w / LC)), a = arr[idx];
-      if (!a || a.length !== n) { var b = new Float32Array(n); if (a) for (var i = 0; i < n && i < a.length; i++) b[i] = a[i]; a = arr[idx] = b; }
-      return a;
-    }
-    function refresh() {
-      ledges = [];
-      function add(el, i, r, off) {
-        var y = r.top + (off || 0);
-        if (r.width < 30 || r.bottom < 0 || y > H || y < 8) return;
-        ledges.push({ x: r.left, y: y, w: r.width, h: pileFor(el, i, r.width), m: off ? 5 : 7, f: !!(el.closest && el.closest('.boost-sticky-header')) });
-      }
-      document.querySelectorAll(LSEL).forEach(function (el) { add(el, 0, el.getBoundingClientRect()); });
-      document.querySelectorAll(TSEL).forEach(function (el) {
-        try { var rg = document.createRange(); rg.selectNodeContents(el); var rs = rg.getClientRects(), seen = {};
-          var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
-          for (var i = 0; i < rs.length && i < 12; i++) { var k = Math.round(rs[i].top); if (seen[k]) continue; seen[k] = 1;
-            /* qator qutisi harflardan balandroq: qor harflarning ustki chizig'iga tushsin */
-            add(el, i + 1, rs[i], Math.max(0, (rs[i].height - fs) / 2) + fs * 0.2); } } catch (e) {}
-      });
-      if (ledges.length > 140) ledges.length = 140;
-      dirty = true;
-    }
-    function landL(L, f) {
-      var a = L.h, i = Math.max(0, Math.min(a.length - 1, Math.round((f.x - L.x) / LC)));
-      var edge = Math.min(i, a.length - 1 - i), cap = Math.min(L.m, 1.5 + edge * 0.9);
-      if (a[i] >= cap) return false;
-      var v = f.r * 0.6;
-      for (var d = -4; d <= 4; d++) {
-        var j = i + d; if (j < 0 || j >= a.length) continue;
-        var e2 = Math.min(j, a.length - 1 - j), c2 = Math.min(L.m, 1.5 + e2 * 0.9);
-        a[j] = Math.min(c2, a[j] + v * (1 - Math.abs(d) / 5));
-      }
-      return true;
-    }
+    var lastR = 0;
     function nf(any) {
       var r = Math.random() < 0.3 ? 3.2 + Math.random() * 2.6 : 1.3 + Math.random() * 1.9;
       var y0 = any ? Math.random() * H : -10; return { x: Math.random() * W, y: y0, py: y0, k: Math.random(), r: r, vy: 0.45 + r * 0.22, ph: Math.random() * 6.28, sw: 0.3 + Math.random() * 0.7, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.03, s: Math.floor(Math.random() * 3) };
@@ -1144,27 +1105,6 @@
     }
     function drawPile() {
       px.clearRect(0, 0, W, H);
-      px.fillStyle = 'rgba(255,255,255,.97)'; px.strokeStyle = LIGHT ? 'rgba(95,135,195,.95)' : 'rgba(150,185,235,.8)'; px.lineWidth = LIGHT ? 1.4 : 1;
-      px.beginPath();
-      for (var q = 0; q < ledges.length; q++) {
-        var L = ledges[q], a = L.h, any = false;
-        for (var z = 0; z < a.length; z++) if (a[z] > 0.4) { any = true; break; }
-        if (!any) continue;
-        px.moveTo(L.x, L.y);
-        for (var z2 = 0; z2 < a.length; z2++) px.lineTo(L.x + z2 * LC, L.y - a[z2]);
-        px.lineTo(L.x + L.w, L.y); px.closePath();
-      }
-      px.fill();
-      /* chegara faqat qorning ustki qirrasi bo'ylab (pastki chiziq chizilmaydi) */
-      px.beginPath();
-      for (var q2 = 0; q2 < ledges.length; q2++) {
-        var L2 = ledges[q2], b2 = L2.h, on = false;
-        for (var z3 = 0; z3 < b2.length; z3++) {
-          if (b2[z3] > 0.6) { var X = L2.x + z3 * LC, Y = L2.y - b2[z3]; if (on) px.lineTo(X, Y); else { px.moveTo(X, L2.y); px.lineTo(X, Y); on = true; } }
-          else if (on) { px.lineTo(L2.x + z3 * LC, L2.y); on = false; }
-        }
-      }
-      px.stroke();
       var top = 0; for (var i = 0; i < cols; i++) if (h[i] > top) top = h[i];
       if (top < 0.5) return;
       px.beginPath(); px.moveTo(0, H);
@@ -1179,11 +1119,7 @@
       raf = requestAnimationFrame(frame);
       if (document.hidden || t - last < 40) return;
       var dt = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;
-      var sc = scrollY !== lastSY;
-      /* aylantirishda har kadrda o'lchamaymiz: qatlamlarni siljitamiz, 300 ms da bir marta aniq o'lchaymiz */
-      if (sc) { var dy = scrollY - lastSY; lastSY = scrollY; for (var q0 = 0; q0 < ledges.length; q0++) if (!ledges[q0].f) ledges[q0].y -= dy; dirty = true; }
-      if (t - lastR > (sc ? 300 : 1500)) { lastR = t; refresh(); }
-      if (t - lastR < 50) sprites();
+      if (t - lastR > 1500) { lastR = t; sprites(); }
       x.setTransform(SC, 0, 0, SC, 0, 0); x.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
@@ -1191,23 +1127,14 @@
         if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
         var gi = Math.max(0, Math.min(cols - 1, Math.round(f.x / COL)));
         if (f.y >= H - h[gi] - f.r * 0.5) { land(f); flakes[i] = nf(false); continue; }
-        var hit = false;
-        for (var q = 0; q < ledges.length; q++) {
-          var L = ledges[q];
-          if (f.x < L.x || f.x > L.x + L.w) continue;
-          var li = Math.max(0, Math.min(L.h.length - 1, Math.round((f.x - L.x) / LC))), ty = L.y - L.h[li];
-          if (f.py < ty && f.y >= ty) { if (f.k < 0.6 && landL(L, f)) { hit = true; dirty = true; } break; }
-        }
-        f.py = f.y;
-        if (hit) { flakes[i] = nf(false); continue; }
         var D = f.r * (LIGHT ? 3.2 : 2.6);
         if (f.r < 3) { x.setTransform(SC, 0, 0, SC, 0, 0); x.drawImage(SPR[0], f.x - D / 2, f.y - D / 2, D, D); }
         else { f.a += f.va * dt; var cs = Math.cos(f.a) * SC, sn = Math.sin(f.a) * SC; D = f.r * 3.4;
           x.setTransform(cs, sn, -sn, cs, f.x * SC, f.y * SC); x.drawImage(SPR[1 + (f.s % 2)], -D / 2, -D / 2, D, D); }
       }
       x.setTransform(SC, 0, 0, SC, 0, 0);
-      /* uyum kamdan-kam qayta chiziladi: aylantirilganda darhol, aks holda 0.5 s da bir marta */
-      if (dirty && (sc || t - lastP > 500)) { dirty = false; lastP = t; drawPile(); }
+      /* uyum kamdan-kam qayta chiziladi: 0.5 s da bir marta */
+      if (dirty && t - lastP > 500) { dirty = false; lastP = t; drawPile(); }
     }
     sprites(); size(); addEventListener('resize', size);
     raf = requestAnimationFrame(frame);
