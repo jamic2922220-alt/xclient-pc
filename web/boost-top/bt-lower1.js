@@ -1314,3 +1314,34 @@
   function tick() { if (!document.querySelector('.bts-card')) { if (++tries < 10) setTimeout(tick, 1000); return; } run(); if (++tries < 4) setTimeout(tick, 3000); }
   setTimeout(tick, 3500);
 })();
+
+/* KONNEKTLAR OYNASI: "Клиент" ustunisiz, nik to'liq (qisqartirilmaydi), yangilari tepada.
+   NDirect connects modulining openModal funksiyasi shu bilan almashtiriladi (modul tugmalari uni bosilganda chaqiradi).
+   Niklar HTML sifatida emas, matn sifatida chiqadi. */
+(function () {
+  var T = {
+    uz: { t: 'Serverga ulanishlar', u: 'Noyob kirishlar', d: { 'сегодня': 'bugun', 'вчера': 'kecha' }, n: 'Nik', tm: 'Vaqt', s: 'Manba', S: { INTERNET: 'Qidiruv', FAVORITES: 'Sevimlilar', GAMEMENU: 'Gamemenu', HISTORY: 'Tarix' } },
+    ru: { t: 'Коннекты на сервер', u: 'Уникальных заходов за', d: {}, n: 'Ник', tm: 'Время', s: 'Источник', S: { INTERNET: 'Поиск', FAVORITES: 'Избранное', GAMEMENU: 'Gamemenu', HISTORY: 'История' } },
+    en: { t: 'Connects to', u: 'Unique joins', d: { 'сегодня': 'today', 'вчера': 'yesterday' }, n: 'Nick', tm: 'Time', s: 'Source', S: { INTERNET: 'Search', FAVORITES: 'Favorites', GAMEMENU: 'Gamemenu', HISTORY: 'History' } }
+  };
+  function lang() { try { var l = localStorage.getItem('boost_lang'); if (T[l]) return l; } catch (e) {} return (document.documentElement.lang || 'ru').slice(0, 2) === 'uz' ? 'uz' : 'ru'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tm(ts) { if (!ts) return '--:--:--'; return new Date(ts * 1000).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  function openModal(data, total, address, isMessage, day) {
+    var t = T[lang()], dd = t.d[day] || day, rows;
+    if (isMessage || !data || !data.map) rows = '<tr><td colspan="3" style="text-align:center">' + data + '</td></tr>';
+    else rows = data.slice().sort(function (a, b) { return ((b.meta && b.meta.time) || 0) - ((a.meta && a.meta.time) || 0); }).map(function (it) {
+      var pl = it.player || {}, cc = String(pl.country || 'unknown').toLowerCase().replace(/[^a-z]/g, '') || 'unknown';
+      return '<tr><td class="bt-cn-nick"><img src="/media/flags/' + cc + '.gif" alt="" width="17" height="12"> ' + esc(pl.name || 'Unknown') + '</td>' +
+        '<td style="white-space:nowrap">' + tm(it.meta && it.meta.time) + '</td><td style="white-space:nowrap">' + esc(t.S[it.meta && it.meta.source] || 'N/A') + '</td></tr>';
+    }).join('');
+    var html = '<div class="uk-padding-small bt-cn-modal"><a class="uk-modal-close uk-close" style="float:right"></a>' +
+      '<h2 class="uk-modal-title" style="font-size:18px">' + esc(t.t) + ' ' + esc(address) + '</h2>' +
+      '<div style="text-align:center;margin-bottom:10px"><span>' + esc(t.u) + ' (' + esc(dd) + '): <b>' + esc(total) + '</b></span></div>' +
+      '<table class="uk-table uk-table-hover uk-table-divider uk-table-small"><thead><tr><th>' + esc(t.n) + '</th><th>' + esc(t.tm) + '</th><th>' + esc(t.s) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    if (window.UIkit && UIkit.modal && UIkit.modal.dialog) UIkit.modal.dialog(html).show();
+  }
+  function put() { if (window.openModal !== openModal) window.openModal = openModal; }
+  put(); setTimeout(put, 0); setTimeout(put, 1500); setTimeout(put, 5000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put);
+})();

@@ -1205,3 +1205,7 @@ html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html):is(#s6,htm
 html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html):is(#s6,html):is(#s7,html) body .bt-snow-tg.off svg{opacity:.55}
 html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html):is(#s6,html):is(#s7,html) body .bt-snow-tg.off::after{content:"";position:absolute;width:24px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px!important}
 html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html):is(#s6,html):is(#s7,html) body .bt-snow-tg{position:relative!important}
+
+/* konnektlar oynasi: nik to'liq ko'rinadi (qisqartirilmaydi, kerak bo'lsa qatorga o'tadi) */
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .bt-cn-modal td.bt-cn-nick { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; word-break: break-word; width: 100%; }
+html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .bt-cn-modal td.bt-cn-nick img { vertical-align: -1px; margin-right: 4px; }
