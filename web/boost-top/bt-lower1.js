@@ -1273,3 +1273,44 @@
   }
   var k = 0, iv = setInterval(function () { if (put() && ++k > 6 || ++k > 40) clearInterval(iv); }, 500);
 })();
+
+/* KONNEKTLAR RO'YXATDA HAMMAGA: kartadagi "Коннекты" joyi bo'sh qolgan (egasi bo'lmagan) serverlar uchun
+   sonlar bt_connects_all.php dan bitta so'rovda olinadi. Tugma va oyna NDirect connects modulining o'zinikidek
+   (createStatsComponent) - bosilsa bugun/kecha kim kirgani ochiladi. */
+(function () {
+  var L = { uz: ['Ulanishlar', 'Bugun', 'Kecha'], ru: ['Коннекты', 'Сегодня', 'Вчера'], en: ['Connects', 'Today', 'Yesterday'] };
+  function lang() { try { var l = localStorage.getItem('boost_lang'); if (L[l]) return l; } catch (e) {} return (document.documentElement.lang || 'ru').slice(0, 2) === 'uz' ? 'uz' : 'ru'; }
+  var busy = false, tries = 0;
+  function empty() {
+    return [].filter.call(document.querySelectorAll('.bts-card[data-address] .bts-conn'), function (c) { return !c.querySelector('button'); });
+  }
+  function fill(conn, addr, d, resp) {
+    if (conn.querySelector('button')) return;
+    var t = L[lang()], el;
+    if (typeof window.createStatsComponent === 'function') el = window.createStatsComponent(d, resp, addr, false);
+    else {
+      el = document.createElement('div');
+      [d.stats.today, d.stats.yesterday].forEach(function (n, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'uk-button uk-button-mini uk-button-primary'; b.textContent = n; el.appendChild(b); });
+    }
+    var bs = el.querySelectorAll('button'); if (bs[0]) bs[0].title = t[1]; if (bs[1]) bs[1].title = t[2];
+    conn.appendChild(el);
+    conn.insertAdjacentHTML('afterbegin', '<span class="bts-cl">' + t[0] + '</span>');
+  }
+  function run() {
+    var list = empty(); if (busy || !list.length) return;
+    var addrs = [];
+    list.forEach(function (c) { var a = c.closest('.bts-card').getAttribute('data-address'); if (addrs.indexOf(a) < 0) addrs.push(a); });
+    var fd = new FormData(); fd.append('action', 'btConnectsAll'); fd.append('addresses', addrs.slice(0, 80).join(','));
+    busy = true;
+    fetch('/NDirectModules/connects/ajax/actions.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (resp) {
+        busy = false; if (!resp || !resp.data) return;
+        empty().forEach(function (c) { var a = c.closest('.bts-card').getAttribute('data-address'), d = resp.data[a]; if (d && d.stats) fill(c, a, d, resp); });
+      })
+      .catch(function () { busy = false; });
+  }
+  /* modul o'zi egasining serverlarini 1-3 s ichida joylaydi - undan keyin qolganlari to'ldiriladi */
+  function tick() { if (!document.querySelector('.bts-card')) { if (++tries < 10) setTimeout(tick, 1000); return; } run(); if (++tries < 4) setTimeout(tick, 3000); }
+  setTimeout(tick, 3500);
+})();
