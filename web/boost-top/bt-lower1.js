@@ -1023,7 +1023,7 @@
 })();
 
 /* QOR: tushadi va faqat ekran pastida yig'iladi (yozuvlar ustida qolmaydi) (sahifa yangilansa yo'qoladi). 1-dekabr - 28-fevral.
-   Uyum ~1 sm bo'lganda Qorbobo chiqib, kurak bilan qorni surib-otib ketadi.
+   Uyum ~1 sm bo'lgach 10 s kutib, Qorbobo bug'u bilan chiqib, qorni kurab-otib ketadi.
    Palitra yonidagi tugma bilan o'chirib-yoqiladi (localStorage bt_snow).
    Yengil: bitta canvas, 30 fps, tab yashirin bo'lsa to'xtaydi, uyum faqat o'zgarganda chiziladi. */
 (function () {
@@ -1040,7 +1040,7 @@
     c.style.cssText = st; p.style.cssText = st;
     document.body.appendChild(p); document.body.appendChild(c);
     var x = c.getContext('2d'), px = p.getContext('2d');
-    var W, H, COL = 4, cols, h, MAX, TRIG, SAN = null, sdir = 1, flakes = [], N, dirty = true, last = 0, raf = 0, SC = 0.75, lastP = 0;
+    var W, H, COL = 4, cols, h, MAX, TRIG, SAN = null, trigT = 0, sdir = 1, flakes = [], N, dirty = true, last = 0, raf = 0, SC = 0.75, lastP = 0;
     /* qor parchalari oldindan rasmga chiziladi (sprite): kichiklari yumshoq dumaloq, kattalari 6 qirrali kristall.
        Kunduzgi rejimda havorang-kulrang chegara bilan - oq fonda ham ko'rinadi. */
     var LIGHT = null, SPR = [];
@@ -1116,43 +1116,66 @@
       px.fillStyle = g; px.fill();
       px.strokeStyle = LIGHT ? 'rgba(95,135,195,.95)' : 'rgba(180,205,240,.9)'; px.lineWidth = LIGHT ? 1.6 : 1; px.stroke();
     }
-    /* QORBOBO: uyum o'rtacha ~1 sm (38 px) bo'lganda chiqadi, kurak bilan qorni surib, orqasiga otib, ekrandan chiqib ketadi */
+    /* QORBOBO: uyum ~1 sm (38 px) bo'lgach 10 s kutib, bug'u bilan chiqadi, qorni kurab, orqasiga otib, ekrandan chiqib ketadi */
     function avgH() { var s = 0; for (var i = 0; i < cols; i++) s += h[i]; return s / cols; }
-    function santa(k, X, G, ph, dir, sc) {
-      var sw = Math.sin(ph), bob = -Math.abs(sw) * 2;
-      k.save(); k.translate(X, G + bob); k.scale(dir * sc, sc); k.lineCap = 'round'; k.lineJoin = 'round';
-      function leg(a, back) {
-        k.save(); k.translate(0, -22); k.rotate(a);
-        k.strokeStyle = back ? '#7f1d1d' : '#b91c1c'; k.lineWidth = 7; k.beginPath(); k.moveTo(0, 0); k.lineTo(0, 16); k.stroke();
-        k.fillStyle = '#111'; k.beginPath(); k.ellipse(3, 19, 6, 3.6, 0, 0, 6.2832); k.fill(); k.restore();
-      }
-      leg(-sw * 0.5, true);
-      /* kurak: dastasi va tig'i (yerda, oldinda) */
-      k.strokeStyle = '#8b5a2b'; k.lineWidth = 3; k.beginPath(); k.moveTo(4, -46); k.lineTo(34, -6); k.stroke();
-      k.fillStyle = '#9ca3af'; k.strokeStyle = '#4b5563'; k.lineWidth = 1.2; k.beginPath(); k.moveTo(30, -10); k.lineTo(46, -12); k.lineTo(48, 0); k.lineTo(32, 0); k.closePath(); k.fill(); k.stroke();
-      leg(sw * 0.5, false);
-      /* tana: qizil to'n, oq hoshiya, qora kamar */
-      k.fillStyle = '#dc2626'; k.beginPath(); k.ellipse(0, -36, 15, 16, 0, 0, 6.2832); k.fill();
-      k.fillStyle = '#fff'; k.beginPath(); k.roundRect ? k.roundRect(-15, -25, 30, 5, 2.5) : k.rect(-15, -25, 30, 5); k.fill();
-      k.fillStyle = '#111'; k.fillRect(-15, -38, 30, 4); k.fillStyle = '#fbbf24'; k.fillRect(-3, -38.5, 6, 5);
-      /* bosh: yuz, soqol, qalpoq */
-      k.fillStyle = '#fcd3b6'; k.beginPath(); k.arc(3, -56, 8, 0, 6.2832); k.fill();
-      k.fillStyle = '#fff'; k.beginPath(); k.moveTo(-4, -55); k.quadraticCurveTo(-3, -42, 5, -40); k.quadraticCurveTo(13, -44, 12, -55); k.quadraticCurveTo(4, -50, -4, -55); k.fill();
-      k.fillStyle = '#111'; k.beginPath(); k.arc(7, -58, 1.2, 0, 6.2832); k.fill();
-      k.fillStyle = '#f87171'; k.beginPath(); k.arc(11, -55.5, 2, 0, 6.2832); k.fill();
-      k.fillStyle = '#dc2626'; k.beginPath(); k.moveTo(-6, -61); k.quadraticCurveTo(0, -74, -12 - sw * 2, -72); k.lineTo(12, -61); k.closePath(); k.fill();
-      k.fillStyle = '#fff'; k.beginPath(); k.arc(-12 - sw * 2, -72, 3.2, 0, 6.2832); k.fill();
-      k.beginPath(); k.roundRect ? k.roundRect(-7, -63, 20, 4.5, 2.2) : k.rect(-7, -63, 20, 4.5); k.fill();
-      /* qo'l: kurak dastasini ushlab turadi */
-      k.strokeStyle = '#b91c1c'; k.lineWidth = 6; k.beginPath(); k.moveTo(2, -45); k.lineTo(16, -32 + sw); k.stroke();
-      k.fillStyle = '#111'; k.beginPath(); k.arc(17, -31 + sw, 3, 0, 6.2832); k.fill();
-      k.restore();
-    }
+    /* Qorbobo va bug'u (canvas bilan chiziladi, rasm fayllari yo'q) */
+    var TAU=6.2832;
+    function C(k,x,y,r,f){k.fillStyle=f;k.beginPath();k.arc(x,y,r,0,TAU);k.fill();}
+    function E(k,x,y,rx,ry,f,a){k.fillStyle=f;k.beginPath();k.ellipse(x,y,rx,ry,a||0,0,TAU);k.fill();}
+    function L(k,x1,y1,x2,y2,w,s){k.strokeStyle=s;k.lineWidth=w;k.lineCap='round';k.beginPath();k.moveTo(x1,y1);k.lineTo(x2,y2);k.stroke();}
+    function G(k,y0,y1,a,b){var g=k.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+    function RG(k,x,y,r,a,b){var g=k.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+    function fur(k,pts,r){for(var i=0;i<pts.length;i++)C(k,pts[i][0],pts[i][1],r,'#fff');for(i=0;i<pts.length;i++)C(k,pts[i][0]-r*.3,pts[i][1]-r*.3,r*.45,'#f1f5f9');}
+    function line(x1,y1,x2,y2,n){var o=[];for(var i=0;i<=n;i++)o.push([x1+(x2-x1)*i/n,y1+(y2-y1)*i/n]);return o;}
+    function boot(k,a,len,col,back){k.save();k.translate(0,-22);k.rotate(a);L(k,0,0,0,len,8,back?'#7f1d1d':col);
+      k.fillStyle=back?'#0b0b0b':'#1f1f1f';k.beginPath();k.ellipse(3,len+3,6.5,4,0,0,TAU);k.fill();C(k,5,len+1.5,1.2,'rgba(255,255,255,.35)');
+      fur(k,line(-4,len-3,4,len-3,3),2);k.restore();}
+    function shovel(k,sw){L(k,2,-46,34,-7,3.4,'#a16207');L(k,2,-46,34,-7,1.2,'#ca8a04');L(k,0,-48,5,-44,5,'#1f2937');
+      var g=k.createLinearGradient(30,-12,48,0);g.addColorStop(0,'#e5e7eb');g.addColorStop(1,'#6b7280');k.fillStyle=g;k.strokeStyle='#374151';k.lineWidth=1.2;
+      k.beginPath();k.moveTo(29,-11);k.lineTo(46,-13);k.quadraticCurveTo(50,-6,48,0);k.lineTo(31,0);k.closePath();k.fill();k.stroke();}
+    function face(k,cx,cy,o){o=o||{};var r=o.r||8.5;
+      C(k,cx,cy,r,RG(k,cx,cy,r,'#ffe4d0','#f2b48f'));
+      C(k,cx+r*.55,cy+r*.35,r*.32,'rgba(244,114,128,.55)');
+      if(o.big){C(k,cx+r*.35,cy-r*.1,r*.26,'#111');C(k,cx+r*.42,cy-r*.2,r*.1,'#fff');}
+      else{k.strokeStyle='#111';k.lineWidth=1.3;k.beginPath();k.arc(cx+r*.4,cy-r*.15,r*.18,Math.PI*1.1,Math.PI*1.9);k.stroke();}
+      L(k,cx+r*.1,cy-r*.5,cx+r*.6,cy-r*.55,1.8,'#fff');
+      C(k,cx+r*.95,cy+r*.15,r*.26,RG(k,cx+r*.95,cy+r*.15,r*.26,'#fda4af','#e11d48'));}
+    function beard(k,cx,cy,len,wid){var pts=[];for(var i=0;i<14;i++){var t=i/13,a=Math.PI*(0.15+0.75*t);pts.push([cx+Math.cos(a)*wid*.9-wid*.1,cy+Math.sin(a)*len*.6]);}
+      for(i=0;i<5;i++)pts.push([cx+(i-2)*wid*.25,cy+len*(0.55+0.12*(i%2))]);pts.push([cx+wid*.1,cy+len*.9]);
+      fur(k,pts,wid*.32);E(k,cx+wid*.35,cy+1,wid*.4,wid*.18,'#fff',-0.2);E(k,cx+wid*.85,cy+1,wid*.35,wid*.16,'#fff',0.3);}
+    function hat(k,cx,cy,sw,col,dk){k.fillStyle=G(k,cy-16,cy,col,dk);k.beginPath();k.moveTo(cx-9,cy);k.quadraticCurveTo(cx-4,cy-18,cx-15-sw*2,cy-15);k.quadraticCurveTo(cx+4,cy-22,cx+12,cy);k.closePath();k.fill();
+      fur(k,line(cx-9,cy,cx+12,cy,6),2.6);fur(k,[[cx-15-sw*2,cy-15]],3.6);}
+    /* 1 KLASSIK */
+    function v1(k,ph){var sw=Math.sin(ph),b=-Math.abs(sw)*2;k.save();k.translate(0,b);
+      E(k,-15,-44,10,13,RG(k,-15,-44,13,'#d6a46a','#8a5a2b'),-0.2);L(k,-12,-56,-8,-58,2,'#5b3a1a');C(k,-18,-56,3,'#22c55e');C(k,-12,-58,2.6,'#3b82f6');
+      boot(k,-sw*.5,16,'#b91c1c',1);shovel(k,sw);
+      E(k,0,-36,15.5,16.5,RG(k,0,-36,17,'#f87171','#991b1b'));
+      fur(k,line(-14,-23,14,-23,8),2.6);fur(k,line(0,-50,0,-26,6),1.6);
+      k.fillStyle='#111';k.fillRect(-15.5,-39,31,4.5);k.strokeStyle='#fbbf24';k.lineWidth=1.6;k.strokeRect(-3.2,-39.8,6.4,6);
+      boot(k,sw*.5,16,'#dc2626',0);
+      face(k,3,-56);beard(k,3,-53,16,9);hat(k,3,-62,sw,'#ef4444','#b91c1c');
+      L(k,1,-45,16,-32+sw,7,'#b91c1c');fur(k,[[15,-33+sw]],2.4);C(k,18,-31+sw,3.4,'#166534');k.restore();}
+    /* 6 BUG'U BILAN: oldinda bug'u kurak (plug) itaradi, orqasida Qorbobo */
+    function v6(k,ph){var sw=Math.sin(ph);
+      k.save();k.translate(-22,0);v1(k,ph);k.restore();
+      /* jilov */ k.strokeStyle='#7c2d12';k.lineWidth=1;k.beginPath();k.moveTo(-6,-52);k.quadraticCurveTo(10,-40,30,-34);k.stroke();
+      k.save();k.translate(34,0);var b=-Math.abs(sw)*1.5;k.translate(0,b);
+      function leg(x,a,c){k.save();k.translate(x,-20);k.rotate(a);L(k,0,0,0,18,3.2,c);E(k,0,19,2.6,1.6,'#1f1f1f');k.restore();}
+      leg(-8,sw*.5,'#78350f');leg(10,-sw*.5,'#78350f');
+      E(k,0,-26,16,9,RG(k,0,-26,16,'#c08457','#7c3f1d'));E(k,2,-22,10,4,'#fde7c8');
+      leg(-5,-sw*.5,'#92400e');leg(13,sw*.5,'#92400e');
+      k.fillStyle='#8b4a23';k.beginPath();k.moveTo(10,-31);k.lineTo(20,-46);k.lineTo(26,-44);k.lineTo(18,-26);k.closePath();k.fill();
+      E(k,25,-46,7,5,'#8b4a23',.3);C(k,31,-44,3,RG(k,31,-44,3,'#fca5a5','#dc2626'));C(k,24,-48,1.3,'#111');E(k,20,-51,3,1.6,'#6b3a1a',-.6);
+      k.strokeStyle='#6b4423';k.lineWidth=1.8;k.lineCap='round';k.beginPath();k.moveTo(22,-50);k.lineTo(18,-62);k.lineTo(13,-66);k.moveTo(18,-62);k.lineTo(22,-68);k.moveTo(20,-56);k.lineTo(15,-58);
+      k.moveTo(25,-50);k.lineTo(27,-62);k.lineTo(32,-66);k.moveTo(27,-60);k.lineTo(24,-66);k.stroke();
+      fur(k,line(8,-32,14,-28,2),2.2);C(k,13,-31,1.8,'#fbbf24');
+      /* plug */ L(k,14,-24,22,-10,2.5,'#374151');var g=k.createLinearGradient(20,-16,30,0);g.addColorStop(0,'#fecaca');g.addColorStop(1,'#b91c1c');k.fillStyle=g;k.beginPath();k.moveTo(22,-16);k.quadraticCurveTo(31,-9,30,0);k.lineTo(19,0);k.quadraticCurveTo(23,-8,18,-16);k.closePath();k.fill();
+      k.restore();}
     function stepSanta(dt) {
-      var S = SAN, sc = W < 700 ? 0.8 : 1.1, ox = S.x;
+      var S = SAN, sc = W < 700 ? 0.9 : 1.3, ox = S.x;
       S.x += S.dir * 3.2 * dt; S.ph += 0.3 * dt;
       /* kurak tig'i o'tgan ustunlardagi qor olinadi */
-      var b0 = ox + S.dir * 40 * sc, b1 = S.x + S.dir * 40 * sc, lo = Math.min(b0, b1), hi = Math.max(b0, b1), got = 0;
+      var b0 = ox + S.dir * 60 * sc, b1 = S.x + S.dir * 60 * sc, lo = Math.min(b0, b1), hi = Math.max(b0, b1), got = 0;
       for (var i = Math.max(0, Math.floor(lo / COL)); i <= Math.min(cols - 1, Math.ceil(hi / COL)); i++) { got += h[i] * 0.95; h[i] *= 0.05; }
       S.load = Math.min(30, S.load + got / 60);
       var nThrow = S.load > 0.5 ? Math.min(4, 1 + Math.floor(S.load / 6)) : 0;
@@ -1165,9 +1188,9 @@
       /* tig' oldidagi surilayotgan qor uyumi */
       if (S.load > 0.5) { var rr = Math.min(16, 4 + S.load) * sc; px.fillStyle = '#fff'; px.strokeStyle = LIGHT ? 'rgba(95,135,195,.9)' : 'rgba(180,205,240,.9)'; px.lineWidth = 1.2;
         px.beginPath(); px.ellipse(b1 + S.dir * rr * 0.6, H, rr * 1.2, rr, 0, Math.PI, 0); px.fill(); px.stroke(); }
-      santa(px, S.x, H - 1, S.ph, S.dir, sc);
+      px.save(); px.translate(S.x, H - 1); px.scale(S.dir * sc, sc); v6(px, S.ph); px.restore();
       for (var u = 0; u < S.parts.length; u++) { var e = S.parts[u], D = e.r * 3; px.drawImage(SPR[0], e.x - D / 2, e.y - D / 2, D, D); }
-      if ((S.dir > 0 && S.x > W + 120) || (S.dir < 0 && S.x < -120)) { SAN = null; dirty = true; lastP = 0; }
+      if ((S.dir > 0 && S.x > W + 140) || (S.dir < 0 && S.x < -140)) { SAN = null; trigT = 0; dirty = true; lastP = 0; }
     }
     function frame(t) {
       raf = requestAnimationFrame(frame);
@@ -1189,7 +1212,9 @@
       x.setTransform(SC, 0, 0, SC, 0, 0);
       /* uyum kamdan-kam qayta chiziladi: 0.5 s da bir marta */
       if (SAN) { stepSanta(dt); return; }
-      if (dirty && t - lastP > 500) { dirty = false; lastP = t; drawPile(); if (avgH() >= TRIG) { SAN = { x: sdir > 0 ? -90 : W + 90, dir: sdir, ph: 0, load: 0, parts: [] }; sdir = -sdir; } }
+      if (dirty && t - lastP > 500) { dirty = false; lastP = t; drawPile(); if (avgH() >= TRIG && !trigT) trigT = t; }
+      /* uyum ~1 sm bo'lgach 10 soniya kutiladi, keyin Qorbobo bug'u bilan chiqadi */
+      if (trigT && t - trigT >= 10000) { trigT = 0; SAN = { x: sdir > 0 ? -110 : W + 110, dir: sdir, ph: 0, load: 0, parts: [] }; sdir = -sdir; }
     }
     sprites(); size(); addEventListener('resize', size);
     raf = requestAnimationFrame(frame);
