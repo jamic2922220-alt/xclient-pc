@@ -1023,7 +1023,7 @@
 })();
 
 /* QOR: tushadi va faqat ekran pastida yig'iladi (yozuvlar ustida qolmaydi) (sahifa yangilansa yo'qoladi). 1-dekabr - 28-fevral.
-   Uyum ~1 sm bo'lgach 10 s kutib, Qorbobo bug'u bilan chiqib, qorni kurab-otib ketadi.
+   Pastda qor 10 s turib qolsa, Qorbobo bug'u bilan chiqib, qorni kurab-otib ketadi.
    Palitra yonidagi tugma bilan o'chirib-yoqiladi (localStorage bt_snow).
    Yengil: bitta canvas, 30 fps, tab yashirin bo'lsa to'xtaydi, uyum faqat o'zgarganda chiziladi. */
 (function () {
@@ -1088,7 +1088,7 @@
       x.setTransform(SC, 0, 0, SC, 0, 0);
       var old = h; cols = Math.ceil(W / COL) + 1; h = new Float32Array(cols);
       if (old) for (var i = 0; i < cols && i < old.length; i++) h[i] = old[i];
-      MAX = W < 700 ? 34 : 60; TRIG = W < 700 ? 24 : 38; N = W < 700 ? 35 : 65; dirty = true;
+      MAX = W < 700 ? 34 : 60; TRIG = 1.5; N = W < 700 ? 35 : 65; dirty = true;
       while (flakes.length < N) flakes.push(nf(true));
       flakes.length = N;
     }
@@ -1116,7 +1116,7 @@
       px.fillStyle = g; px.fill();
       px.strokeStyle = LIGHT ? 'rgba(95,135,195,.95)' : 'rgba(180,205,240,.9)'; px.lineWidth = LIGHT ? 1.6 : 1; px.stroke();
     }
-    /* QORBOBO: uyum ~1 sm (38 px) bo'lgach 10 s kutib, bug'u bilan chiqadi, qorni kurab, orqasiga otib, ekrandan chiqib ketadi */
+    /* QORBOBO: pastda qor 10 s turib qolsa, bug'u bilan chiqadi, qorni kurab, orqasiga otib, ekrandan chiqib ketadi */
     function avgH() { var s = 0; for (var i = 0; i < cols; i++) s += h[i]; return s / cols; }
     /* Qorbobo va bug'u (canvas bilan chiziladi, rasm fayllari yo'q) */
     var TAU=6.2832;
@@ -1213,7 +1213,7 @@
       /* uyum kamdan-kam qayta chiziladi: 0.5 s da bir marta */
       if (SAN) { stepSanta(dt); return; }
       if (dirty && t - lastP > 500) { dirty = false; lastP = t; drawPile(); if (avgH() >= TRIG && !trigT) trigT = t; }
-      /* uyum ~1 sm bo'lgach 10 soniya kutiladi, keyin Qorbobo bug'u bilan chiqadi */
+      /* pastda qor paydo bo'lgach 10 soniya kutiladi, keyin Qorbobo bug'u bilan chiqib kurab ketadi */
       if (trigT && t - trigT >= 10000) { trigT = 0; SAN = { x: sdir > 0 ? -110 : W + 110, dir: sdir, ph: 0, load: 0, parts: [] }; sdir = -sdir; }
     }
     sprites(); size(); addEventListener('resize', size);
