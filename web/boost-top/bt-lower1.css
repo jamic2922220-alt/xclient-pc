@@ -1218,3 +1218,7 @@ html:is(#l1,html):is(#l2,html):is(#l3,html) body .tm-middle:has(>.boost-cabinet-
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .xa-link{gap:10px;padding:12px}
 html:is(#l1,html):is(#l2,html):is(#l3,html) body .xa-link a{width:100%;text-align:center}
 }
+
+/* kabinet: JS belgilagan oq qatlamlar (tungi tema) */
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body [data-btw]{background:var(--boost-surface,#0e1528)!important;box-shadow:none!important;border-color:var(--boost-line,#1e293b)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].bt-cab body .tm-content>.uk-article,html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].bt-cab body .tm-content .uk-article{background:var(--boost-surface,#0e1528)!important;box-shadow:none!important}

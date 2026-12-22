@@ -1400,3 +1400,26 @@
   addEventListener('resize', function () { if (open) { place(); var c = open.sh.closest('.bts-card') || open.sh; ['--c-card', '--c-line', '--c-text', '--c-muted', '--c-soft', '--s'].forEach(function (v) { var x = getComputedStyle(c).getPropertyValue(v); if (x) open.m.style.setProperty(v, x.trim()); }); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+/* ===== Kabinet: tungi temada oq fonli qatlamlarni to'q qilish ===== */
+(function () {
+  'use strict';
+  if (!/^\/cabinet(\/|$)/.test(location.pathname)) return;
+  document.documentElement.classList.add('bt-cab');
+  function white(el) {
+    var m = getComputedStyle(el).backgroundColor.match(/\d+(\.\d+)?/g); if (!m) return false;
+    var a = m.length > 3 ? +m[3] : 1; return a > 0.5 && +m[0] > 200 && +m[1] > 200 && +m[2] > 200;
+  }
+  function fix() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var seeds = document.querySelectorAll('.xa-link, #my_servers, .btr-prof, .boost-cabinet-menu-panel, .tm-article-content');
+    for (var i = 0; i < seeds.length; i++) {
+      for (var el = seeds[i].parentElement; el && el !== document.body; el = el.parentElement) {
+        if (dark) { if (!el.hasAttribute('data-btw') && white(el)) { el.setAttribute('data-btw', '1'); } }
+        else if (el.hasAttribute('data-btw')) el.removeAttribute('data-btw');
+      }
+    }
+  }
+  var n = 0, t = setInterval(function () { fix(); if (++n > 20) clearInterval(t); }, 500);
+  new MutationObserver(function () { setTimeout(fix, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
