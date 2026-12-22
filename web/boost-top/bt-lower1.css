@@ -1209,3 +1209,12 @@ html:is(#s1,html):is(#s2,html):is(#s3,html):is(#s4,html):is(#s5,html):is(#s6,htm
 /* konnektlar oynasi: nik to'liq ko'rinadi (qisqartirilmaydi, kerak bo'lsa qatorga o'tadi) */
 html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .bt-cn-modal td.bt-cn-nick { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; word-break: break-word; width: 100%; }
 html:is(#c1,html):is(#c2,html):is(#c3,html):is(#c4,html) body .bt-cn-modal td.bt-cn-nick img { vertical-align: -1px; margin-right: 4px; }
+
+/* kabinet: tungi temada oq fon chiqmasin (telefon va kompyuter) */
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .tm-middle:has(>.boost-cabinet-menu) .tm-content .uk-article{background:var(--boost-surface,#0e1528)!important;box-shadow:none!important;border-color:var(--boost-line,#1e293b)!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body .xa-link{color:var(--boost-text,#e5e7eb)!important}
+@media (max-width:700px){
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .tm-middle:has(>.boost-cabinet-menu) .tm-content .uk-article{padding-left:12px!important;padding-right:12px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .xa-link{gap:10px;padding:12px}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .xa-link a{width:100%;text-align:center}
+}
