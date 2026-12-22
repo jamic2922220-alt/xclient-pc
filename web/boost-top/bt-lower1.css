@@ -1250,3 +1250,46 @@ html:is(#l1,html):is(#l2,html):is(#l3,html):is(#l4,html) body .boost-listing-sec
 @media (max-width:360px){
 html:is(#l1,html):is(#l2,html):is(#l3,html):is(#l4,html) body nav.bt-tabbar :is(a,button) span{font-size:10px!important;letter-spacing:-.01em;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
 }
+
+/* ===== TOP auksioni: qizil lenta (A) ===== */
+a.bt-auc-rb{position:relative;z-index:60;display:flex;align-items:center;gap:14px;padding:9px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(90deg,#b45309,#dc2626,#b45309);background-size:200% 100%;animation:btAucBg 6s linear infinite;color:#fff!important;text-decoration:none!important;font:700 15px/1.25 'IBM Plex Sans',system-ui,sans-serif}
+@keyframes btAucBg{to{background-position:200% 0}}
+a.bt-auc-rb .bt-auc-live{flex:none;font:800 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em;background:#fff;color:#b91c1c;border-radius:999px;padding:4px 9px}
+a.bt-auc-rb .bt-auc-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.bt-auc-rb .bt-auc-tm{flex:none;font:800 17px 'JetBrains Mono',monospace;background:rgba(0,0,0,.28);border-radius:9px;padding:3px 10px}
+a.bt-auc-rb.hot .bt-auc-tm{animation:btAucBlink 1s steps(2) infinite}
+@keyframes btAucBlink{0%,49%{background:rgba(0,0,0,.28);color:#fff}50%,100%{background:#fff;color:#b91c1c}}
+a.bt-auc-rb .bt-auc-p{flex:none;font-size:14px;opacity:.95}a.bt-auc-rb .bt-auc-p b{font:800 15px 'JetBrains Mono',monospace}
+a.bt-auc-rb .bt-auc-more{flex:none;font-style:normal;font-size:12px;opacity:.85}
+a.bt-auc-rb .bt-auc-go{flex:none;margin-left:auto;background:#fff;color:#111;border-radius:10px;padding:7px 14px;font-weight:800;font-size:14px}
+a.bt-auc-rb:hover .bt-auc-go{transform:translateY(-1px)}
+@media (max-width:700px){
+a.bt-auc-rb{flex-wrap:wrap;gap:6px 10px;padding-block:8px;font-size:13.5px}
+a.bt-auc-rb .bt-auc-t{flex:1 1 100%;order:-1;white-space:normal;font-size:13.5px}
+a.bt-auc-rb .bt-auc-live{order:-2}
+a.bt-auc-rb .bt-auc-more{display:none}
+a.bt-auc-rb .bt-auc-go{padding:6px 12px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){a.bt-auc-rb,a.bt-auc-rb.hot .bt-auc-tm{animation:none}}
+
+/* ===== TOP auksioni: /auction/N/ sahifasi ===== */
+html.bt-auc-page article.uk-article > *:not(h1):not(.bt-auc){display:none!important}
+html.bt-auc-page article.uk-article > h1.uk-article-title{margin-bottom:14px}
+.bt-auc{max-width:560px;margin:0 auto;background:var(--boost-surface,#fff);border:1px solid var(--boost-line,#e5e9f2);border-top:4px solid #dc2626;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;color:var(--boost-text,#0f172a)}
+.bt-auc-hd{display:flex;align-items:center;justify-content:space-between}.bt-auc-hd b{font:400 26px 'Russo One',sans-serif}
+.bt-auc .bt-auc-live{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.06em;background:rgba(220,38,38,.14);color:#dc2626;border-radius:999px;padding:5px 11px}
+.bt-auc-kp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bt-auc-kp div{background:var(--boost-surface-soft,#f4f6fb);border-radius:14px;padding:12px 14px}
+.bt-auc-kp small{display:block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--boost-muted,#64748b)}
+.bt-auc-kp b{display:block;font:800 30px/1.15 'JetBrains Mono',monospace;margin-top:4px}.bt-auc-clock{color:#d97706}.bt-auc.hot .bt-auc-clock{color:#dc2626}
+.bt-auc-ld{font-size:15px}.bt-auc-ld a{font-weight:800;color:inherit!important;text-decoration:underline!important;text-underline-offset:3px}
+.bt-auc-k{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--boost-muted,#64748b);margin-bottom:-6px}
+.bt-auc-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bt-auc-steps button{min-height:44px;border-radius:12px;border:1.5px solid var(--boost-line,#e5e9f2);background:var(--boost-surface-soft,#f4f6fb);color:var(--boost-text,#0f172a);font:800 15px 'JetBrains Mono',monospace;cursor:pointer}
+.bt-auc-steps button.on{background:var(--boost-accent,#3b82f6);border-color:var(--boost-accent,#3b82f6);color:#fff}
+.bt-auc-srv{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.bt-auc-srv select{width:100%!important;height:44px;border-radius:12px;border:1.5px solid var(--boost-line,#e5e9f2);background:var(--boost-surface,#fff);color:var(--boost-text,#0f172a);padding:0 10px;font-size:15px}
+.bt-auc-pay{min-height:20px;font-weight:700;color:var(--boost-muted,#64748b);font-size:14.5px}
+.bt-auc-ag{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}.bt-auc-ag input{width:22px;height:22px}
+.bt-auc-bid{min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font:800 17px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.bt-auc-rules{margin:0;font-size:13.5px;color:var(--boost-muted,#64748b);line-height:1.5}
+@media (max-width:420px){.bt-auc{padding:16px}.bt-auc-kp b{font-size:24px}.bt-auc-steps{gap:6px}.bt-auc-steps button{font-size:13.5px}}
