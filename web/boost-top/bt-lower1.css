@@ -1225,3 +1225,28 @@ html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].bt-cab body .tm-con
 html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body [data-btw]{background-image:none!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body [data-btwb]::before,html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark] body [data-btwa]::after{background:var(--boost-surface,#0e1528)!important}
 html:is(#l1,html):is(#l2,html):is(#l3,html)[data-theme=dark].bt-cab body :is(.tm-content-boxed .tm-content,main.tm-content,.tm-main,.tm-grid-block){background:transparent!important;box-shadow:none!important}
+
+/* ===== Telefon: mayda detallar (diagnostika 22.12) ===== */
+@media (max-width:700px){
+/* sarlavha so'z o'rtasidan bo'linmasin */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-page .boost-page-head h1.uk-article-title{overflow-wrap:normal!important;word-break:normal!important;hyphens:manual;font-size:clamp(24px,7.4vw,32px)!important}
+/* juda kichik yozuvlar */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bts-lbl small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .bts-lbl small span{font-size:10px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-st-n small,html:is(#l1,html):is(#l2,html):is(#l3,html) body .bt-st-ax span{font-size:10px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-player-table th,html:is(#l1,html):is(#l2,html):is(#l3,html) body th.boost-player-th-score,html:is(#l1,html):is(#l2,html):is(#l3,html) body th.boost-player-th-time{font-size:11px!important}
+/* barmoq bilan bosiladigan tugmalar kamida 36px */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-seg button{min-height:36px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-mail button{min-height:38px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btv-agree input[type=checkbox],html:is(#l1,html):is(#l2,html):is(#l3,html) body input#remember{width:22px!important;height:22px!important;min-width:22px;flex:none}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body .btv-agree label{padding-block:4px;line-height:1.45}
+html:is(#l1,html):is(#l2,html):is(#l3,html) body a.btr-au-fg{display:inline-block;padding-block:8px}
+}
+/* OK tugmasi: oq yozuv o'qilsin */
+html:is(#l1,html):is(#l2,html):is(#l3,html) body a.btx-net-ok{background:#c2410c!important}
+@media (max-width:700px){
+html:is(#x1,html):is(#x2,html):is(#x3,html):is(#x4,html):is(#x5,html):is(#x6,html):is(#x7,html):is(#x8,html):is(#x9,html):is(#x10,html).btr-home body #all_servers td.bt-st .bt-st-n span.r small{font-size:10px!important}
+html:is(#l1,html):is(#l2,html):is(#l3,html):is(#l4,html) body .boost-listing-section.bts .bts-card .bts-lbl small{font-size:10px!important}
+}
+@media (max-width:360px){
+html:is(#l1,html):is(#l2,html):is(#l3,html):is(#l4,html) body nav.bt-tabbar :is(a,button) span{font-size:10px!important;letter-spacing:-.01em;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+}
