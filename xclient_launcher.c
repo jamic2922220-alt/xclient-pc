@@ -3012,13 +3012,23 @@ static DWORD WINAPI gcw_thread(LPVOID arg)
             ULONG_PTR a = (ULONG_PTR)er->ExceptionAddress; int bi = -1;
             for (int i = 0; i < nm; i++) if (mods[i].base <= a && (bi < 0 || mods[i].base > mods[bi].base)) bi = i;
             char one[120]; _snprintf(one, sizeof(one), "%08lx mod=%s+%lx", code, bi >= 0 ? mods[bi].name : "?", bi >= 0 ? (unsigned long)(a - mods[bi].base) : (unsigned long)a); one[119] = 0;
-            if (de.u.Exception.dwFirstChance) { nex++; if (!fc[0]) lstrcpynA(fc, one, sizeof(fc)); lstrcpynA(lc, one, sizeof(lc)); break; }
+            if (de.u.Exception.dwFirstChance) {
+                nex++; if (!fc[0]) lstrcpynA(fc, one, sizeof(fc)); lstrcpynA(lc, one, sizeof(lc));
+                /* 1.0.233: o'yin xatoni o'zi ushlab yopilsa ikkinchi imkoniyat kelmaydi ("nosc", stk=-).
+                   Birinchi kirish xatosida (c0000005) stek va damp bir marta olinadi - keyin yiqilsa sabab ko'rinadi. */
+                if (code == EXCEPTION_ACCESS_VIOLATION && !stk[0] && proc) {
+                    if (er->NumberParameters >= 2) { _snprintf(acc, sizeof(acc), " acc=%c@%lx", er->ExceptionInformation[0] == 0 ? 'r' : er->ExceptionInformation[0] == 1 ? 'w' : 'x', (unsigned long)er->ExceptionInformation[1]); acc[sizeof(acc) - 1] = 0; }
+                    if (bi >= 0) lstrcpynA(g_gcw_mod, mods[bi].name, sizeof(g_gcw_mod));
+                    dbg_stack(proc, de.dwThreadId, mods, nm, stk, sizeof(stk)); dbg_dump(proc, pid, de.dwThreadId, er);
+                }
+                break;
+            }
             if (!sc[0]) {                            /* haqiqiy yiqilish: hech kim ushlamadi */
                 lstrcpynA(sc, one, sizeof(sc));
                 if (bi >= 0) lstrcpynA(g_gcw_mod, mods[bi].name, sizeof(g_gcw_mod));
                 if (code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2) {
                     _snprintf(acc, sizeof(acc), " acc=%c@%lx", er->ExceptionInformation[0] == 0 ? 'r' : er->ExceptionInformation[0] == 1 ? 'w' : 'x', (unsigned long)er->ExceptionInformation[1]); acc[sizeof(acc) - 1] = 0; }
-                if (proc) { dbg_stack(proc, de.dwThreadId, mods, nm, stk, sizeof(stk)); dbg_dump(proc, pid, de.dwThreadId, er); }
+                if (proc) { stk[0] = 0; dbg_stack(proc, de.dwThreadId, mods, nm, stk, sizeof(stk)); dbg_dump(proc, pid, de.dwThreadId, er); }
             }
             break; }
         case EXIT_PROCESS_DEBUG_EVENT: exitc = de.u.ExitProcess.dwExitCode; done = TRUE; break;
