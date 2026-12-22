@@ -7,8 +7,8 @@ function rdj($f) { global $G; $s = @file_get_contents($f); return $s ? json_deco
 $now = time();
 
 echo "=== Kunlar: ochilish / muammolar (kompyuter soni) ===\n";
-$keys = array('netmon', 'hitch', 'game_crash', 'start_fail', 'proc_fail', 'join_fail', 'join_stuck', 'menu_wd', 'menu_lite', 'classic', 'classic_back', 'tb_fix', 'pman_fix', 'mob_join', 'mob_rc', 'mob_crash', 'mob_anr', 'mob_lowmem');
-for ($i = 0; $i < 4; $i++) {
+$keys = array('netmon', 'hitch', 'game_crash', 'start_fail', 'proc_fail', 'join_fail', 'join_stuck', 'menu_wd', 'menu_lite', 'classic', 'classic_back', 'tb_fix', 'pman_fix', 'mob_join', 'mob_rc', 'mob_crash', 'mob_anr', 'mob_lowmem', 'upd_fail', 'safe_mode', 'autover', 'tls12_on', 'rl_busy', 'relay', 'demo_bar');
+for ($i = 0; $i < 7; $i++) {
     $d = date('Y-m-d', strtotime("-$i day"));
     $p = rdj("$D/probs/$d.php"); $dd = rdj("$D/daily/$d.php");
     $o = array(); foreach ($keys as $k) if (!empty($p[$k])) $o[] = "$k=" . count($p[$k]);
@@ -22,7 +22,8 @@ foreach ((array)glob("$D/dev/*.php") as $f) {
     if (isset($o['seen']) && $now - $o['seen'] < 86400) { $v = isset($o['ver']) ? $o['ver'] : '?'; $ver[$v] = (isset($ver[$v]) ? $ver[$v] : 0) + 1; }
     if (!empty($o['cr']['t']) && $now - $o['cr']['t'] < 2 * 86400) $cr[] = array($o['cr']['t'], isset($o['ver']) ? $o['ver'] : '', $o['cr']);
 }
-arsort($ver); $n = 0; foreach ($ver as $v => $c) { if ($n++ > 8) break; echo "$v: $c\n"; }
+arsort($ver); $n = 0; $tot = array_sum($ver); foreach ($ver as $v => $c) { if ($n++ > 8) break; echo "$v: $c (" . ($tot ? round($c * 100 / $tot) : 0) . "%)\n"; }
+echo "jami 24 soatda: $tot kompyuter\n";
 
 echo "\n=== netmon (lag aniqlagich, oxirgilari) ===\n";
 $px = rdj("$D/probs_x.php");
