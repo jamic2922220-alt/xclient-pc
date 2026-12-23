@@ -2071,3 +2071,14 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ===== kod ko'rish tugmalarini o'chirish (F12, Ctrl+Shift+I/J/C, Ctrl+U, Ctrl+S).
+   O'ng tugma va matn belgilash ataylab qoldirilgan - o'yinchilar server IP manzilini nusxalaydi. ===== */
+(function () {
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (e.key === 'F12' || (c && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c')) || (c && !e.shiftKey && (k === 'u' || k === 's'))) {
+      e.preventDefault(); e.stopPropagation(); return false;
+    }
+  }, true);
+})();
