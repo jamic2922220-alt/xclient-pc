@@ -252,8 +252,8 @@ static void xc_sign(char *url, size_t cap)
 
 static char *http_get(const char *url, DWORD *outLen)
 {
-    char surl[2600];
-    if (XC_SIG_SECRET[0] && strstr(url, "xc_api.php") && strlen(url) < sizeof(surl) - 200) {
+    char surl[9216];   /* hello URL url[9000] gacha bo'lishi mumkin (hw/demolar/skrinshotlar) - imzo sig'ishi uchun katta */
+    if (XC_SIG_SECRET[0] && strstr(url, "xc_api.php") && strlen(url) < sizeof(surl) - 120) {
         lstrcpynA(surl, url, sizeof(surl)); xc_sign(surl, sizeof(surl)); url = surl;
     }
     HINTERNET h = open_url(url);
