@@ -1793,3 +1793,14 @@ a.bt-auc-rb.fire{box-shadow:0 0 0 2px #fde047,0 18px 40px -12px rgba(239,68,68,.
 #bt-aucp .bt-auc-eye{border-radius:999px!important}
 .bt-aucp-pst.live .bt-aucp-pc2{outline:2px solid #dc2626;outline-offset:-2px}
 .bt-aucp-pst.soon .bt-aucp-pc2{outline:2px solid #f59e0b;outline-offset:-2px}
+
+/* ===== "Kod himoyalangan" oynasi (o'ng tugma, Ctrl+U, F12) ===== */
+.bt-lock{position:fixed;z-index:2147483002;width:min(300px,calc(100vw - 16px));padding:12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#fff;
+  background:linear-gradient(150deg,#1e293b,#0f172a);box-shadow:0 20px 50px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);animation:btLockIn .18s ease-out}
+.bt-lock.mid{left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));padding:18px;animation:btLockMid .22s ease-out}
+@keyframes btLockIn{from{opacity:0;transform:scale(.94)}}@keyframes btLockMid{from{opacity:0;transform:translate(-50%,-46%)}}
+.bt-lock-h{display:flex;gap:10px;align-items:center}
+.bt-lock-i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,#f59e0b,#dc2626)}
+.bt-lock-h b{display:block;font-size:15px}.bt-lock-h small{display:block;font-size:12.5px;line-height:1.35;color:#cbd5e1}
+.bt-lock button{min-height:38px;border:0;border-radius:10px;cursor:pointer;font:700 14px 'IBM Plex Sans',sans-serif}
+.bt-lock-c{background:#fff;color:#0f172a}.bt-lock-x{background:rgba(255,255,255,.1);color:#fff}
