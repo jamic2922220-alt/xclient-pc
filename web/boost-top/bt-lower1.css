@@ -1517,3 +1517,4 @@ a.bt-auc-badge{display:inline-flex;align-self:flex-start;width:max-content;max-w
 a.bt-auc-badge b{display:block;font-size:14px}a.bt-auc-badge small{display:block;font:600 11.5px 'JetBrains Mono',monospace;opacity:.8}
 @media (max-width:1200px){.bt-aucp-cal{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-aucp-fame{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.bt-aucp-cal{grid-template-columns:minmax(0,1fr)}.bt-aucp-fame{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-aucp-fl{grid-column:1/-1}.bt-aucp-fc b{font-size:22px}.bt-aucp-map{width:52px;height:38px}}
+.bt-aucp-fame>.bt-aucp-empty{grid-column:1/-1}
