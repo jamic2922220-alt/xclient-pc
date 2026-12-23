@@ -160,35 +160,70 @@ static HINTERNET open_url(const char *url)
 }
 
 /* kichik javob (API, manifest) -> malloc'langan satr */
-/* ---- Rasmiy launcher imzosi (HMAC-SHA256, WinCrypt) ---------------------
+/* ---- Rasmiy launcher imzosi (HMAC-SHA256) -------------------------------
  * xc_api.php so'rovlariga &ts=<now>&sig=HMAC(secret,"a|d|ts") qo'shiladi.
  * Server o'sha sirni config'da saqlaydi va tekshiradi. Sir faqat rasmiy build
- * ichida (XC_SIG_SECRET, CI kiritadi) - ochiq kodda bo'sh. Bo'sh bo'lsa imzolanmaydi. */
+ * ichida (XC_SIG_SECRET, CI kiritadi) - ochiq kodda bo'sh. Bo'sh bo'lsa imzolanmaydi.
+ * SHA-256 mustaqil yozilgan (CryptoAPI'ga bog'liq emas - XP dan 11 gacha har Windows'da ishlaydi). */
+typedef struct { unsigned int h[8]; unsigned long long len; unsigned char buf[64]; unsigned int n; } sha256_ctx;
+static unsigned int sha_ror(unsigned int x, int n) { return (x >> n) | (x << (32 - n)); }
+static void sha256_block(sha256_ctx *c, const unsigned char *p)
+{
+    static const unsigned int K[64] = {
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2 };
+    unsigned int w[64], a, b, cc, d, e, f, g, h, t1, t2; int i;
+    for (i = 0; i < 16; i++) w[i] = ((unsigned int)p[i*4] << 24) | ((unsigned int)p[i*4+1] << 16) | ((unsigned int)p[i*4+2] << 8) | p[i*4+3];
+    for (i = 16; i < 64; i++) {
+        unsigned int s0 = sha_ror(w[i-15],7) ^ sha_ror(w[i-15],18) ^ (w[i-15] >> 3);
+        unsigned int s1 = sha_ror(w[i-2],17) ^ sha_ror(w[i-2],19) ^ (w[i-2] >> 10);
+        w[i] = w[i-16] + s0 + w[i-7] + s1;
+    }
+    a=c->h[0];b=c->h[1];cc=c->h[2];d=c->h[3];e=c->h[4];f=c->h[5];g=c->h[6];h=c->h[7];
+    for (i = 0; i < 64; i++) {
+        unsigned int S1 = sha_ror(e,6) ^ sha_ror(e,11) ^ sha_ror(e,25);
+        unsigned int ch = (e & f) ^ (~e & g);
+        t1 = h + S1 + ch + K[i] + w[i];
+        unsigned int S0 = sha_ror(a,2) ^ sha_ror(a,13) ^ sha_ror(a,22);
+        unsigned int maj = (a & b) ^ (a & cc) ^ (b & cc);
+        t2 = S0 + maj;
+        h=g;g=f;f=e;e=d+t1;d=cc;cc=b;b=a;a=t1+t2;
+    }
+    c->h[0]+=a;c->h[1]+=b;c->h[2]+=cc;c->h[3]+=d;c->h[4]+=e;c->h[5]+=f;c->h[6]+=g;c->h[7]+=h;
+}
+static void sha256_init(sha256_ctx *c) {
+    c->h[0]=0x6a09e667;c->h[1]=0xbb67ae85;c->h[2]=0x3c6ef372;c->h[3]=0xa54ff53a;
+    c->h[4]=0x510e527f;c->h[5]=0x9b05688c;c->h[6]=0x1f83d9ab;c->h[7]=0x5be0cd19;c->len=0;c->n=0;
+}
+static void sha256_update(sha256_ctx *c, const unsigned char *p, size_t n) {
+    c->len += n;
+    while (n) { unsigned int k = 64 - c->n; if (k > n) k = (unsigned int)n; memcpy(c->buf + c->n, p, k); c->n += k; p += k; n -= k; if (c->n == 64) { sha256_block(c, c->buf); c->n = 0; } }
+}
+static void sha256_final(sha256_ctx *c, unsigned char *out) {
+    unsigned long long bits = c->len * 8; unsigned char pad = 0x80, z = 0, L[8]; int i;
+    sha256_update(c, &pad, 1);
+    while (c->n != 56) sha256_update(c, &z, 1);
+    for (i = 0; i < 8; i++) L[i] = (unsigned char)(bits >> (56 - i*8));
+    sha256_update(c, L, 8);
+    for (i = 0; i < 8; i++) { out[i*4]=(unsigned char)(c->h[i]>>24); out[i*4+1]=(unsigned char)(c->h[i]>>16); out[i*4+2]=(unsigned char)(c->h[i]>>8); out[i*4+3]=(unsigned char)c->h[i]; }
+}
 static int hmac_sha256_hex(const char *key, DWORD keylen, const char *msg, DWORD msglen, char *out)
 {
-    HCRYPTPROV hProv = 0; HCRYPTHASH hHash = 0; HCRYPTKEY hKey = 0; int ok = 0;
-    struct { BLOBHEADER hdr; DWORD len; BYTE key[256]; } kb;
-    if (keylen > sizeof(kb.key)) return 0;
-    kb.hdr.bType = PLAINTEXTKEYBLOB; kb.hdr.bVersion = CUR_BLOB_VERSION; kb.hdr.reserved = 0; kb.hdr.aiKeyAlg = CALG_RC2;
-    kb.len = keylen; memcpy(kb.key, key, keylen);
-    if (!CryptAcquireContextA(&hProv, NULL, MS_ENH_RSA_AES_PROV_A, PROV_RSA_AES, CRYPT_VERIFYCONTEXT)) return 0;
-    if (CryptImportKey(hProv, (BYTE *)&kb, (DWORD)(sizeof(BLOBHEADER) + sizeof(DWORD) + keylen), 0, CRYPT_IPSEC_HMAC_KEY, &hKey)) {
-        if (CryptCreateHash(hProv, CALG_HMAC, hKey, 0, &hHash)) {
-            HMAC_INFO hi; ZeroMemory(&hi, sizeof(hi)); hi.HashAlgid = CALG_SHA_256;
-            if (CryptSetHashParam(hHash, HP_HMAC_INFO, (BYTE *)&hi, 0) && CryptHashData(hHash, (const BYTE *)msg, msglen, 0)) {
-                BYTE dig[32]; DWORD dl = 32;
-                if (CryptGetHashParam(hHash, HP_HASHVAL, dig, &dl, 0) && dl == 32) {
-                    static const char hx[] = "0123456789abcdef";
-                    for (DWORD i = 0; i < 32; i++) { out[i * 2] = hx[dig[i] >> 4]; out[i * 2 + 1] = hx[dig[i] & 15]; }
-                    out[64] = 0; ok = 1;
-                }
-            }
-        }
-    }
-    if (hHash) CryptDestroyHash(hHash);
-    if (hKey) CryptDestroyKey(hKey);
-    if (hProv) CryptReleaseContext(hProv, 0);
-    return ok;
+    unsigned char k[64], ki[64], ko[64], ih[32]; sha256_ctx c; int i;
+    memset(k, 0, 64);
+    if (keylen > 64) { sha256_ctx t; sha256_init(&t); sha256_update(&t, (const unsigned char *)key, keylen); sha256_final(&t, k); }
+    else memcpy(k, key, keylen);
+    for (i = 0; i < 64; i++) { ki[i] = k[i] ^ 0x36; ko[i] = k[i] ^ 0x5c; }
+    sha256_init(&c); sha256_update(&c, ki, 64); sha256_update(&c, (const unsigned char *)msg, msglen); sha256_final(&c, ih);
+    sha256_init(&c); sha256_update(&c, ko, 64); sha256_update(&c, ih, 32); sha256_final(&c, ih);
+    { static const char hx[] = "0123456789abcdef"; for (i = 0; i < 32; i++) { out[i*2] = hx[ih[i] >> 4]; out[i*2+1] = hx[ih[i] & 15]; } out[64] = 0; }
+    return 1;
 }
 /* URL query'dan "name=" qiymatini oladi (?name= yoki &name=, keyingi & gacha). 1=topildi */
 static int url_param(const char *url, const char *name, char *out, size_t cap)
