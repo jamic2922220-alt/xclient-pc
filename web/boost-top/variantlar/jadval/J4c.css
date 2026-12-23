@@ -1,7 +1,0 @@
-/* J4c — Shkala: pastda o'lchov chizig'i (har 10%), to'lgan qism rangli */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc{padding-bottom:24px}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{background:linear-gradient(90deg,color-mix(in srgb,var(--s) 4%,transparent),color-mix(in srgb,var(--s) 24%,transparent))}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots{display:block!important;position:absolute;left:0;right:0;bottom:0;height:8px;max-width:none;z-index:0;grid-area:auto;
- background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--boost-muted,#64748b) 45%,transparent) 0 1px,transparent 1px 10%) 0 100%/100% 6px no-repeat,linear-gradient(var(--s),var(--s)) 0 100%/var(--pct,0%) 3px no-repeat}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-dots i{display:none}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::after{bottom:0;top:auto;height:100%;opacity:calc(min(1,var(--pn,0))*.8)}

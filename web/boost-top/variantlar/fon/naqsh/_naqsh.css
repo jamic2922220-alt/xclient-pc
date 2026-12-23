@@ -1,7 +1,0 @@
-/* Sahifa foni: ikki chetda xira kontur belgilar naqshi. --sw (JS) chetdagi bo'sh joy kengligi */
-html:is(#f1,html):is(#f2,html):is(#f3,html){--nq:rgba(15,23,42,.10);--nq2:color-mix(in srgb,var(--boost-accent,#3b82f6) 22%,transparent)}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body,html:is(#f1,html):is(#f2,html):is(#f3,html) body .tm-page-bg{background:transparent!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html){background:#f6f7f9!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html)[data-theme=dark]{background:#070b17!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html)[data-theme=dark]{--nq:rgba(255,255,255,.11);--nq2:color-mix(in srgb,var(--boost-accent,#3b82f6) 30%,transparent)}
-html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--nq)}

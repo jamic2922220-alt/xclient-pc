@@ -1,5 +1,0 @@
-/* J4b — Chiziqli: to'lgan qism harakatlanuvchi qiya chiziqlar */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--s) 26%,transparent) 0 10px,color-mix(in srgb,var(--s) 14%,transparent) 10px 20px);background-size:28.28px 28.28px;animation:btxStripe 1.4s linear infinite}
-@keyframes btxStripe{to{background-position:28.28px 0}}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::after{width:3px;border-radius:3px}
-@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{animation:none}}

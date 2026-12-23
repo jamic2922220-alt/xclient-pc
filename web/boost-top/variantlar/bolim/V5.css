@@ -1,8 +1,0 @@
-/* V5 — Shisha: kartaning orqasida rangli xira dog'lar, shisha effekt */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts{background:var(--boost-surface,#fff)!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-card{position:relative;overflow:hidden;isolation:isolate;border:1px solid color-mix(in srgb,var(--s) 30%,var(--boost-line,#e5e9f2))!important;
- background:radial-gradient(40% 90% at 0 0,color-mix(in srgb,var(--s) 28%,transparent),transparent 70%),radial-gradient(35% 80% at 100% 100%,color-mix(in srgb,var(--boost-accent,#2563eb) 22%,transparent),transparent 70%),color-mix(in srgb,var(--boost-surface,#fff) 70%,transparent)!important;
- backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 20px 40px -28px var(--s)!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-stat{background:color-mix(in srgb,var(--boost-surface,#fff) 60%,transparent)!important;border-color:color-mix(in srgb,var(--s) 25%,transparent)!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-ring .tk.on{filter:drop-shadow(0 0 5px var(--s))!important}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .boost-listing-section.bts .bts-pos{background:linear-gradient(135deg,var(--s),var(--s2))!important;color:#fff!important;box-shadow:0 6px 14px -6px var(--s)!important}

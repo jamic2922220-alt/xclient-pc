@@ -1,9 +1,0 @@
-/* C3 Bombsite A / B */
-html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::before,html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::after{display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;
- font:900 clamp(90px,calc(var(--sw,0px)*.7),220px)/1 'Russo One','Impact',sans-serif;color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--fa) calc(50% + var(--fk)*30%),transparent);
- background:radial-gradient(60% 40% at 50% 50%,color-mix(in srgb,var(--fa) calc(var(--fk)*18%),transparent),transparent 70%);text-shadow:0 0 30px color-mix(in srgb,var(--fa) calc(var(--fk)*50%),transparent)}
-html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::before{content:"A"}
-html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body::after{content:"B";-webkit-text-stroke-color:color-mix(in srgb,var(--fv) calc(50% + var(--fk)*30%),transparent)}
-html:is(#f1,html):is(#f2,html):is(#f3,html).btf-on body .tm-page-bg::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(90deg,var(--fi) 0,var(--fi) 100%);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M10 30h80v50H10zM20 42v12h34V42zM60 42v8h8v-8zM72 42v8h8v-8zM60 54v8h8v-8zM72 54v8h8v-8zM20 60v12h34V60z'/%3E%3Crect x='22' y='20' width='56' height='12' rx='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M10 30h80v50H10zM20 42v12h34V42zM60 42v8h8v-8zM72 42v8h8v-8zM60 54v8h8v-8zM72 54v8h8v-8zM20 60v12h34V60z'/%3E%3Crect x='22' y='20' width='56' height='12' rx='3'/%3E%3C/svg%3E");-webkit-mask-position:3% 72%;mask-position:3% 72%;-webkit-mask-size:0px 0px;mask-size:0px 0px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body .tm-page-bg::after{display:none}

@@ -1,5 +1,0 @@
-/* J4a — Nur: to'lgan qism ustidan yaltiroq o'tib turadi */
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--s) 6%,transparent),color-mix(in srgb,var(--s) 34%,transparent));animation:btxShine 3.4s linear infinite}
-html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:nth-of-type(3)::before{animation-delay:-.9s}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:nth-of-type(4)::before{animation-delay:-1.8s}html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc:nth-of-type(5)::before{animation-delay:-2.6s}
-@keyframes btxShine{from{background-position:150% 0,0 0}to{background-position:-100% 0,0 0}}
-@media(prefers-reduced-motion:reduce){html:is(#l1,html):is(#l2,html):is(#l3,html) body .btr-pc::before{animation:none}}

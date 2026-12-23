@@ -1,6 +1,0 @@
-/* Sahifa foni (ikki chetdagi bo'sh joy): umumiy asos. --fa urg'u (palitra), --fb asosiy rang */
-html:is(#f1,html):is(#f2,html):is(#f3,html){--fa:var(--boost-accent,#3b82f6);--fv:#8b5cf6;--fb:#f2f5fb;--fl:color-mix(in srgb,var(--fa) 22%,transparent);--fk:.6;
- --fm:linear-gradient(90deg,#000 0,#000 10%,rgba(0,0,0,.28) 24%,rgba(0,0,0,.28) 76%,#000 90%,#000 100%);background:var(--fb)!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html)[data-theme=dark]{--fb:#060a16;--fl:color-mix(in srgb,var(--fa) 30%,transparent);--fk:1}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body,html:is(#f1,html):is(#f2,html):is(#f3,html) body .tm-page-bg{background:transparent!important}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body::before,html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}

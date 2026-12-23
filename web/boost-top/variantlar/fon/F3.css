@@ -1,5 +1,0 @@
-/* F3 Sota (olti burchak) */
-html:is(#f1,html):is(#f2,html):is(#f3,html) body::before{background:color-mix(in srgb,var(--fa) calc(22% + var(--fk)*18%),transparent);
- -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48v49M56 48v49' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/56px 97px,var(--fm);-webkit-mask-composite:source-in;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48v49M56 48v49' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/56px 97px intersect,var(--fm)}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{background:radial-gradient(22% 50% at 0 40%,color-mix(in srgb,var(--fa) calc(var(--fk)*30%),transparent),transparent 70%),radial-gradient(22% 50% at 100% 60%,color-mix(in srgb,var(--fv) calc(var(--fk)*30%),transparent),transparent 70%);animation:fnPulse 6s ease-in-out infinite}
-@keyframes fnPulse{50%{opacity:.55}}

@@ -1,8 +1,0 @@
-/* F1 Neon setka (pol) */
-html:is(#f1,html):is(#f2,html):is(#f3,html) body::before{background:radial-gradient(70% 45% at 50% -5%,color-mix(in srgb,var(--fa) calc(var(--fk)*28%),transparent),transparent 70%),
- linear-gradient(var(--fl) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,var(--fl) 1px,transparent 1px) 0 0/56px 56px;
- -webkit-mask:var(--fm);mask:var(--fm);opacity:.55}
-html:is(#f1,html):is(#f2,html):is(#f3,html) body::after{top:auto;height:48vh;background:linear-gradient(color-mix(in srgb,var(--fa) 55%,transparent) 1.5px,transparent 1.5px) 0 0/80px 80px,linear-gradient(90deg,color-mix(in srgb,var(--fa) 55%,transparent) 1.5px,transparent 1.5px) 0 0/80px 80px;
- transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%;opacity:calc(var(--fk)*.55);
- -webkit-mask:linear-gradient(0deg,#000,transparent 85%);mask:linear-gradient(0deg,#000,transparent 85%);animation:fnFloor 4s linear infinite}
-@keyframes fnFloor{to{background-position:0 80px,0 80px}}

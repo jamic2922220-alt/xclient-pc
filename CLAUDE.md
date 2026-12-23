@@ -13,6 +13,8 @@ va launcher 1.0.219 da to'liq ishlaydi. Unga tegadigan har qanday o'zgarishdan k
     HWND_TOPMOST har 250 ms, site `dbar` buyrug'i, `demo_bar` hisoboti.
   - xc_api.php: vcmd ro'yxatida `dbar`, prob ro'yxatida `demo_bar`.
 
-## boost-top sayt fayllari (bt-lower1)
-- Tahrir faqat o'qiladigan manbada: `web/boost-top/bt-lower1.js`, `web/boost-top/bt-lower1.css`.
-- Har tahrirdan keyin `bash web/boost-top/build.sh` - saytga `web/boost-top/dist/` dagi o'qib bo'lmaydigan (obfuscated) JS va siqilgan CSS qo'yiladi (deploy URL: `.../web/boost-top/dist/bt-lower1.js|css`).
+## boost-top sayt/server kodi - YOPIQ repoda
+- Sayt (bt-lower1) va server (xauth/*.php) kodi endi bu ochiq repoda EMAS, yopiq `jamic2922220-alt/boost-top-site` reposida. Bu yerdan `web/boost-top/` olib tashlangan.
+- Sayt o'zgarishi kerak bo'lsa: `boost-top-site` reposida ishlanadi (manba `bt-lower1.js/css`, `bash build.sh` -> `dist/`, `xauth/*.php`), push qilinadi.
+- Deploy: server o'sha yopiq reponi deploy key bilan klonlagan (`/var/www/boost_top_co_usr/data/boost-top-src`). Push'dan keyin foydalanuvchi serverda `bash /root/bt-deploy.sh` ishga tushiradi - u `git pull`, dist/xauth nusxalash, `v=` oshirish va kesh tozalashni o'zi qiladi (token hech qayerda yo'q).
+- Launcher (xclient) kodi shu ochiq repoda qoladi.
