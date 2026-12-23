@@ -1558,7 +1558,7 @@
     var box0 = document.querySelector('.tm-container'), head = box0 && box0.querySelector('.boost-sticky-header');
     if (!pg.parentNode) {
       if (box0) {   /* sahifaning qolgan qismlari vaqtincha yashiriladi (inline !important - sayt CSS'i ustun kelmasin) */
-        [].forEach.call(box0.children, function (c) { if (c !== head && c !== pg) { hidden.push([c, c.style.getPropertyValue('display'), c.style.getPropertyPriority('display')]); c.style.setProperty('display', 'none', 'important'); } });
+        [].forEach.call(box0.children, function (c) { if (c !== head && c !== pg && !(c.classList.contains('tm-main') && c.querySelector('.tm-footer'))) { hidden.push([c, c.style.getPropertyValue('display'), c.style.getPropertyPriority('display')]); c.style.setProperty('display', 'none', 'important'); } });
         box0.insertBefore(pg, head ? head.nextSibling : box0.firstChild);
       }
       else document.body.insertBefore(pg, rb ? rb.nextSibling : document.body.firstChild);
