@@ -1459,17 +1459,17 @@
   'use strict';
   var L = 'ru'; try { L = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {}
   var TX = {
-    uz: { live: 'JONLI AUKSION', soon: 'AUKSION', ttl: 'TOP-{p} joy uchun auksion', sub: 'Serveringizni 1 kunga TOP\'ga chiqaring!', subS: 'Tez orada boshlanadi — tayyorlaning!', subW: 'Birinchi taklif 15 daqiqalik taymerni ishga tushiradi!', leftL: 'qoldi', soonL: 'boshlanishiga', waitL: 'taklifdan keyin', waitT: 'Taymer birinchi taklifdan keyin boshlanadi', now: 'Hozirgi narx', go: 'Qatnashish', more: '+{n} auksion',
+    uz: { live: 'JONLI AUKSION', soon: 'AUKSION', ttl: 'TOP-{p} joy uchun auksion', sub: 'Serveringizni 1 kunga TOP\'ga chiqaring!', subS: 'Tez orada boshlanadi — tayyorlaning!', pl: ['🏆 1 kun TOP\'da', '➕ Taklif +2 daqiqa', '↩️ Pul qaytadi'], subW: 'Birinchi taklif 15 daqiqalik taymerni ishga tushiradi!', leftL: 'qoldi', soonL: 'boshlanishiga', waitL: 'taklifdan keyin', waitT: 'Taymer birinchi taklifdan keyin boshlanadi', now: 'Hozirgi narx', go: 'Qatnashish', more: '+{n} auksion',
           cur: 'Hozirgi narx', left: 'Tugashiga', starts: 'Boshlanishiga', lead: 'Yetakchi', you: 'siz', none: 'Hali taklif yo\'q — birinchi bo\'ling!', first: 'Birinchi taklif', step: 'Narxni oshirish', srv: 'Server manzili (IP:port)', pay: 'Balansdan yechiladi: {s} ₽', bid: 'Taklif berish', agree: 'Qoidalarga roziman', bal: 'Balansingiz', topup: 'To\'ldirish', login: 'Qatnashish uchun saytga kiring', loginB: 'Kirish',
           pick: 'Narxni tanlang', ag: 'Qoidalarga rozilikni belgilang', ok: 'Taklif qabul qilindi! Siz yetakchisiz.', done: 'Auksion tugadi', win: 'G\'olib', nowin: 'Taklif bo\'lmadi', close: 'Yopish', soonT: 'Auksion boshlanishini kuting — taklif berish shu yerda ochiladi.',
           r: ['⏱ Birinchi taklifdan keyin 15 daqiqa', '➕ Har taklif +2 daqiqa', '♾ Taklif bo\'lmasa auksion kutib turadi', '🏆 G\'olib 1 kun TOP\'da', '↩️ Yutqazsangiz pul qaytadi'],
           e: { auth: 'Avval saytga kiring', csrf: 'Sahifani yangilang', srv: 'Server manzilini IP:port ko\'rinishida yozing', srv404: 'Bu server boost-top\'da topilmadi', closed: 'Auksion yopilgan', step: 'Narx o\'zgardi, qayta tanlang', srvbusy: 'Bu server boshqa auksionda yetakchi', money: 'Balans yetarli emas', err: 'Xatolik, qayta urinib ko\'ring' } },
-    ru: { live: 'ЖИВОЙ АУКЦИОН', soon: 'АУКЦИОН', ttl: 'Аукцион на ТОП-{p}', sub: 'Выведите свой сервер в ТОП на 1 день!', subS: 'Скоро старт — приготовьтесь!', subW: 'Первая ставка запускает 15-минутный таймер!', leftL: 'осталось', soonL: 'до начала', waitL: 'после ставки', waitT: 'Таймер стартует после первой ставки', now: 'Текущая ставка', go: 'Участвовать', more: '+{n} аукц.',
+    ru: { live: 'ЖИВОЙ АУКЦИОН', soon: 'АУКЦИОН', ttl: 'Аукцион на ТОП-{p}', sub: 'Выведите свой сервер в ТОП на 1 день!', subS: 'Скоро старт — приготовьтесь!', pl: ['🏆 1 день в ТОП', '➕ Ставка +2 мин', '↩️ Возврат денег'], subW: 'Первая ставка запускает 15-минутный таймер!', leftL: 'осталось', soonL: 'до начала', waitL: 'после ставки', waitT: 'Таймер стартует после первой ставки', now: 'Текущая ставка', go: 'Участвовать', more: '+{n} аукц.',
           cur: 'Текущая ставка', left: 'До конца', starts: 'До начала', lead: 'Лидер', you: 'вы', none: 'Ставок пока нет — будьте первым!', first: 'Первая ставка', step: 'Поднять ставку', srv: 'Адрес сервера (IP:порт)', pay: 'С баланса будет списано: {s} ₽', bid: 'Сделать ставку', agree: 'Согласен с правилами', bal: 'Ваш баланс', topup: 'Пополнить', login: 'Войдите, чтобы участвовать', loginB: 'Войти',
           pick: 'Выберите сумму', ag: 'Отметьте согласие с правилами', ok: 'Ставка принята! Вы лидер.', done: 'Аукцион завершён', win: 'Победитель', nowin: 'Ставок не было', close: 'Закрыть', soonT: 'Дождитесь начала аукциона — ставки откроются здесь.',
           r: ['⏱ 15 минут после первой ставки', '➕ Каждая ставка +2 минуты', '♾ Без ставок аукцион ждёт', '🏆 Победитель 1 день в ТОП', '↩️ Перебили — деньги вернутся'],
           e: { auth: 'Сначала войдите на сайт', csrf: 'Обновите страницу', srv: 'Укажите адрес сервера в виде IP:порт', srv404: 'Сервер не найден на boost-top', closed: 'Аукцион закрыт', step: 'Ставка изменилась, выберите заново', srvbusy: 'Этот сервер лидирует в другом аукционе', money: 'Недостаточно средств на балансе', err: 'Ошибка, попробуйте ещё раз' } },
-    en: { live: 'LIVE AUCTION', soon: 'AUCTION', ttl: 'TOP-{p} place auction', sub: 'Put your server in the TOP for 1 day!', subS: 'Starting soon — get ready!', subW: 'The first bid starts the 15-minute timer!', leftL: 'left', soonL: 'to start', waitL: 'after bid', waitT: 'The timer starts after the first bid', now: 'Current bid', go: 'Join', more: '+{n} more',
+    en: { live: 'LIVE AUCTION', soon: 'AUCTION', ttl: 'TOP-{p} place auction', sub: 'Put your server in the TOP for 1 day!', subS: 'Starting soon — get ready!', pl: ['🏆 1 day in TOP', '➕ Bid +2 min', '↩️ Money back'], subW: 'The first bid starts the 15-minute timer!', leftL: 'left', soonL: 'to start', waitL: 'after bid', waitT: 'The timer starts after the first bid', now: 'Current bid', go: 'Join', more: '+{n} more',
           cur: 'Current bid', left: 'Ends in', starts: 'Starts in', lead: 'Leader', you: 'you', none: 'No bids yet — be the first!', first: 'First bid', step: 'Raise bid', srv: 'Server address (IP:port)', pay: 'Will be charged: {s} ₽', bid: 'Place bid', agree: 'I accept the rules', bal: 'Your balance', topup: 'Top up', login: 'Log in to take part', loginB: 'Log in',
           pick: 'Choose an amount', ag: 'Accept the rules', ok: 'Bid accepted! You are leading.', done: 'Auction ended', win: 'Winner', nowin: 'No bids', close: 'Close', soonT: 'Wait for the auction to start — bidding opens here.',
           r: ['⏱ 15 minutes after the first bid', '➕ Every bid +2 minutes', '♾ No bids — the auction waits', '🏆 Winner gets 1 day in TOP', '↩️ Outbid — money returns'],
@@ -1506,13 +1506,16 @@
       '<span class="bt-auc-ic">' + GAVEL + '</span>' +
       '<span class="bt-auc-tx"><span class="bt-auc-live">' + (live ? '<b class="bt-auc-dot"></b>' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
         '<b class="bt-auc-ttl">' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : TX.subS) + '</small></span>' +
-      '<span class="bt-auc-mid">' + (a.n ? ['<span class="bt-auc-pill ld">👑 ' + esc(TX.lead) + ': <b>' + esc(a.leader) + '</b></span>', TX.r[3]] : [TX.r[3], TX.r[1], TX.r[4]]).map(function (r, i) {
+      '<span class="bt-auc-mid">' + (a.n ? ['<span class="bt-auc-pill ld">👑 ' + esc(TX.lead) + ': <b>' + esc(a.leader) + '</b></span>', TX.pl[0]] : TX.pl).map(function (r, i) {
           return r.charAt(0) === '<' ? r : '<span class="bt-auc-pill p' + i + '">' + esc(r) + '</span>'; }).join('') + '</span>' +
       '<span class="bt-auc-tmw' + (wt ? ' wt' : '') + '"><span class="bt-auc-tm">' + box(l) + '</span><small>' + esc(wt ? TX.waitL : live ? TX.leftL : TX.soonL) + '</small></span>' +
       '<span class="bt-auc-pr"><small>' + esc(TX.now) + '</small><b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' +
       (ls.length > 1 ? '<em class="bt-auc-more">' + esc(TX.more.replace('{n}', ls.length - 1)) + '</em>' : '') +
       '<span class="bt-auc-go"><span>⚡ ' + esc(TX.go) + '</span></span></span>' +
       (live && !wt ? '<span class="bt-auc-bar"><i style="width:' + pct(a).toFixed(2) + '%"></i></span>' : '');
+    /* sig'magan belgilarni yashirish (kesilib qolmasin) */
+    var mid = rb.querySelector('.bt-auc-mid');
+    if (mid) { var ps = [].slice.call(mid.children); for (var k = ps.length - 1; k >= 0 && mid.scrollWidth > mid.clientWidth + 1; k--) { if (!ps[k].classList.contains('ld') || k === 0) ps[k].style.display = 'none'; } }
   }
 
   /* --- taklif oynasi --- */

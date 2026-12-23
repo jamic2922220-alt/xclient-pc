@@ -1270,7 +1270,7 @@ a.bt-auc-rb::after{content:"";position:absolute;inset:0;background:linear-gradie
 @keyframes btAucDot{50%{opacity:.25;transform:scale(.7)}}
 .bt-auc-ttl{font:400 22px/1.15 'Russo One',sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);white-space:nowrap}
 .bt-auc-tx small{font-size:14px;font-weight:700;color:#fff3e0;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap}
-.bt-auc-mid{flex:1;min-width:0;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:8px;overflow:hidden}
+.bt-auc-mid{flex:1;min-width:0;display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:center;gap:8px;overflow:hidden}
 .bt-auc-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .bt-auc-pill.ld{background:rgba(251,191,36,.95);color:#451a03;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}.bt-auc-pill.ld b{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .bt-auc-tmw{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -1291,8 +1291,6 @@ a.bt-auc-rb .bt-auc-more{flex:none;font-style:normal;font-size:12px;font-weight:
 a.bt-auc-rb:hover .bt-auc-go{transform:translateY(-2px) scale(1.03)}
 .bt-auc-bar{display:block;height:4px;background:rgba(0,0,0,.3);position:relative;z-index:1}
 .bt-auc-bar i{display:block;height:100%;background:linear-gradient(90deg,#fde047,#fff);box-shadow:0 0 10px rgba(253,224,71,.8);transition:width 1s linear}
-@media (max-width:1480px){.bt-auc-pill.p2{display:none}}
-@media (max-width:1340px){.bt-auc-pill.p1{display:none}}
 @media (max-width:960px){.bt-auc-mid{display:none}.bt-auc-tx{flex:1}.bt-auc-pr{display:none}.bt-auc-in{gap:14px}}
 @media (max-width:640px){
 a.bt-auc-rb{width:calc(100% - 32px);margin:8px auto 4px;border-radius:16px}
