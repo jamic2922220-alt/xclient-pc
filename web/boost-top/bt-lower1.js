@@ -1454,104 +1454,132 @@
   new MutationObserver(function () { setTimeout(fix, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
-/* ===== TOP auksioni: tepadagi qizil lenta (A) va auksion sahifasi ko'rinishi ===== */
+/* ===== TOP auksioni: tepadagi qizil lenta (A) + taklif oynasi. Ma'lumot: /xauth/auc.php ===== */
 (function () {
   'use strict';
   var L = 'ru'; try { L = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {}
   var TX = {
-    uz: { live: 'JONLI AUKSION', msg: 'TOP-{p} bo\'shadi — serveringizni 1 kunga TOP\'ga chiqaring!', now: 'Hozir', go: 'Qatnashish', more: '+{n} ta auksion',
-          cur: 'Hozirgi narx', left: 'Tugashiga', lead: 'Yetakchi', none: 'Hali taklif yo\'q', step: 'Narxni oshirish', srv: 'Server', pay: 'Balansdan yechiladi: {s} ₽', bid: 'Taklif berish', agree: 'Auksionda qatnashaman', start: 'Boshlang\'ich narx', pick: 'Avval qadamni tanlang', pickS: 'Serverni tanlang', ag: 'Qatnashishga rozilikni belgilang', ended: 'Auksion tugadi', rules: 'Eng katta narx bergan server TOP joyni oladi. Yutqazsangiz, pul balansingizga qaytadi.' },
-    ru: { live: 'ЖИВОЙ АУКЦИОН', msg: 'ТОП-{p} освободился — выведите сервер в ТОП на 1 день!', now: 'Сейчас', go: 'Участвовать', more: '+{n} аукц.',
-          cur: 'Текущая ставка', left: 'До конца', lead: 'Лидер', none: 'Ставок пока нет', step: 'Поднять ставку', srv: 'Сервер', pay: 'С баланса будет списано: {s} ₽', bid: 'Сделать ставку', agree: 'Я участвую в аукционе', start: 'Начальная ставка', pick: 'Выберите шаг ставки', pickS: 'Выберите сервер', ag: 'Отметьте согласие на участие', ended: 'Аукцион завершён', rules: 'ТОП-место получает сервер с самой высокой ставкой. Если ставку перебьют — деньги вернутся на баланс.' },
-    en: { live: 'LIVE AUCTION', msg: 'TOP-{p} is free — put your server in the TOP for 1 day!', now: 'Now', go: 'Join', more: '+{n} more',
-          cur: 'Current bid', left: 'Ends in', lead: 'Leader', none: 'No bids yet', step: 'Raise bid', srv: 'Server', pay: 'Will be charged: {s} ₽', bid: 'Place bid', agree: 'I take part in the auction', start: 'Starting bid', pick: 'Choose a bid step', pickS: 'Choose a server', ag: 'Confirm participation', ended: 'Auction ended', rules: 'The server with the highest bid gets the TOP place. If you are outbid, the money returns to your balance.' }
+    uz: { live: 'JONLI AUKSION', soon: 'AUKSION', msg: 'TOP-{p} auksioni — serveringizni 1 kunga TOP\'ga chiqaring!', msgS: 'TOP-{p} auksioni {t} dan keyin boshlanadi', now: 'Hozir', go: 'Qatnashish', more: '+{n} ta',
+          cur: 'Hozirgi narx', left: 'Tugashiga', starts: 'Boshlanishiga', lead: 'Yetakchi', you: 'siz', none: 'Hali taklif yo\'q', first: 'Birinchi taklif', step: 'Narxni oshirish', srv: 'Server manzili (IP:port)', pay: 'Balansdan yechiladi: {s} ₽', bid: 'Taklif berish', agree: 'Qoidalarga roziman', bal: 'Balansingiz', topup: 'Balansni to\'ldirish', login: 'Qatnashish uchun saytga kiring', loginB: 'Kirish',
+          pick: 'Narxni tanlang', ag: 'Qoidalarga rozilikni belgilang', ok: 'Taklif qabul qilindi! Siz yetakchisiz.', done: 'Auksion tugadi', win: 'G\'olib', nowin: 'Taklif bo\'lmadi', close: 'Yopish',
+          rules: '15 daqiqa davom etadi, har bir taklif +2 daqiqa qo\'shadi. Eng katta narx bergan server TOP joyni 1 kunga oladi. Taklif summasi balansdan yechiladi; taklifingizni boshqa odam oshirsa, pul to\'liq qaytadi.',
+          e: { auth: 'Avval saytga kiring', csrf: 'Sahifani yangilang', srv: 'Server manzilini IP:port ko\'rinishida yozing', srv404: 'Bu server boost-top\'da topilmadi', closed: 'Auksion yopilgan', step: 'Narx eskirdi, qayta tanlang', srvbusy: 'Bu server boshqa auksionda yetakchi', money: 'Balans yetarli emas', err: 'Xatolik, qayta urinib ko\'ring' } },
+    ru: { live: 'ЖИВОЙ АУКЦИОН', soon: 'АУКЦИОН', msg: 'Аукцион на ТОП-{p} — выведите сервер в ТОП на 1 день!', msgS: 'Аукцион на ТОП-{p} начнётся через {t}', now: 'Сейчас', go: 'Участвовать', more: '+{n}',
+          cur: 'Текущая ставка', left: 'До конца', starts: 'До начала', lead: 'Лидер', you: 'вы', none: 'Ставок пока нет', first: 'Первая ставка', step: 'Поднять ставку', srv: 'Адрес сервера (IP:порт)', pay: 'С баланса будет списано: {s} ₽', bid: 'Сделать ставку', agree: 'Согласен с правилами', bal: 'Ваш баланс', topup: 'Пополнить баланс', login: 'Войдите, чтобы участвовать', loginB: 'Войти',
+          pick: 'Выберите сумму', ag: 'Отметьте согласие с правилами', ok: 'Ставка принята! Вы лидер.', done: 'Аукцион завершён', win: 'Победитель', nowin: 'Ставок не было', close: 'Закрыть',
+          rules: 'Длится 15 минут, каждая ставка добавляет +2 минуты. ТОП-место на 1 день получает сервер с самой высокой ставкой. Сумма ставки списывается с баланса; если вашу ставку перебьют — деньги вернутся полностью.',
+          e: { auth: 'Сначала войдите на сайт', csrf: 'Обновите страницу', srv: 'Укажите адрес сервера в виде IP:порт', srv404: 'Сервер не найден на boost-top', closed: 'Аукцион закрыт', step: 'Ставка устарела, выберите заново', srvbusy: 'Этот сервер лидирует в другом аукционе', money: 'Недостаточно средств на балансе', err: 'Ошибка, попробуйте ещё раз' } },
+    en: { live: 'LIVE AUCTION', soon: 'AUCTION', msg: 'TOP-{p} auction — put your server in the TOP for 1 day!', msgS: 'TOP-{p} auction starts in {t}', now: 'Now', go: 'Join', more: '+{n}',
+          cur: 'Current bid', left: 'Ends in', starts: 'Starts in', lead: 'Leader', you: 'you', none: 'No bids yet', first: 'First bid', step: 'Raise bid', srv: 'Server address (IP:port)', pay: 'Will be charged: {s} ₽', bid: 'Place bid', agree: 'I accept the rules', bal: 'Your balance', topup: 'Top up', login: 'Log in to take part', loginB: 'Log in',
+          pick: 'Choose an amount', ag: 'Accept the rules', ok: 'Bid accepted! You are leading.', done: 'Auction ended', win: 'Winner', nowin: 'No bids', close: 'Close',
+          rules: 'Lasts 15 minutes, every bid adds +2 minutes. The highest bid gets the TOP place for 1 day. The bid is charged from your balance; if you are outbid, the money returns in full.',
+          e: { auth: 'Log in first', csrf: 'Reload the page', srv: 'Enter the server address as IP:port', srv404: 'Server not found on boost-top', closed: 'Auction closed', step: 'Price changed, choose again', srvbusy: 'This server leads another auction', money: 'Not enough balance', err: 'Error, try again' } }
   }[L] || null;
   if (!TX) return;
-  var STEPS = [50, 100, 150, 200, 250];
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var API = '/xauth/auc.php';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
   function money(n) { n = +n || 0; return (n % 1 ? n.toFixed(2) : String(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-  function dt(s) { var m = /(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)) / 1000 : 0; }
 
-  /* --- 1. Tepadagi lenta --- */
-  var rb = null, data = null, got = 0, onAuc = /^\/auction\//.test(location.pathname);
-  function paint() {
-    var a = data && data.list && data.list[0];
+  var D = null, got = 0, rb = null, md = null, cur = 0, pick = null, busy = false, note = '', noteOk = false;
+  function el(a) { var l = (a.st === 'soon' ? a.start_in : a.left) - (Date.now() / 1000 - got); return Math.max(0, l); }
+  function active() { return D ? D.list.filter(function (a) { return a.st !== 'done' && el(a) > 0; }) : []; }
+  function byId(id) { return D && D.list.filter(function (a) { return a.id === id; })[0]; }
+
+  /* --- lenta --- */
+  function paintRb() {
+    var ls = active(), a = ls.filter(function (x) { return x.st === 'live'; })[0] || ls[0];
     if (!a) { if (rb) { rb.remove(); rb = null; document.documentElement.classList.remove('bt-auc-on'); } return; }
-    var left = a.left - (Date.now() / 1000 - got);
-    if (left <= 0) { data.list.shift(); return paint(); }
     if (!rb) {
-      rb = document.createElement('a'); rb.className = 'bt-auc-rb'; rb.setAttribute('role', 'status');
+      rb = document.createElement('a'); rb.className = 'bt-auc-rb'; rb.href = '#auksion'; rb.setAttribute('role', 'status');
+      rb.addEventListener('click', function (e) { e.preventDefault(); openMd(+rb.getAttribute('data-id')); });
       document.body.insertBefore(rb, document.body.firstChild); document.documentElement.classList.add('bt-auc-on');
     }
-    rb.href = a.url;
-    var more = data.list.length > 1 ? '<em class="bt-auc-more">' + esc(TX.more.replace('{n}', data.list.length - 1)) + '</em>' : '';
-    rb.innerHTML = '<span class="bt-auc-live">● ' + esc(TX.live) + '</span><span class="bt-auc-t">🔥 ' + esc(TX.msg.replace('{p}', a.pos)) + '</span>' +
-      '<span class="bt-auc-tm">⏱ ' + fmt(left) + '</span><span class="bt-auc-p">' + esc(TX.now) + ': <b>' + money(a.sum || a.start) + ' ₽</b></span>' + more +
+    var live = a.st === 'live', l = el(a);
+    rb.setAttribute('data-id', a.id);
+    rb.innerHTML = '<span class="bt-auc-live">' + (live ? '● ' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
+      '<span class="bt-auc-t">🔥 ' + esc(live ? TX.msg.replace('{p}', a.pos) : TX.msgS.replace('{p}', a.pos).replace('{t}', fmt(l))) + '</span>' +
+      (live ? '<span class="bt-auc-tm">⏱ ' + fmt(l) + '</span><span class="bt-auc-p">' + esc(TX.now) + ': <b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' : '') +
+      (ls.length > 1 ? '<em class="bt-auc-more">' + esc(TX.more.replace('{n}', ls.length - 1)) + '</em>' : '') +
       '<span class="bt-auc-go">⚡ ' + esc(TX.go) + '</span>';
-    rb.classList.toggle('hot', left < 120);
+    rb.classList.toggle('hot', live && l < 120);
   }
+
+  /* --- taklif oynasi --- */
+  function openMd(id) {
+    cur = id; pick = null; note = '';
+    if (!md) {
+      md = document.createElement('div'); md.className = 'bt-auc-md'; md.setAttribute('role', 'dialog'); md.setAttribute('aria-modal', 'true');
+      md.addEventListener('click', function (e) { if (e.target === md || e.target.closest('.bt-auc-x')) closeMd(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && md && !md.hidden) closeMd(); });
+      document.body.appendChild(md);
+    }
+    md.hidden = false; document.documentElement.classList.add('bt-auc-mdo'); build(); load();
+  }
+  function closeMd() { if (md) { md.hidden = true; document.documentElement.classList.remove('bt-auc-mdo'); } cur = 0; }
+  function build() {
+    var a = byId(cur); if (!a || !md) return;
+    var me = D.me || {}, live = a.st === 'live', done = a.st === 'done' || (live && el(a) <= 0);
+    var base = a.n ? a.sum : a.min, opts = (a.n ? [] : [0]).concat(D.steps);
+    var h = '<div class="bt-auc"><button type="button" class="bt-auc-x" aria-label="' + esc(TX.close) + '">✕</button>' +
+      '<div class="bt-auc-hd"><span class="bt-auc-live">' + (live && !done ? '● ' + esc(TX.live) : esc(done ? TX.done : TX.soon)) + (a.test ? ' · TEST' : '') + '</span><b>TOP-' + a.pos + '</b></div>' +
+      '<div class="bt-auc-kp"><div><small>' + esc(TX.cur) + '</small><b>' + money(base) + ' ₽</b></div><div><small>' + esc(a.st === 'soon' ? TX.starts : TX.left) + '</small><b class="bt-auc-clock">' + (done ? '—' : fmt(el(a))) + '</b></div></div>' +
+      '<div class="bt-auc-ld">' + (a.n ? (done ? '🏆 ' + esc(TX.win) : '👑 ' + esc(TX.lead)) + ': <b>' + esc(a.leader) + '</b>' + (a.me ? ' (' + esc(TX.you) + ')' : '') : esc(done ? TX.nowin : TX.none)) + '</div>';
+    if (live && !done) {
+      if (!me.logged) h += '<div class="bt-auc-k">' + esc(TX.login) + '</div><a class="bt-auc-bid" href="/account/auth/">' + esc(TX.loginB) + '</a>';
+      else {
+        h += '<div class="bt-auc-k">' + esc(a.n ? TX.step : TX.first) + '</div><div class="bt-auc-steps">' + opts.map(function (s) {
+            return '<button type="button" data-s="' + s + '"' + (pick === s ? ' class="on"' : '') + '>' + (s ? '+' + s : money(base) + ' ₽') + '</button>'; }).join('') + '</div>' +
+          '<label class="bt-auc-srv"><span>' + esc(TX.srv) + '</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="1.2.3.4:27015" value="' + esc(md._srv != null ? md._srv : (me.srv || '')) + '"></label>' +
+          '<div class="bt-auc-pay' + (noteOk ? ' ok' : '') + '">' + esc(note || (pick != null ? TX.pay.replace('{s}', money(a.me ? pick : base + pick)) : '')) + '</div>' +
+          '<div class="bt-auc-bal">' + esc(TX.bal) + ': <b>' + money(me.balance) + ' ₽</b> · <a href="/cabinet/balance/">' + esc(TX.topup) + '</a></div>' +
+          '<label class="bt-auc-ag"><input type="checkbox"' + (md._ag ? ' checked' : '') + '> ' + esc(TX.agree) + '</label>' +
+          '<button type="button" class="bt-auc-bid"' + (busy ? ' disabled' : '') + '>⚡ ' + esc(TX.bid) + '</button>';
+      }
+    }
+    h += '<p class="bt-auc-rules">' + esc(TX.rules) + '</p></div>';
+    md.innerHTML = h;
+    var inp = md.querySelector('.bt-auc-srv input'), ag = md.querySelector('.bt-auc-ag input');
+    if (inp) inp.addEventListener('input', function () { md._srv = inp.value; });
+    if (ag) ag.addEventListener('change', function () { md._ag = ag.checked; });
+    [].forEach.call(md.querySelectorAll('.bt-auc-steps button'), function (b) { b.addEventListener('click', function () { pick = +b.getAttribute('data-s'); note = ''; noteOk = false; build(); }); });
+    var bb = md.querySelector('button.bt-auc-bid'); if (bb) bb.addEventListener('click', bid);
+  }
+  function say(t, ok) { note = t; noteOk = !!ok; build(); }
+  function bid() {
+    var a = byId(cur); if (!a || busy) return;
+    if (pick == null) return say(TX.pick);
+    if (!md._ag) return say(TX.ag);
+    var srv = String(md._srv != null ? md._srv : (D.me.srv || '')).trim();
+    if (!/^(\d{1,3}\.){3}\d{1,3}:\d{2,5}$/.test(srv)) return say(TX.e.srv);
+    busy = true; say('…');
+    var x = new XMLHttpRequest(); x.open('POST', API, true); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded'); x.timeout = 15000;
+    x.onloadend = function () {
+      busy = false; var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (r && r.ok) { pick = null; md._srv = srv; say(TX.ok, true); load(); }
+      else say((r && TX.e[r.e]) || TX.e.err);
+      if (r && r.e === 'step') load();
+    };
+    x.send('action=bid&auc=' + a.id + '&step=' + pick + '&base=' + (a.n ? a.sum : a.min) + '&srv=' + encodeURIComponent(srv) + '&csrf=' + encodeURIComponent(D.me.csrf || ''));
+  }
+
   function load() {
     if (document.hidden) return;
-    var x = new XMLHttpRequest(); x.open('GET', '/bt/auction_state.php', true); x.timeout = 8000;
-    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { data = d; got = Date.now() / 1000; paint(); } } catch (e) {} };
+    var x = new XMLHttpRequest(); x.open('GET', API + '?state=1', true); x.timeout = 8000;
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { D = d; got = Date.now() / 1000; paintRb(); if (cur && md && !md.hidden && !busy) { var f = document.activeElement; if (!(f && f.closest && f.closest('.bt-auc-md') && f.tagName === 'INPUT' && f.type === 'text')) build(); } } } catch (e) {} };
     x.send();
   }
-  function startRb() { load(); setInterval(load, 30000); setInterval(function () { if (data) paint(); }, 1000); document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); }); }
-
-  /* --- 2. Auksion sahifasi (/auction/N/) --- */
-  function aucPage() {
-    var form = document.getElementById('auction'), sumEl = document.getElementById('auctionSum');
-    var art = (form || sumEl) && (form || sumEl).closest('article'); if (!art || art.getAttribute('data-bt')) return;
-    art.setAttribute('data-bt', '1'); document.documentElement.classList.add('bt-auc-page');
-    var txt = art.textContent, lis = art.querySelectorAll('li'), endT = 0, startSum = 0, lead = '', leadHref = '';
-    var nowEl = [].filter.call(art.querySelectorAll('span'), function (s) { return /Текущее время/.test(s.textContent); })[0];
-    var nowT = nowEl ? dt(nowEl.textContent) : 0;
-    [].forEach.call(lis, function (li) {
-      var t = li.textContent;
-      if (/Время окончания/.test(t) && !endT) endT = dt(t);
-      if (/Начальная ставка/.test(t)) startSum = parseFloat(t.replace(/[^\d.]/g, '')) || 0;
-      if (/Претендент/.test(t)) { var a = li.querySelector('a'); if (a) { lead = a.textContent.trim(); leadHref = a.getAttribute('href'); } }
-    });
-    var sum = sumEl ? parseFloat(sumEl.getAttribute('data-sum')) || 0 : 0;
-    var posM = /#\s*(\d+)/.exec((art.querySelector('h1') || {}).textContent || ''), pos = posM ? posM[1] : '?';
-    var left0 = endT && nowT ? endT - nowT : 0, t0 = Date.now() / 1000;
-    var box = document.createElement('div'); box.className = 'bt-auc';
-    box.innerHTML = '<div class="bt-auc-hd"><span class="bt-auc-live">● ' + esc(left0 > 0 ? TX.live : TX.ended) + '</span><b>TOP-' + esc(pos) + '</b></div>' +
-      '<div class="bt-auc-kp"><div><small>' + esc(TX.cur) + '</small><b class="bt-auc-sum">' + money(sum || startSum) + ' ₽</b></div><div><small>' + esc(TX.left) + '</small><b class="bt-auc-clock">' + (left0 > 0 ? fmt(left0) : '—') + '</b></div></div>' +
-      '<div class="bt-auc-ld">' + (lead ? '👑 ' + esc(TX.lead) + ': <a href="' + esc(leadHref || '#') + '">' + esc(lead) + '</a>' : esc(TX.none) + ' · ' + esc(TX.start) + ': ' + money(startSum) + ' ₽') + '</div>' +
-      (form ? '<div class="bt-auc-k">' + esc(TX.step) + '</div><div class="bt-auc-steps">' + STEPS.map(function (s) { return '<button type="button" data-s="' + s + '">+' + s + '</button>'; }).join('') + '</div>' +
-        '<label class="bt-auc-srv"><span>' + esc(TX.srv) + '</span></label><div class="bt-auc-pay"></div>' +
-        '<label class="bt-auc-ag"><input type="checkbox"> ' + esc(TX.agree) + '</label><button type="button" class="bt-auc-bid">⚡ ' + esc(TX.bid) + '</button>' : '') +
-      '<p class="bt-auc-rules">' + esc(TX.rules) + '</p>';
-    art.insertBefore(box, art.querySelector('h1') ? art.querySelector('h1').nextSibling : art.firstChild);
-    if (form) {
-      var sel = form.querySelector('select[name=sum]'), srv = form.querySelector('select[name=server]'), ag = form.querySelector('input[name=agree]');
-      if (sel) sel.innerHTML = '<option selected disabled value="">—</option>' + STEPS.map(function (s) { return '<option value="' + s + '">+' + s + '</option>'; }).join('');
-      if (srv) box.querySelector('.bt-auc-srv').appendChild(srv);
-      var pay = box.querySelector('.bt-auc-pay'), bag = box.querySelector('.bt-auc-ag input');
-      [].forEach.call(box.querySelectorAll('.bt-auc-steps button'), function (b) {
-        b.addEventListener('click', function () {
-          [].forEach.call(box.querySelectorAll('.bt-auc-steps button'), function (o) { o.classList.toggle('on', o === b); });
-          if (sel) { sel.value = b.getAttribute('data-s'); }
-          pay.textContent = TX.pay.replace('{s}', money((sum || 0) + +b.getAttribute('data-s')));
-        });
-      });
-      box.querySelector('.bt-auc-bid').addEventListener('click', function () {
-        if (!sel || !sel.value) return pay.textContent = TX.pick;
-        if (srv && !srv.value) return pay.textContent = TX.pickS;
-        if (!bag.checked) return pay.textContent = TX.ag;
-        if (ag) ag.checked = true;
-        pay.textContent = '';
-        if (window.jQuery) jQuery(form).trigger('submit'); else form.requestSubmit ? form.requestSubmit() : form.submit();
-      });
-    }
-    if (left0 > 0) setInterval(function () {
-      var l = left0 - (Date.now() / 1000 - t0), c = box.querySelector('.bt-auc-clock');
-      c.textContent = l > 0 ? fmt(l) : '—'; box.classList.toggle('hot', l > 0 && l < 120);
-      if (l <= 0 && !box.getAttribute('data-end')) { box.setAttribute('data-end', '1'); setTimeout(function () { location.reload(); }, 3000); }
-    }, 1000);
+  function tick() {
+    if (!D) return; paintRb();
+    if (cur && md && !md.hidden) { var a = byId(cur), c = md.querySelector('.bt-auc-clock'); if (a && c && a.st !== 'done') { var l = el(a); c.textContent = fmt(l); md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); if (l <= 0) load(); } }
   }
-  function init() { if (onAuc) aucPage(); startRb(); }
+  function init() {
+    load();
+    setInterval(function () { load(); }, 20000);
+    setInterval(function () { if (cur && md && !md.hidden) load(); }, 4000);
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    if (location.hash === '#auksion') { var w = setInterval(function () { var a = active()[0]; if (a) { clearInterval(w); openMd(a.id); } }, 500); setTimeout(function () { clearInterval(w); }, 8000); }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
