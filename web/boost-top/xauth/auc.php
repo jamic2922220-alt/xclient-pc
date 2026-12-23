@@ -62,6 +62,86 @@ function auc_setup() {
         created INT UNSIGNED NOT NULL,
         PRIMARY KEY (auc_id, uid), KEY s (sent)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $db->exec("CREATE TABLE IF NOT EXISTS bt_auc_ban (
+        kind CHAR(1) NOT NULL,                        /* u = akkaunt (val = user id), s = server (val = IP:port) */
+        val VARCHAR(64) NOT NULL,
+        note VARCHAR(190) NOT NULL DEFAULT '',
+        by_uid INT UNSIGNED NOT NULL DEFAULT 0,
+        created INT UNSIGNED NOT NULL,
+        PRIMARY KEY (kind, val)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+/* --- qora ro'yxat (root yaratgan bt_auc_ban jadvali bo'lmasa - hech kim bloklanmaydi) --- */
+function auc_ban_ok() {
+    static $ok = null;
+    if ($ok === null) { try { xa_db()->query('SELECT 1 FROM bt_auc_ban LIMIT 1'); $ok = true; } catch (Throwable $e) { $ok = false; } }
+    return $ok;
+}
+function auc_banned(int $uid, string $srv = '') {
+    if (!auc_ban_ok()) return false;
+    $s = xa_db()->prepare("SELECT COUNT(*) FROM bt_auc_ban WHERE (kind = 'u' AND val = ?) OR (kind = 's' AND val = ?)");
+    $s->execute([(string)$uid, $srv !== '' ? $srv : '-']);
+    return (int)$s->fetchColumn() > 0;
+}
+
+/* Admin: taklifni bekor qilish (faqat faol auksionda).
+   - yetakchi taklif: yetakchiga butun summa qaytadi; oldingi eng katta taklif (boshqa akkaunt, balansi yetsa) qayta yetakchi bo'ladi
+     va undan o'sha summa yechiladi; hech kim qolmasa auksion yana birinchi taklifni kutadi;
+   - oshirib ketilgan (puli allaqachon qaytgan) taklif: faqat tarixdan olib tashlanadi.
+   O'chirilgan taklif refunded = 3. Natija: matn. */
+function auc_bid_remove(int $bid) {
+    $db = xa_db(); $now = time();
+    $db->beginTransaction();
+    try {
+        $s = $db->prepare('SELECT * FROM bt_auc_bid WHERE id = ?'); $s->execute([$bid]); $b = $s->fetch();
+        if (!$b) { $db->rollBack(); return 'Taklif topilmadi.'; }
+        $aid = (int)$b['auc_id'];
+        $s = $db->prepare('SELECT * FROM bt_auc WHERE id = ? FOR UPDATE'); $s->execute([$aid]); $a = $s->fetch();
+        if (!$a || (int)$a['status'] !== 0) { $db->rollBack(); return 'Faqat faol auksiondagi taklifni bekor qilish mumkin.'; }
+        $s = $db->prepare('SELECT * FROM bt_auc_bid WHERE id = ? FOR UPDATE'); $s->execute([$bid]); $b = $s->fetch();
+        $r = (int)$b['refunded']; $buid = (int)$b['uid'];
+        if ($r === 3) { $db->rollBack(); return 'Bu taklif allaqachon bekor qilingan.'; }
+        if ($r === 1) {
+            $db->prepare('UPDATE bt_auc_bid SET refunded = 3 WHERE id = ?')->execute([$bid]);
+            $db->prepare('UPDATE bt_auc SET nbids = (SELECT COUNT(*) FROM bt_auc_bid WHERE auc_id = ? AND refunded <> 3) WHERE id = ?')->execute([$aid, $aid]);
+            $db->commit(); return "Taklif tarixdan olib tashlandi (puli avval qaytgan edi).";
+        }
+        if ($buid !== (int)$a['lead_uid']) { $db->rollBack(); return 'Bu taklif yetakchining oldingi taklifi - yetakchi taklifni bekor qiling.'; }
+        /* yetakchi: butun ushlab turilgan summa qaytadi, uning shu auksiondagi barcha qolgan takliflari bekor */
+        $db->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE')->execute([$buid]);
+        $db->prepare('UPDATE users SET balance = ROUND(balance + ?, 2) WHERE id = ?')->execute([(float)$a['lead_sum'], $buid]);
+        $db->prepare('UPDATE bt_auc_bid SET refunded = 3 WHERE auc_id = ? AND uid = ? AND refunded IN (0, 2)')->execute([$aid, $buid]);
+        $msg = "Yetakchi taklif bekor qilindi, {$a['lead_sum']} ₽ egasiga qaytarildi.";
+        /* oldingi eng katta taklif */
+        $s = $db->prepare('SELECT * FROM bt_auc_bid WHERE auc_id = ? AND refunded = 1 AND uid <> ? ORDER BY sum DESC, id DESC'); $s->execute([$aid, $buid]);
+        $new = null;
+        foreach ($s->fetchAll() as $c) {
+            if (auc_banned((int)$c['uid'], (string)$c['srv'])) continue;
+            $q = $db->prepare('SELECT COUNT(*) FROM bt_auc WHERE status = 0 AND id <> ? AND lead_srv = ?'); $q->execute([$aid, $c['srv']]);
+            if ((int)$q->fetchColumn() > 0) continue;
+            $q = $db->prepare('SELECT balance FROM users WHERE id = ? FOR UPDATE'); $q->execute([(int)$c['uid']]);
+            if ((float)$q->fetchColumn() + 0.001 < (float)$c['sum']) continue;
+            $new = $c; break;
+        }
+        if ($new) {
+            $db->prepare('UPDATE users SET balance = ROUND(balance - ?, 2) WHERE id = ?')->execute([(float)$new['sum'], (int)$new['uid']]);
+            $db->prepare('UPDATE bt_auc_bid SET refunded = 0 WHERE id = ?')->execute([(int)$new['id']]);
+            $db->prepare('UPDATE bt_auc SET lead_uid = ?, lead_srv = ?, lead_name = ?, lead_sum = ?, end_at = GREATEST(end_at, ?) WHERE id = ?')
+               ->execute([(int)$new['uid'], $new['srv'], $new['srv_name'], (float)$new['sum'], $now + AUC_EXT, $aid]);
+            $msg .= " Yangi yetakchi: {$new['srv_name']} ({$new['sum']} ₽, balansidan qayta yechildi).";
+        } else {
+            $db->prepare('UPDATE bt_auc SET lead_uid = 0, lead_srv = \'\', lead_name = \'\', lead_sum = 0, end_at = start_at + ? WHERE id = ?')->execute([AUC_DUR, $aid]);
+            $msg .= ' Boshqa yetakchi yo\'q - auksion yana birinchi taklifni kutadi.';
+        }
+        $db->prepare('UPDATE bt_auc SET nbids = (SELECT COUNT(*) FROM bt_auc_bid WHERE auc_id = ? AND refunded <> 3) WHERE id = ?')->execute([$aid, $aid]);
+        $db->commit();
+        return $msg;
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        error_log('bt auc remove: ' . $e->getMessage());
+        return 'Xato: ' . $e->getMessage();
+    }
 }
 
 function auc_user(int $uid) {
@@ -299,7 +379,7 @@ function auc_my() {
                 'charged' => round($charged, 2), 'kept' => round($kept, 2), 'back' => round($charged - $kept, 2), 'given' => (int)$a['given'],
                 'bids' => array_map(function ($b) { return ['sum' => (float)$b['sum'], 'charged' => (float)$b['charged'], 'r' => (int)$b['refunded'], 't' => (int)$b['t'], 'srv' => $b['srv'], 'name' => $b['srv_name']]; }, $bs)];
             if ($a['test']) continue;
-            $tot['n']++; $tot['bids'] += count($bs); $tot['back'] += $charged - $kept;
+            $tot['n']++; $tot['bids'] += count(array_filter($bs, function ($b) { return (int)$b['refunded'] !== 3; })); $tot['back'] += $charged - $kept;
             if ($me_st === 'won') { $tot['wins']++; $tot['spent'] += $kept; }
             if ($me_st === 'lead') { $tot['lead']++; $tot['held'] += $kept; }
         }
@@ -352,6 +432,7 @@ function auc_state() {
         $s = xa_db()->prepare('SELECT srv FROM bt_auc_bid WHERE uid = ? ORDER BY id DESC LIMIT 1'); $s->execute([(int)$me['id']]);
         $out['me']['srv'] = (string)($s->fetchColumn() ?: '');
         $out['me']['tg'] = auc_tg_id((int)$me['id']) !== '' ? 1 : 0;
+        if (auc_banned((int)$me['id'])) $out['me']['ban'] = 1;
         $out['me']['rem'] = [];
         if (auc_rem_ok()) { $s = xa_db()->prepare('SELECT auc_id FROM bt_auc_remind WHERE uid = ? AND sent = 0'); $s->execute([(int)$me['id']]); $out['me']['rem'] = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); }
     }
@@ -376,7 +457,7 @@ function auc_hist() {
     $ids = array_map(function ($a) { return (int)$a['id']; }, $rows);
     $bids = [];
     if ($ids) {
-        $q = xa_db()->query('SELECT b.auc_id, b.uid, b.srv, b.srv_name, b.sum, b.t, u.login FROM bt_auc_bid b LEFT JOIN users u ON u.id = b.uid WHERE b.auc_id IN (' . implode(',', $ids) . ') ORDER BY b.id DESC');
+        $q = xa_db()->query('SELECT b.auc_id, b.uid, b.srv, b.srv_name, b.sum, b.t, u.login FROM bt_auc_bid b LEFT JOIN users u ON u.id = b.uid WHERE b.auc_id IN (' . implode(',', $ids) . ') AND b.refunded <> 3 ORDER BY b.id DESC');
         foreach ($q as $b) $bids[(int)$b['auc_id']][] = ['srv' => $b['srv'], 'name' => $b['srv_name'], 'sum' => (float)$b['sum'], 't' => (int)$b['t'],
             'who' => auc_mask((string)$b['login']), 'me' => $me && (int)$b['uid'] === (int)$me['id'] ? 1 : 0];
     }
@@ -392,7 +473,7 @@ function auc_hist() {
             $st['bids'] += (int)$a['nbids'];
         }
     }
-    $q = xa_db()->prepare('SELECT COUNT(DISTINCT b.uid) FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id WHERE a.test = 0 AND b.t >= ?');
+    $q = xa_db()->prepare('SELECT COUNT(DISTINCT b.uid) FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id WHERE a.test = 0 AND b.refunded <> 3 AND b.t >= ?');
     $q->execute([$since]); $st['users'] = (int)$q->fetchColumn();
     $st['avg'] = $st['sold'] ? round($st['total'] / $st['sold'], 2) : 0;
     $db = xa_db();
@@ -401,7 +482,7 @@ function auc_hist() {
     foreach ($db->query('SELECT lead_srv, MAX(lead_name) nm, COUNT(*) w, SUM(lead_sum) total, MAX(lead_sum) mx FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 GROUP BY lead_srv ORDER BY w DESC, total DESC LIMIT 5') as $r)
         $fame['srv'][] = ['srv' => $r['lead_srv'], 'name' => $r['nm'], 'w' => (int)$r['w'], 'total' => (float)$r['total'], 'max' => (float)$r['mx']];
     $wins = []; foreach ($db->query('SELECT lead_uid, COUNT(*) c FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 GROUP BY lead_uid') as $r) $wins[(int)$r['lead_uid']] = (int)$r['c'];
-    foreach ($db->query('SELECT b.uid, u.login, COUNT(*) c, MAX(b.sum) mx FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id LEFT JOIN users u ON u.id = b.uid WHERE a.test = 0 GROUP BY b.uid, u.login ORDER BY c DESC LIMIT 5') as $r)
+    foreach ($db->query('SELECT b.uid, u.login, COUNT(*) c, MAX(b.sum) mx FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id LEFT JOIN users u ON u.id = b.uid WHERE a.test = 0 AND b.refunded <> 3 GROUP BY b.uid, u.login ORDER BY c DESC LIMIT 5') as $r)
         $fame['users'][] = ['who' => auc_mask((string)$r['login']), 'bids' => (int)$r['c'], 'max' => (float)$r['mx'], 'w' => $wins[(int)$r['uid']] ?? 0, 'me' => $me && (int)$r['uid'] === (int)$me['id'] ? 1 : 0];
     $r = $db->query('SELECT pos, lead_name, lead_srv, lead_sum, end_at FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 ORDER BY lead_sum DESC, end_at LIMIT 1')->fetch();
     if ($r) $fame['rec'] = ['pos' => (int)$r['pos'], 'name' => $r['lead_name'], 'srv' => $r['lead_srv'], 'sum' => (float)$r['lead_sum'], 't' => (int)$r['end_at']];
@@ -436,6 +517,7 @@ function auc_bid() {
     $aid = (int)($_POST['auc'] ?? 0); $step = (int)($_POST['step'] ?? -1);
     $srv = trim((string)($_POST['srv'] ?? ''));
     if (!preg_match('~^(\d{1,3}\.){3}\d{1,3}:\d{2,5}$~', $srv)) auc_out(['ok' => 0, 'e' => 'srv']);
+    if (auc_banned($uid, $srv)) auc_out(['ok' => 0, 'e' => 'ban']);
     $name = auc_srv_name($srv);
     if ($name === '') auc_out(['ok' => 0, 'e' => 'srv404']);
     $db = xa_db(); $now = time();
@@ -480,7 +562,7 @@ function auc_bid() {
 }
 
 if (PHP_SAPI === 'cli') {
-    if (($argv[1] ?? '') === 'setup') { auc_setup(); echo "OK: bt_auc, bt_auc_bid tayyor\n"; }
+    if (($argv[1] ?? '') === 'setup') { auc_setup(); echo "OK: bt_auc, bt_auc_bid, bt_auc_remind, bt_auc_ban tayyor\n"; }
     if (($argv[1] ?? '') === 'slots') { echo json_encode(auc_slots(true), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), "\n"; }
     return;
 }

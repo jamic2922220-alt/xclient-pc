@@ -1646,3 +1646,37 @@ a.bt-auc-caba{align-self:flex-start;padding:9px 16px;border-radius:11px;backgrou
 .bt-auc-shg a,.bt-auc-shg button{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:0;cursor:pointer;font:700 14px 'IBM Plex Sans',sans-serif;text-decoration:none!important;color:#fff!important}
 .bt-auc-shg .tg{background:#229ed9}.bt-auc-shg .wa{background:#25d366}.bt-auc-shg .dl{background:#475569}.bt-auc-shg .bt-auc-shcp{background:#1e293b}
 .bt-auc-shg .bt-auc-shn{grid-column:1/-1;background:linear-gradient(135deg,#f59e0b,#dc2626)}
+
+/* ===== TOP auksioni: narx grafigi, g'olib bayrami ===== */
+.bt-aucp-pc{margin:0 0 12px;padding:12px 12px 8px;border-radius:14px;background:var(--boost-surface-soft,#f1f4fa);border:1px solid var(--boost-line,#e5e9f2)}
+.bt-aucp-pc[hidden]{display:none}
+.bt-aucp-pch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:var(--boost-muted,#64748b)}
+.bt-aucp-pch b{font:800 14px 'JetBrains Mono',monospace;color:#ea580c}
+.bt-aucp-pc svg{display:block;width:100%;height:110px;overflow:visible;margin-top:4px}
+.bt-aucp-pc .g{stroke:var(--boost-line,#e5e9f2);stroke-dasharray:4 4;stroke-width:1;vector-effect:non-scaling-stroke}
+.bt-aucp-pc .a{fill:url(#btAucPc)}
+.bt-aucp-pc .s{fill:none;stroke:#f97316;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bt-aucp-pc circle{fill:#fff;stroke:#f97316;stroke-width:2;vector-effect:non-scaling-stroke}
+.bt-aucp-pc circle.l{fill:#fbbf24;stroke:#dc2626}
+.bt-aucp-pcx{display:flex;justify-content:space-between;font:600 11px 'JetBrains Mono',monospace;color:var(--boost-muted,#64748b)}
+.bt-auc-cel{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(60% 60% at 50% 45%,rgba(251,191,36,.28),rgba(2,6,23,.82));backdrop-filter:blur(3px);animation:btCelIn .35s ease-out}
+.bt-auc-cel.out{animation:btCelOut .35s ease-in forwards}
+@keyframes btCelIn{from{opacity:0}}@keyframes btCelOut{to{opacity:0}}
+.bt-auc-cel canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+.bt-auc-celc{position:relative;width:min(440px,100%);padding:26px 22px 20px;border-radius:26px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:radial-gradient(90% 70% at 50% 0%,rgba(253,224,71,.35),transparent 70%),linear-gradient(160deg,#7f1d1d,#b91c1c 55%,#ea580c);box-shadow:0 0 0 2px rgba(253,224,71,.6),0 40px 90px -20px rgba(0,0,0,.7);animation:btCelPop .6s cubic-bezier(.2,1.4,.4,1);font-family:'IBM Plex Sans',system-ui,sans-serif}
+@keyframes btCelPop{0%{transform:scale(.6) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+.bt-auc-celt{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:6px 12px;border-radius:9px}
+.bt-auc-celcup{font-size:74px;line-height:1.1;margin-top:6px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4));animation:btCelCup 1.6s ease-in-out infinite}
+@keyframes btCelCup{50%{transform:translateY(-6px) rotate(-4deg)}}
+.bt-auc-celp{font:400 40px/1 'Russo One',sans-serif;color:#fde047;text-shadow:0 4px 16px rgba(0,0,0,.4)}
+.bt-auc-celc>small{margin-top:8px;font-weight:700;font-size:14px;color:#fed7aa}
+.bt-auc-celn{font-size:21px;line-height:1.25;color:#fff;word-break:break-word}
+.bt-auc-celc>em{font:500 13px 'JetBrains Mono',monospace;font-style:normal;color:rgba(255,255,255,.8)}
+.bt-auc-cels{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.bt-auc-cels span{padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.28);font-weight:700;font-size:13px}
+.bt-auc-cels span:first-child{background:#fde047;color:#7c2d12;font:800 15px 'JetBrains Mono',monospace}
+.bt-auc-celb{display:flex;gap:8px;margin-top:14px;width:100%}
+.bt-auc-celb button{flex:1;min-height:46px;border:0;border-radius:13px;cursor:pointer;font:800 15px 'IBM Plex Sans',sans-serif}
+.bt-auc-celb .ok{background:#fff;color:#b91c1c}.bt-auc-celb .sh{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
+.bt-auc-cel.me .bt-auc-celc{box-shadow:0 0 0 3px #fde047,0 0 60px rgba(253,224,71,.5),0 40px 90px -20px rgba(0,0,0,.7)}
