@@ -93,6 +93,11 @@ p.h{color:#9fb0cf;max-width:1000px;font-size:14px}
 <label class="ck"><input type="checkbox" name="test" value="1" checked> Test (faqat adminlar ko'radi)</label>
 <button>Auksionni boshlash</button></form></div>
 <p class="h">Taymer birinchi taklif kelganda boshlanadi (davomiylik, odatda 15 daqiqa); taklif bo'lmasa auksion tugamaydi, kutib turadi. Har keyingi taklif +2 daqiqa qo'shadi. Taklif summasi balansdan darrov yechiladi, taklifi oshirilgan odamga qaytadi. Auksion tugagach g'olib serverga admin panelda (Серверы → услуги) TOP joyni <?= AUC_DAYS ?> kunga bering va bu yerda "TOP berildi" ni bosing.</p>
+<h2>TOP joylar (avto-auksion: <?= is_file(__DIR__ . '/auc_auto_off.txt') ? "o'chirilgan" : (auc_cdir() === '' ? "ishlamayapti - kesh papkasi yo'q" : 'yoqilgan') ?>)</h2>
+<?php $SL = auc_slots(false); ?><div class="tw"><table><tr><th>Joy</th><th>Server</th><th>Bo'shaydi</th></tr>
+<?php foreach (($SL['list'] ?? []) as $x): ?><tr><td>TOP-<?= (int)$x['pos'] ?></td><td><?= !empty($x['free']) ? "<b>Bo'sh</b>" : $e(($x['name'] ?? '') . ' (' . ($x['srv'] ?? '') . ')') ?></td><td><?= !empty($x['exp']) ? date('d.m.Y H:i', (int)$x['exp']) : '—' ?></td></tr>
+<?php endforeach; if (empty($SL['list'])): ?><tr><td colspan="3">Ma'lumot hali yig'ilmagan (sayt ochilgach 5 daqiqada paydo bo'ladi)</td></tr><?php endif; ?></table></div>
+<p style="opacity:.75;font-size:13px">Band joy muddati tugashiga 2 soat qolganda auksion o'zi yaratiladi (boshlanishi = tugash vaqti). Egasi uzaytirsa va taklif bo'lmasa, boshlanish suriladi. Bo'sh joylar uchun auksionni yuqoridagi forma orqali qo'lda boshlang.</p>
 <h2>Auksionlar</h2><div class="tw"><table><tr><th>#</th><th>Joy</th><th>Vaqt</th><th>Holat</th><th>Yetakchi / g'olib</th><th>Narx</th><th></th></tr>
 <?php foreach ($rows as $a):
     $st = (int)$a['status']; $live = $st === 0 && (int)$a['start_at'] <= $now;

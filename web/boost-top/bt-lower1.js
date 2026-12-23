@@ -1524,16 +1524,19 @@
           st: ['O\'tgan auksionlar', 'Sotilgan joylar', 'Jami summa', 'O\'rtacha narx', 'Eng yuqori narx', 'Takliflar', 'Qatnashchilar'], d30: 'oxirgi 30 kun',
           feed: 'Takliflar lentasi', feedE: 'Hali taklif yo\'q', hist: 'Auksionlar tarixi', histS: 'Oxirgi 30 kun — har bir auksion va undagi barcha takliflar', histE: 'Hali tugagan auksion yo\'q',
           none: 'Hozir faol auksion yo\'q', noneT: 'TOP joy bo\'shaganda auksion shu yerda boshlanadi va saytning tepasida lenta chiqadi.', svc: 'Xizmatlarga o\'tish',
+          bLead: 'Hozir TOP-{p} auksionida yetakchi', bWin: 'TOP-{p} auksioni g\'olibi · {s} ₽', bN: 'jami {n} marta yutgan', cal: 'TOP joylar kalendari', calS: 'Qaysi joy qachon bo\'shaydi — auksion muddat tugashidan 2 soat oldin o\'zi e\'lon qilinadi', free: 'Bo\'sh joy', frees: 'Bo\'shaydi', freeNow: 'Hozir bo\'sh', aucAt: 'Auksion', aucLive: 'Auksion ketmoqda', d: 'kun', h: 'soat', m: 'daq', pl: 'o\'yinchi', fame: 'Shon-sharaf zali', fameS: 'Barcha vaqtlar bo\'yicha', fSrv: 'Eng ko\'p yutgan serverlar', fUsr: 'Eng faol qatnashchilar', rec: 'Rekord narx', hot: 'Eng qizg\'in auksion', wins: 'g\'alaba', famE: 'Hali g\'oliblar yo\'q — birinchi bo\'ling!', snd: 'Ovoz', online: 'onlayn', offline: 'oflayn',
           cols: ['Vaqt', 'Server', 'Kim', 'Narx', ''], win: 'G\'olib', outbid: 'oshirildi', nowin: 'Taklif bo\'lmadi', bids: 'taklif', you: 'siz', given: 'TOP berildi', wait: 'TOP berilmoqda' },
     ru: { back: 'Назад', h1: 'Аукцион ТОП', lead: 'Когда ТОП-место освобождается, оно выставляется на аукцион. Сервер с самой высокой ставкой получает место на 1 день. Всё открыто: кто и сколько поставил — видно здесь.',
           st: ['Прошло аукционов', 'Продано мест', 'Общая сумма', 'Средняя цена', 'Максимальная цена', 'Ставок', 'Участников'], d30: 'за 30 дней',
           feed: 'Лента ставок', feedE: 'Ставок пока нет', hist: 'История аукционов', histS: 'Последние 30 дней — каждый аукцион и все ставки в нём', histE: 'Завершённых аукционов пока нет',
           none: 'Сейчас нет активного аукциона', noneT: 'Когда ТОП-место освободится, аукцион начнётся здесь, а вверху сайта появится лента.', svc: 'К услугам',
+          bLead: 'Сейчас лидирует в аукционе ТОП-{p}', bWin: 'Победитель аукциона ТОП-{p} · {s} ₽', bN: 'всего побед: {n}', cal: 'Календарь ТОП-мест', calS: 'Когда освобождается каждое место — аукцион объявляется сам за 2 часа до окончания срока', free: 'Свободное место', frees: 'Освободится', freeNow: 'Свободно сейчас', aucAt: 'Аукцион', aucLive: 'Идёт аукцион', d: 'д', h: 'ч', m: 'мин', pl: 'игроков', fame: 'Зал славы', fameS: 'За всё время', fSrv: 'Чаще всех побеждали', fUsr: 'Самые активные участники', rec: 'Рекордная цена', hot: 'Самый жаркий аукцион', wins: 'побед', famE: 'Победителей пока нет — станьте первым!', snd: 'Звук', online: 'онлайн', offline: 'офлайн',
           cols: ['Время', 'Сервер', 'Кто', 'Ставка', ''], win: 'Победитель', outbid: 'перебита', nowin: 'Ставок не было', bids: 'ставок', you: 'вы', given: 'ТОП выдан', wait: 'ТОП выдаётся' },
     en: { back: 'Back', h1: 'TOP auction', lead: 'When a TOP place frees up, it goes to auction. The server with the highest bid gets the place for 1 day. Everything is public: who bid how much is shown here.',
           st: ['Auctions held', 'Places sold', 'Total', 'Average price', 'Highest price', 'Bids', 'Bidders'], d30: 'last 30 days',
           feed: 'Bid feed', feedE: 'No bids yet', hist: 'Auction history', histS: 'Last 30 days — every auction and all its bids', histE: 'No finished auctions yet',
           none: 'No active auction right now', noneT: 'When a TOP place frees up, the auction starts here and a ribbon appears at the top of the site.', svc: 'Go to services',
+          bLead: 'Leading the TOP-{p} auction now', bWin: 'TOP-{p} auction winner · {s} ₽', bN: '{n} wins total', cal: 'TOP places calendar', calS: 'When each place frees up — an auction is announced automatically 2 hours before it expires', free: 'Free place', frees: 'Frees up', freeNow: 'Free now', aucAt: 'Auction', aucLive: 'Auction live', d: 'd', h: 'h', m: 'min', pl: 'players', fame: 'Hall of fame', fameS: 'All time', fSrv: 'Most wins', fUsr: 'Most active bidders', rec: 'Record price', hot: 'Hottest auction', wins: 'wins', famE: 'No winners yet — be the first!', snd: 'Sound', online: 'online', offline: 'offline',
           cols: ['Time', 'Server', 'Who', 'Bid', ''], win: 'Winner', outbid: 'outbid', nowin: 'No bids', bids: 'bids', you: 'you', given: 'TOP given', wait: 'TOP pending' }
   }[L] || null;
   var H = null, pg = null, hidden = [], viaClick = false, openRows = {};
@@ -1544,13 +1547,17 @@
   function enterPage() {
     if (!pg) {
       pg = document.createElement('section'); pg.id = 'bt-aucp'; pg.className = 'bt-aucp';
-      pg.innerHTML = '<div class="bt-aucp-top"><a href="#" class="bt-aucp-back">← ' + esc(PG.back) + '</a><h1>' + GAVEL + esc(PG.h1) + '</h1><p>' + esc(PG.lead) + '</p></div>' +
+      pg.innerHTML = '<div class="bt-aucp-top"><div class="bt-aucp-tb"><a href="#" class="bt-aucp-back">← ' + esc(PG.back) + '</a><button type="button" class="bt-aucp-snd"></button></div><h1>' + GAVEL + esc(PG.h1) + '</h1><p>' + esc(PG.lead) + '</p></div>' +
         '<div class="bt-aucp-stats"></div><div class="bt-aucp-tabs"></div>' +
         '<div class="bt-aucp-grid"><div class="bt-aucp-card"></div><aside class="bt-aucp-feed"><h3>' + esc(PG.feed) + '</h3><ol></ol></aside></div>' +
+        '<div class="bt-aucp-hh"><h2>📅 ' + esc(PG.cal) + '</h2><p>' + esc(PG.calS) + '</p></div><div class="bt-aucp-cal"></div>' +
+        '<div class="bt-aucp-hh"><h2>🏆 ' + esc(PG.fame) + '</h2><p>' + esc(PG.fameS) + '</p></div><div class="bt-aucp-fame"></div>' +
         '<div class="bt-aucp-hh"><h2>' + esc(PG.hist) + '</h2><p>' + esc(PG.histS) + '</p></div><div class="bt-aucp-hist"></div>';
+      pg.querySelector('.bt-aucp-snd').addEventListener('click', function () { setSnd(!sndOn()); sndBtn(); if (sndOn()) beep(1); });
+      sndBtn();
       pg.querySelector('.bt-aucp-back').addEventListener('click', function (e) { e.preventDefault(); if (viaClick) history.back(); else { history.replaceState(null, '', location.pathname + location.search); leavePage(); } });
       pg.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-tab]'); if (t) { cur = +t.getAttribute('data-tab'); pick = null; note = ''; build(); feed(); tabs(); }
+        var t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); if (t.classList.contains('bt-aucp-sb')) window.scrollTo({ top: 0, behavior: 'smooth' }); cur = +t.getAttribute('data-tab'); pick = null; note = ''; build(); feed(); tabs(); }
         var r = e.target.closest('.bt-aucp-row > summary'); if (r) { var id = r.parentNode.getAttribute('data-id'); setTimeout(function () { openRows[id] = r.parentNode.open; }, 0); }
       });
       md = pg.querySelector('.bt-aucp-card');
@@ -1587,7 +1594,10 @@
     if (!pg) return; var ol = pg.querySelector('.bt-aucp-feed ol'), a = hById(cur);
     var bs = a ? a.bids : [];
     ol.innerHTML = bs.length ? bs.map(function (b, i) {
-      return '<li class="bt-aucp-li' + (i === 0 ? ' lt' : '') + (b.me ? ' lme' : '') + '"><span class="bt-aucp-fi">' + (i === 0 ? '👑' : '') + '</span><span class="bt-aucp-fn"><b>' + esc(b.name || b.srv) + '</b><small>' + esc(b.srv) + ' · ' + esc(b.who) + (b.me ? ' (' + esc(PG.you) + ')' : '') + '</small></span><span class="bt-aucp-fs"><b>' + money(b.sum) + ' ₽</b><small>' + tms(b.t) + '</small></span></li>';
+      var c = (H.cards || {})[b.srv] || {};
+      return '<li class="bt-aucp-li' + (i === 0 ? ' lt' : '') + (b.me ? ' lme' : '') + '"><a class="bt-aucp-map" href="/servers/' + esc(b.srv) + '/info/" target="_blank" rel="noopener" style="background-image:url(/media/maps/cs16/' + encodeURIComponent(c.map || 'noimage') + '.jpg),url(/media/maps/cs16/noimage.png)">' + (i === 0 ? '<i>👑</i>' : '') + (c.map ? '<em>' + esc(c.map) + '</em>' : '') + '</a>' +
+        '<span class="bt-aucp-fn"><b>' + (c.flag ? '<img src="/media/flags/' + esc(c.flag) + '.gif" alt=""> ' : '') + esc(b.name || b.srv) + '</b><small>' + esc(b.srv) + ' · ' + esc(b.who) + (b.me ? ' (' + esc(PG.you) + ')' : '') + '</small>' +
+        (c.pl != null ? '<span class="bt-aucp-onl' + (c.on ? '' : ' off') + '"><i></i>' + (c.on ? c.pl + ' ' + esc(PG.pl) : esc(PG.offline)) + '</span>' : '') + '</span><span class="bt-aucp-fs"><b>' + money(b.sum) + ' ₽</b><small>' + tms(b.t) + '</small></span></li>';
     }).join('') : '<li class="bt-aucp-li le">' + esc(PG.feedE) + '</li>';
   }
   function hist() {
@@ -1601,10 +1611,48 @@
         (a.n ? '<div class="bt-aucp-tw"><table><thead><tr>' + PG.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</details>';
     }).join('') : '<div class="bt-aucp-empty">' + esc(PG.histE) + '</div>';
   }
+  function dur(sec) { sec = Math.max(0, sec); var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return d ? d + ' ' + PG.d + ' ' + h + ' ' + PG.h : h ? h + ' ' + PG.h + ' ' + m + ' ' + PG.m : m + ' ' + PG.m; }
+  function cal() {
+    if (!pg || !H) return; var el0 = pg.querySelector('.bt-aucp-cal'), sl = H.slots || [], now = Date.now() / 1000;
+    if (!sl.length) { el0.innerHTML = ''; el0.previousElementSibling.style.display = 'none'; return; }
+    el0.previousElementSibling.style.display = '';
+    var mx = 0; sl.forEach(function (x) { if (x.exp) mx = Math.max(mx, x.exp - now); });
+    el0.innerHTML = sl.map(function (x) {
+      var left = x.exp ? x.exp - now : 0, au = x.auc, st = au ? (au.st === 'live' ? 'live' : 'soon') : x.free ? 'free' : left < 7200 ? 'hot' : 'busy';
+      var w = x.exp && mx ? Math.max(4, Math.min(100, left / Math.max(mx, 86400) * 100)) : 0;
+      return '<div class="bt-aucp-slot ' + st + '"><div class="bt-aucp-sh"><span class="bt-aucp-pos">TOP-' + x.pos + '</span>' +
+        (au ? '<a href="#auksion" data-tab="' + au.id + '" class="bt-aucp-sb">' + (au.st === 'live' ? '<b class="bt-auc-dot"></b>' + esc(PG.aucLive) : '⏳ ' + esc(PG.aucAt) + ' ' + dts(au.start).slice(0, 5) + ' ' + dts(au.start).slice(11)) + '</a>' : '') + '</div>' +
+        (x.free ? '<b class="bt-aucp-sn">' + esc(PG.free) + '</b><small>' + esc(PG.freeNow) + '</small>' :
+          '<b class="bt-aucp-sn">' + esc(x.name || x.srv) + '</b><small>' + esc(x.srv) + (x.map ? ' · ' + esc(x.map) : '') + (x.max ? ' · ' + x.pl + '/' + x.max : '') + '</small>' +
+          (x.exp ? '<span class="bt-aucp-sbar"><i style="width:' + w.toFixed(1) + '%"></i></span><span class="bt-aucp-se"><span>' + esc(PG.frees) + ': <b>' + dts(x.exp) + '</b></span><em>' + dur(left) + '</em></span>' : '')) + '</div>';
+    }).join('');
+  }
+  function fame() {
+    if (!pg || !H) return; var el0 = pg.querySelector('.bt-aucp-fame'), f = H.fame || {};
+    if (!f.srv || !f.srv.length) { el0.innerHTML = '<div class="bt-aucp-empty">' + esc(PG.famE) + '</div>'; return; }
+    var md2 = ['🥇', '🥈', '🥉', '4', '5'];
+    el0.innerHTML = '<div class="bt-aucp-fc rec"><small>💎 ' + esc(PG.rec) + '</small>' + (f.rec ? '<b>' + money(f.rec.sum) + ' ₽</b><span>' + esc(f.rec.name) + '</span><em>TOP-' + f.rec.pos + ' · ' + dts(f.rec.t).slice(0, 10) + '</em>' : '<b>—</b>') + '</div>' +
+      '<div class="bt-aucp-fc hot"><small>🔥 ' + esc(PG.hot) + '</small>' + (f.hot ? '<b>' + f.hot.n + ' ' + esc(PG.bids) + '</b><span>' + esc(f.hot.name) + '</span><em>TOP-' + f.hot.pos + ' · ' + dts(f.hot.t).slice(0, 10) + '</em>' : '<b>—</b>') + '</div>' +
+      '<div class="bt-aucp-fl"><h4>' + esc(PG.fSrv) + '</h4><ol>' + f.srv.map(function (x, i) { return '<li><span class="bt-aucp-md m' + i + '">' + md2[i] + '</span><span class="bt-aucp-fn"><b>' + esc(x.name || x.srv) + '</b><small>' + esc(x.srv) + '</small></span><span class="bt-aucp-fs"><b>' + x.w + ' ' + esc(PG.wins) + '</b><small>' + money(x.total) + ' ₽</small></span></li>'; }).join('') + '</ol></div>' +
+      '<div class="bt-aucp-fl"><h4>' + esc(PG.fUsr) + '</h4><ol>' + (f.users || []).map(function (x, i) { return '<li' + (x.me ? ' class="lme"' : '') + '><span class="bt-aucp-md m' + i + '">' + md2[i] + '</span><span class="bt-aucp-fn"><b>' + esc(x.who) + (x.me ? ' <em>' + esc(PG.you) + '</em>' : '') + '</b><small>' + x.w + ' ' + esc(PG.wins) + '</small></span><span class="bt-aucp-fs"><b>' + x.bids + ' ' + esc(PG.bids) + '</b><small>max ' + money(x.max) + ' ₽</small></span></li>'; }).join('') + '</ol></div>';
+  }
+  /* --- ovoz va effektlar --- */
+  function sndOn() { try { return localStorage.getItem('bt_auc_snd') === '1'; } catch (e) { return false; } }
+  function setSnd(v) { try { localStorage.setItem('bt_auc_snd', v ? '1' : '0'); } catch (e) {} }
+  function sndBtn() { var b = pg && pg.querySelector('.bt-aucp-snd'); if (b) { b.textContent = (sndOn() ? '🔔 ' : '🔕 ') + PG.snd; b.classList.toggle('on', sndOn()); } }
+  var AC = null;
+  function beep(k) {
+    if (!sndOn()) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime;
+      (k === 2 ? [880, 1320] : [660, 990]).forEach(function (f, i) { var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = 'triangle';
+        g.gain.setValueAtTime(0.0001, t + i * 0.12); g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.18);
+        o.connect(g); g.connect(AC.destination); o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.2); }); } catch (e) {}
+  }
+  function flash(els) { els.forEach(function (e) { if (!e) return; e.classList.remove('bt-auc-flash'); void e.offsetWidth; e.classList.add('bt-auc-flash'); }); }
   function loadH() {
     if (!pg || !pg.parentNode || document.hidden) return;
     var x = new XMLHttpRequest(); x.open('GET', API + '?hist=1', true); x.timeout = 10000;
-    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { H = d; stats(); feed(); hist(); } } catch (e) {} };
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { H = d; stats(); feed(); hist(); cal(); fame(); wg(); } } catch (e) {} };
     x.send();
   }
   function build() {
@@ -1667,7 +1715,11 @@
     if (document.hidden) return;
     var x = new XMLHttpRequest(); x.open('GET', API + '?state=1', true); x.timeout = 8000;
     x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) {
-      var o = cur && byId(cur), was = o && (o.st + o.n + (o.wait || 0)); D = d; got = Date.now() / 1000; paintRb();
+      var o = cur && byId(cur), was = o && (o.st + o.n + (o.wait || 0)), prev = {};
+      if (D) D.list.forEach(function (x) { prev[x.id] = x.n; });
+      D = d; got = Date.now() / 1000; paintRb(); wg();
+      var nb = d.list.filter(function (x) { return prev[x.id] != null && x.n > prev[x.id]; });
+      if (nb.length) { flash([rb, pg && pg.querySelector('.bt-aucp-card .bt-auc-k1'), document.querySelector('.bt-auc-wg')]); beep(nb.some(function (x) { return !x.me; }) ? 2 : 1); }
       if (pgOpen()) {
         if (!cur || !byId(cur)) { var a0 = active()[0]; cur = a0 ? a0.id : 0; }
         var n = byId(cur), now = n && (n.st + n.n + (n.wait || 0)); tabs();
@@ -1677,11 +1729,39 @@
     x.send();
   }
   function tick() {
-    if (!D) return; paintRb();
+    if (!D) return; paintRb(); wgTick();
     if (pgOpen() && md) {
       var a = byId(cur), c = md.querySelector('.bt-auc-clock'), bar = md.querySelector('.bt-auc-body .bt-auc-bar i');
-      if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a); c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); if (l <= 0) load(); }
+      if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a); c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); md.firstChild.classList.toggle('fin', a.st === 'live' && l < 11); if (l <= 0) load(); }
     }
+    if (rb) { var ra = byId(+rb.getAttribute('data-id')); rb.classList.toggle('fin', !!ra && ra.st === 'live' && !ra.wait && el(ra) < 11); }
+  }
+  /* --- bosh sahifa yon ustunidagi mini-auksion --- */
+  var wgEl = null;
+  function wg() {
+    var col = document.getElementById('boostSideCol'); if (!col || !PG) return;
+    var ls = active(), a = ls.filter(function (x) { return x.st === 'live'; })[0] || ls[0];
+    if (!a) { if (wgEl) { wgEl.remove(); wgEl = null; } return; }
+    if (!wgEl) { wgEl = document.createElement('a'); wgEl.className = 'bt-auc-wg'; wgEl.href = '#auksion'; col.insertBefore(wgEl, col.firstChild); }
+    var live = a.st === 'live', wt = live && a.wait;
+    wgEl.setAttribute('data-id', a.id); wgEl.classList.toggle('soon', !live);
+    wgEl.innerHTML = '<span class="bt-auc-wh"><span class="bt-auc-live">' + (live ? '<b class="bt-auc-dot"></b>' : '') + esc(live ? TX.live : TX.soon) + '</span><span class="bt-auc-wp">TOP-' + a.pos + '</span></span>' +
+      '<span class="bt-auc-wr"><span><small>' + esc(TX.cur) + '</small><b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span><span><small>' + esc(wt ? TX.waitL : live ? TX.leftL : TX.soonL) + '</small><b class="bt-auc-wt">' + (wt ? '⏸ ' + fmt(a.dur || 900) : fmt(el(a))) + '</b></span></span>' +
+      '<span class="bt-auc-wl">' + (a.n ? '👑 ' + esc(a.leader) : esc(TX.none)) + '</span><span class="bt-auc-go"><span>⚡ ' + esc(TX.go) + '</span></span>';
+  }
+  function wgTick() { if (!wgEl) return; var a = byId(+wgEl.getAttribute('data-id')), t = wgEl.querySelector('.bt-auc-wt'); if (a && t && !(a.st === 'live' && a.wait)) { var l = el(a); t.textContent = fmt(l); wgEl.classList.toggle('hot', a.st === 'live' && l < 120); } }
+  /* --- server sahifasidagi auksion nishoni --- */
+  function badge() {
+    var m = location.pathname.match(/^\/servers\/((?:\d{1,3}\.){3}\d{1,3}:\d{2,5})\/info\/?$/), h1 = document.querySelector('h1[id^="name_"]');
+    if (!m || !h1 || !PG) return;
+    var x = new XMLHttpRequest(); x.open('GET', API + '?srv=' + encodeURIComponent(m[1]), true); x.timeout = 8000;
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (!d || !d.ok || (!d.wins.length && !d.lead)) return;
+      var b = document.createElement('a'); b.className = 'bt-auc-badge'; b.href = '/#auksion';
+      var w = d.wins[0];
+      b.innerHTML = d.lead ? '<span class="bt-auc-bi">👑</span><span><b>' + esc(PG.bLead.replace('{p}', d.lead.pos)) + '</b><small>' + money(d.lead.sum) + ' ₽</small></span>' :
+        '<span class="bt-auc-bi">🏆</span><span><b>' + esc(PG.bWin.replace('{p}', w.pos).replace('{s}', money(w.sum))) + '</b><small>' + dts(w.t).slice(0, 10) + (d.wins.length > 1 ? ' · ' + esc(PG.bN.replace('{n}', d.wins.length)) : '') + '</small></span>';
+      h1.parentNode.insertBefore(b, h1.nextSibling); } catch (e) {} };
+    x.send();
   }
   function route() { if (onPage()) enterPage(); else if (pgOpen()) leavePage(); }
   function init() {
@@ -1692,7 +1772,7 @@
     setInterval(tick, 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { load(); loadH(); } });
     window.addEventListener('hashchange', route);
-    route();
+    route(); badge();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

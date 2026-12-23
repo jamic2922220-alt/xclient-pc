@@ -5,6 +5,9 @@
    Pul: taklif summasi balansdan darrov yechiladi; taklifi oshirib yuborilgan odamga to'liq qaytariladi.
 
    GET  ?state=1            -> faol/yaqin auksionlar + joriy foydalanuvchi (lenta va oyna uchun)
+   GET  ?hist=1             -> 30 kunlik tarix, statistika, TOP joylar kalendari, shon-sharaf zali
+   GET  ?srv=IP:port        -> shu serverning auksion yutuqlari (server sahifasidagi nishon uchun)
+   Avto: TOP joy muddati tugashiga 2 soat qolganda auksion o'zi yaratiladi (o'chirish: xauth/auc_auto_off.txt)
    POST action=bid          -> taklif (auc, step, srv, csrf)
    CLI  php auc.php setup   -> jadvallarni yaratadi (bir marta)                                    */
 declare(strict_types=1);
@@ -116,6 +119,114 @@ function auc_srv_name(string $addr) {
     return $addr;
 }
 
+/* --- sayt sahifalaridan ma'lumot (TOP joylar, server xaritasi/online). Natija vaqtinchalik papkada keshlanadi --- */
+function auc_site() { return getenv('BT_AUC_SITE') ?: 'https://boost-top.com'; }
+function auc_fetch(string $path, int $to = 5) {
+    $ch = curl_init(auc_site() . $path);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $to, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'bt-auc']);
+    $h = (string)curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    return $code === 200 ? $h : '';
+}
+function auc_cdir() {   /* kesh papkasi yozib bo'lmasa '' - unda sayt sahifalari umuman o'qilmaydi (sekinlashmasin) */
+    static $d = null; if ($d !== null) return $d;
+    foreach ([sys_get_temp_dir() . '/bt_auc_cache', __DIR__ . '/.auc_cache'] as $x) { if (!is_dir($x)) @mkdir($x, 0700, true); if (is_dir($x) && is_writable($x)) return $d = $x; }
+    return $d = '';
+}
+function auc_cget(string $k, int $ttl) {
+    if (auc_cdir() === '') return null;
+    $f = auc_cdir() . '/' . md5($k) . '.json';
+    if (!is_file($f) || ($ttl > 0 && filemtime($f) < time() - $ttl)) return null;
+    $v = json_decode((string)@file_get_contents($f), true); return is_array($v) ? $v : null;
+}
+function auc_cput(string $k, array $v) { if (auc_cdir() === '') return; $f = auc_cdir() . '/' . md5($k) . '.json'; @file_put_contents($f . '.tmp', json_encode($v, JSON_UNESCAPED_UNICODE)); @rename($f . '.tmp', $f); }
+function auc_txt(string $h) { return trim(preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags($h), ENT_QUOTES, 'UTF-8'))); }
+
+/* server sahifasidan: nomi, xarita, online, bayroq, TOP joyi va tugash vaqti */
+function auc_srv_info(string $addr, bool $fetch = true) {
+    if (!preg_match('~^(\d{1,3}\.){3}\d{1,3}:\d{2,5}$~', $addr)) return null;
+    $c = auc_cget('srv:' . $addr, 180); if ($c !== null || !$fetch || auc_cdir() === '') return $c;
+    $h = auc_fetch('/servers/' . $addr . '/info/', 4);
+    $i = ['ok' => 0];
+    if ($h !== '') {
+        $i['ok'] = 1;
+        if (preg_match('~<h1 id="name_\d+"[^>]*>(.*?)</h1>~is', $h, $m)) $i['name'] = mb_substr(auc_txt($m[1]), 0, 150);
+        if (preg_match('~boost-server-map-name">([^<]*)<~', $h, $m)) $i['map'] = auc_txt($m[1]);
+        if (preg_match('~players_online_title">[^<]*</span>\s*<strong>(\d+)</strong>~', $h, $m)) $i['pl'] = (int)$m[1];
+        $i['on'] = strpos($h, 'data-i18n="status_online"') !== false ? 1 : 0;
+        if (preg_match('~boost-server-detail-address">\s*<img src="/?media/flags/([a-z]{2})\.gif~', $h, $m)) $i['flag'] = $m[1];
+        if (preg_match('~<strong>\s*TOP[^<]*</strong>\s*<span class="boost-server-service-detail">[^<]*?(\d+)\s*</span>(?:(?!</div>).)*?data-expires="(\d+)"~s', $h, $m)) $i['top'] = ['pos' => (int)$m[1], 'exp' => (int)$m[2]];
+    }
+    auc_cput('srv:' . $addr, $i);
+    return $i;
+}
+
+/* bosh sahifadagi 5 ta TOP joy: kim turibdi, qachon bo'shaydi */
+function auc_slots(bool $fetch = true) {
+    $c = auc_cget('slots', 300); if ($c !== null || !$fetch || auc_cdir() === '') return $c ?? auc_cget('slots', 0);
+    $h = auc_fetch('/', 6); if ($h === '') return auc_cget('slots', 0);
+    $parts = preg_split('~class="uk-panel uk-panel-box uk-panel-box-secondary top-box"~', $h); array_shift($parts);
+    $out = []; $pos = 0;
+    foreach ($parts as $p) {
+        $p = substr($p, 0, 3000); $pos++; if ($pos > 5) break;
+        $sl = ['pos' => $pos, 'free' => 1];
+        if (strpos($p, 'top-free-hostname') === false && preg_match('~href="/servers/([\d.]+:\d+)/info/"~', $p, $m)) {
+            $sl = ['pos' => $pos, 'free' => 0, 'srv' => $m[1]];
+            if (preg_match('~top-long-hostname[^>]*>(.*?)</span>~s', $p, $m)) $sl['name'] = mb_substr(auc_txt($m[1]), 0, 150);
+            if (preg_match('~class="map-name">([^<]*)<~', $p, $m)) $sl['map'] = auc_txt($m[1]);
+            if (preg_match('~</span>:\s*(\d+)/(\d+)~', $p, $m)) { $sl['pl'] = (int)$m[1]; $sl['max'] = (int)$m[2]; }
+            $inf = auc_srv_info($sl['srv']);
+            if ($inf && !empty($inf['top'])) { $sl['exp'] = (int)$inf['top']['exp']; if ((int)$inf['top']['pos'] >= 1 && (int)$inf['top']['pos'] <= 5) $sl['pos'] = (int)$inf['top']['pos']; }
+        }
+        $out[] = $sl;
+    }
+    usort($out, function ($a, $b) { return $a['pos'] <=> $b['pos']; });
+    $r = ['t' => time(), 'list' => $out];
+    if ($out) auc_cput('slots', $r);
+    return $r;
+}
+
+/* Avto-auksion: band TOP joyning muddati tugashiga 2 soat qolganda auksion yaratiladi (boshlanishi = tugash vaqti).
+   Egasi muddatni uzaytirsa va hali taklif bo'lmasa - boshlanish vaqti ham suriladi. 5 daqiqada bir marta ishlaydi. */
+function auc_auto() {
+    if (is_file(__DIR__ . '/auc_auto_off.txt') || auc_cdir() === '') return;
+    $lk = @fopen(auc_cdir() . '/auto.lock', 'c'); if (!$lk || !flock($lk, LOCK_EX | LOCK_NB)) return;
+    $st = auc_cget('auto', 300); if ($st !== null) { flock($lk, LOCK_UN); return; }
+    auc_cput('auto', ['t' => time()]);
+    $sl = auc_slots(true); $db = xa_db(); $now = time();
+    foreach (($sl['list'] ?? []) as $x) {
+        if (!empty($x['free']) || empty($x['exp'])) continue;
+        $exp = (int)$x['exp']; $pos = (int)$x['pos'];
+        $s = $db->prepare('SELECT * FROM bt_auc WHERE status = 0 AND pos = ? ORDER BY id DESC LIMIT 1'); $s->execute([$pos]); $a = $s->fetch();
+        if ($a) {
+            if ((int)$a['created_by'] === 0 && (int)$a['nbids'] === 0 && $exp > (int)$a['start_at'] + 300)
+                $db->prepare('UPDATE bt_auc SET start_at = ?, end_at = ? WHERE id = ? AND nbids = 0')->execute([$exp, $exp + AUC_DUR, (int)$a['id']]);
+            continue;
+        }
+        if ($exp - $now > 7200 || $exp < $now - 1800) continue;
+        $db->prepare('INSERT INTO bt_auc (pos, start_at, end_at, min_sum, status, test, created_by, created) VALUES (?, ?, ?, ?, 0, 0, 0, ?)')
+           ->execute([$pos, $exp, $exp + AUC_DUR, AUC_MIN, $now]);
+        auc_notify("🔔 TOP-$pos auksioni e'lon qilindi: " . date('d.m H:i', $exp) . " da boshlanadi.");
+    }
+    flock($lk, LOCK_UN);
+}
+function auc_after() {   /* javob yuborilgandan keyin (foydalanuvchi kutmaydi) */
+    register_shutdown_function(function () {
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        try { auc_auto(); } catch (Throwable $e) { error_log('bt auc auto: ' . $e->getMessage()); }
+    });
+}
+
+/* server sahifasidagi nishon uchun: yutgan auksionlari va hozir yetakchimi */
+function auc_srvwins() {
+    $srv = trim((string)$_GET['srv']);
+    if (!preg_match('~^(\d{1,3}\.){3}\d{1,3}:\d{2,5}$~', $srv)) auc_out(['ok' => 0]);
+    $s = xa_db()->prepare('SELECT pos, lead_sum, end_at FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 AND lead_srv = ? ORDER BY end_at DESC LIMIT 20'); $s->execute([$srv]);
+    $w = array_map(function ($r) { return ['pos' => (int)$r['pos'], 'sum' => (float)$r['lead_sum'], 't' => (int)$r['end_at']]; }, $s->fetchAll());
+    $s = xa_db()->prepare('SELECT pos, lead_sum FROM bt_auc WHERE status = 0 AND test = 0 AND nbids > 0 AND lead_srv = ? AND start_at <= ? LIMIT 1'); $s->execute([$srv, time()]);
+    $l = $s->fetch();
+    auc_out(['ok' => 1, 'wins' => $w, 'lead' => $l ? ['pos' => (int)$l['pos'], 'sum' => (float)$l['lead_sum']] : null]);
+}
+
 function auc_out(array $d, int $code = 200) {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
@@ -149,6 +260,7 @@ function auc_state() {
         $s = xa_db()->prepare('SELECT srv FROM bt_auc_bid WHERE uid = ? ORDER BY id DESC LIMIT 1'); $s->execute([(int)$me['id']]);
         $out['me']['srv'] = (string)($s->fetchColumn() ?: '');
     }
+    auc_after();
     auc_out($out);
 }
 
@@ -187,7 +299,33 @@ function auc_hist() {
     $q = xa_db()->prepare('SELECT COUNT(DISTINCT b.uid) FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id WHERE a.test = 0 AND b.t >= ?');
     $q->execute([$since]); $st['users'] = (int)$q->fetchColumn();
     $st['avg'] = $st['sold'] ? round($st['total'] / $st['sold'], 2) : 0;
-    auc_out(['ok' => 1, 'now' => time(), 'list' => $list, 'stats' => $st]);
+    $db = xa_db();
+    /* shon-sharaf zali (butun davr) */
+    $fame = ['srv' => [], 'users' => [], 'rec' => null, 'hot' => null];
+    foreach ($db->query('SELECT lead_srv, MAX(lead_name) nm, COUNT(*) w, SUM(lead_sum) total, MAX(lead_sum) mx FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 GROUP BY lead_srv ORDER BY w DESC, total DESC LIMIT 5') as $r)
+        $fame['srv'][] = ['srv' => $r['lead_srv'], 'name' => $r['nm'], 'w' => (int)$r['w'], 'total' => (float)$r['total'], 'max' => (float)$r['mx']];
+    $wins = []; foreach ($db->query('SELECT lead_uid, COUNT(*) c FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 GROUP BY lead_uid') as $r) $wins[(int)$r['lead_uid']] = (int)$r['c'];
+    foreach ($db->query('SELECT b.uid, u.login, COUNT(*) c, MAX(b.sum) mx FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id LEFT JOIN users u ON u.id = b.uid WHERE a.test = 0 GROUP BY b.uid, u.login ORDER BY c DESC LIMIT 5') as $r)
+        $fame['users'][] = ['who' => auc_mask((string)$r['login']), 'bids' => (int)$r['c'], 'max' => (float)$r['mx'], 'w' => $wins[(int)$r['uid']] ?? 0, 'me' => $me && (int)$r['uid'] === (int)$me['id'] ? 1 : 0];
+    $r = $db->query('SELECT pos, lead_name, lead_srv, lead_sum, end_at FROM bt_auc WHERE status = 1 AND test = 0 AND nbids > 0 ORDER BY lead_sum DESC, end_at LIMIT 1')->fetch();
+    if ($r) $fame['rec'] = ['pos' => (int)$r['pos'], 'name' => $r['lead_name'], 'srv' => $r['lead_srv'], 'sum' => (float)$r['lead_sum'], 't' => (int)$r['end_at']];
+    $r = $db->query('SELECT pos, nbids, lead_name, end_at FROM bt_auc WHERE status = 1 AND test = 0 ORDER BY nbids DESC, end_at LIMIT 1')->fetch();
+    if ($r && (int)$r['nbids'] > 0) $fame['hot'] = ['pos' => (int)$r['pos'], 'n' => (int)$r['nbids'], 'name' => $r['lead_name'], 't' => (int)$r['end_at']];
+    /* TOP joylar kalendari (keshdan; yangilash javobdan keyin) */
+    $sl = auc_slots(false); $slots = [];
+    foreach (($sl['list'] ?? []) as $x) {
+        foreach ($list as $a) if ($a['pos'] === (int)$x['pos'] && $a['st'] !== 'done') { $x['auc'] = ['id' => $a['id'], 'st' => $a['st'], 'start' => $a['start']]; break; }
+        $slots[] = $x;
+    }
+    /* takliflar lentasidagi serverlar: xarita, online, bayroq (faqat faol auksionlar, keshdan) */
+    $cards = [];
+    foreach ($list as $a) { if ($a['st'] === 'done') continue; foreach ($a['bids'] as $b) {
+        if (isset($cards[$b['srv']]) || count($cards) >= 8) continue;
+        $i = auc_srv_info($b['srv'], count($cards) < 4);
+        if ($i && !empty($i['ok'])) $cards[$b['srv']] = ['map' => $i['map'] ?? '', 'pl' => $i['pl'] ?? null, 'on' => $i['on'] ?? 0, 'flag' => $i['flag'] ?? ''];
+    } }
+    auc_after();
+    auc_out(['ok' => 1, 'now' => time(), 'list' => $list, 'stats' => $st, 'fame' => $fame, 'slots' => $slots, 'cards' => (object)$cards]);
 }
 
 function auc_bid() {
@@ -247,10 +385,12 @@ function auc_bid() {
 
 if (PHP_SAPI === 'cli') {
     if (($argv[1] ?? '') === 'setup') { auc_setup(); echo "OK: bt_auc, bt_auc_bid tayyor\n"; }
+    if (($argv[1] ?? '') === 'slots') { echo json_encode(auc_slots(true), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), "\n"; }
     return;
 }
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'auc.php') return;   /* auc_admin.php ichidan ulanganda */
 try { auc_finalize(); } catch (Throwable $e) { error_log('bt auc fin: ' . $e->getMessage()); auc_out(['ok' => 0, 'list' => []]); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bid') auc_bid();
 if (isset($_GET['hist'])) auc_hist();
+if (isset($_GET['srv'])) auc_srvwins();
 auc_state();
