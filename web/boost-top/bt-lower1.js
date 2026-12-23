@@ -1506,6 +1506,8 @@
       '<span class="bt-auc-ic">' + GAVEL + '</span>' +
       '<span class="bt-auc-tx"><span class="bt-auc-live">' + (live ? '<b class="bt-auc-dot"></b>' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
         '<b class="bt-auc-ttl">' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : TX.subS) + '</small></span>' +
+      '<span class="bt-auc-mid">' + (a.n ? ['<span class="bt-auc-pill ld">👑 ' + esc(TX.lead) + ': <b>' + esc(a.leader) + '</b></span>', TX.r[3]] : [TX.r[3], TX.r[1], TX.r[4]]).map(function (r, i) {
+          return r.charAt(0) === '<' ? r : '<span class="bt-auc-pill p' + i + '">' + esc(r) + '</span>'; }).join('') + '</span>' +
       '<span class="bt-auc-tmw' + (wt ? ' wt' : '') + '"><span class="bt-auc-tm">' + box(l) + '</span><small>' + esc(wt ? TX.waitL : live ? TX.leftL : TX.soonL) + '</small></span>' +
       '<span class="bt-auc-pr"><small>' + esc(TX.now) + '</small><b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' +
       (ls.length > 1 ? '<em class="bt-auc-more">' + esc(TX.more.replace('{n}', ls.length - 1)) + '</em>' : '') +
