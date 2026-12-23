@@ -7,6 +7,8 @@
    GET  ?state=1            -> faol/yaqin auksionlar + joriy foydalanuvchi (lenta va oyna uchun)
    GET  ?hist=1             -> 30 kunlik tarix, statistika, TOP joylar kalendari, shon-sharaf zali
    GET  ?srv=IP:port        -> shu serverning auksion yutuqlari (server sahifasidagi nishon uchun)
+   GET  ?my=1               -> joriy foydalanuvchining takliflari va pul hisobi (kabinet + auksion sahifasi)
+   POST action=remind       -> "Eslatib qo'y": boshlanishidan 10 daqiqa oldin Telegram'ga xabar (auc, on, csrf)
    Avto: TOP joy muddati tugashiga 2 soat qolganda auksion o'zi yaratiladi (o'chirish: xauth/auc_auto_off.txt)
    POST action=bid          -> taklif (auc, step, srv, csrf)
    CLI  php auc.php setup   -> jadvallarni yaratadi (bir marta)                                    */
@@ -51,6 +53,14 @@ function auc_setup() {
         t INT UNSIGNED NOT NULL,
         ip VARCHAR(45) NOT NULL DEFAULT '',
         KEY a (auc_id), KEY u (uid)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $db->exec("CREATE TABLE IF NOT EXISTS bt_auc_remind (
+        auc_id INT UNSIGNED NOT NULL,
+        uid INT UNSIGNED NOT NULL,
+        lang CHAR(2) NOT NULL DEFAULT 'ru',
+        sent TINYINT NOT NULL DEFAULT 0,
+        created INT UNSIGNED NOT NULL,
+        PRIMARY KEY (auc_id, uid), KEY s (sent)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
@@ -213,7 +223,89 @@ function auc_after() {   /* javob yuborilgandan keyin (foydalanuvchi kutmaydi) *
     register_shutdown_function(function () {
         if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
         try { auc_auto(); } catch (Throwable $e) { error_log('bt auc auto: ' . $e->getMessage()); }
+        try { auc_remind_send(); } catch (Throwable $e) { error_log('bt auc remind: ' . $e->getMessage()); }
     });
+}
+
+/* --- "Eslatib qo'y": Telegram orqali kirgan foydalanuvchiga boshlanishidan 10 daqiqa oldin xabar --- */
+function auc_rem_ok() {   /* jadval bormi (root yaratadi) */
+    static $ok = null; if ($ok !== null) return $ok;
+    try { xa_db()->query('SELECT 1 FROM bt_auc_remind LIMIT 1'); return $ok = true; } catch (Throwable $e) { return $ok = false; }
+}
+function auc_tg_id(int $uid) {
+    $s = xa_db()->prepare("SELECT puid FROM xauth_links WHERE provider = 'tg' AND user_id = ? LIMIT 1"); $s->execute([$uid]);
+    $v = (string)($s->fetchColumn() ?: ''); return ctype_digit($v) ? $v : '';
+}
+function auc_tg_send(string $chat, string $text, string $btn, string $url) {
+    $tok = (string)(xa_cfg()['tg_token'] ?? ''); if (strpos($tok, ':') === false) return false;
+    $ch = curl_init((getenv('BT_AUC_TGAPI') ?: 'https://api.telegram.org') . '/bot' . $tok . '/sendMessage');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => json_encode(['chat_id' => $chat, 'text' => $text, 'reply_markup' => ['inline_keyboard' => [[['text' => $btn, 'url' => $url]]]]])]);
+    $r = json_decode((string)curl_exec($ch), true); curl_close($ch);
+    return !empty($r['ok']);
+}
+function auc_remind() {
+    $o = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($o !== '' && !preg_match('~^https://(www\.)?boost-top\.com$~', $o) && $o !== getenv('BT_AUC_ORIGIN')) auc_out(['ok' => 0, 'e' => 'origin'], 403);
+    $uid = xa_current_user(); if (!$uid) auc_out(['ok' => 0, 'e' => 'auth']);
+    xa_session(); $tok = (string)($_SESSION['bt_auc_csrf'] ?? '');
+    if (strlen($tok) !== 32 || !hash_equals($tok, (string)($_POST['csrf'] ?? ''))) auc_out(['ok' => 0, 'e' => 'csrf']);
+    session_write_close();
+    if (!auc_rem_ok()) auc_out(['ok' => 0, 'e' => 'err']);
+    $aid = (int)($_POST['auc'] ?? 0); $on = (int)($_POST['on'] ?? 1);
+    if (!$on) { xa_db()->prepare('DELETE FROM bt_auc_remind WHERE auc_id = ? AND uid = ? AND sent = 0')->execute([$aid, $uid]); auc_out(['ok' => 1, 'on' => 0]); }
+    if (auc_tg_id($uid) === '') auc_out(['ok' => 0, 'e' => 'notg']);
+    $s = xa_db()->prepare('SELECT start_at, status, test FROM bt_auc WHERE id = ?'); $s->execute([$aid]); $a = $s->fetch();
+    if (!$a || (int)$a['status'] !== 0 || (int)$a['start_at'] <= time()) auc_out(['ok' => 0, 'e' => 'closed']);
+    $l = (string)($_POST['l'] ?? 'ru'); if (!in_array($l, ['ru', 'uz', 'en'], true)) $l = 'ru';
+    xa_db()->prepare('INSERT INTO bt_auc_remind (auc_id, uid, lang, sent, created) VALUES (?, ?, ?, 0, ?) ON DUPLICATE KEY UPDATE lang = VALUES(lang)')->execute([$aid, $uid, $l, time()]);
+    auc_out(['ok' => 1, 'on' => 1]);
+}
+function auc_remind_send() {
+    if (!auc_rem_ok()) return;
+    if (auc_cdir() !== '') { if (auc_cget('remsend', 50) !== null) return; auc_cput('remsend', ['t' => time()]); }
+    $db = xa_db(); $now = time();
+    $rows = $db->query('SELECT r.auc_id, r.uid, r.lang, a.pos, a.start_at FROM bt_auc_remind r JOIN bt_auc a ON a.id = r.auc_id WHERE r.sent = 0 AND a.status = 0 AND a.start_at <= ' . ($now + 600) . ' LIMIT 50')->fetchAll();
+    $T = ['uz' => ["🔔 TOP-%d auksioni %s boshlanadi!\nServeringizni TOP'ga chiqarish imkoniyatini qo'ldan boy bermang.", "🔔 TOP-%d auksioni boshlandi!\nBirinchi taklif 15 daqiqalik taymerni ishga tushiradi.", 'Auksionga o\'tish'],
+          'ru' => ["🔔 Аукцион ТОП-%d начнётся %s!\nНе упустите шанс вывести сервер в ТОП.", "🔔 Аукцион ТОП-%d начался!\nПервая ставка запускает 15-минутный таймер.", 'Перейти к аукциону'],
+          'en' => ["🔔 The TOP-%d auction starts %s!\nDon't miss your chance to put your server in the TOP.", "🔔 The TOP-%d auction has started!\nThe first bid starts the 15-minute timer.", 'Go to the auction']];
+    $in = ['uz' => '%d daqiqadan keyin', 'ru' => 'через %d мин', 'en' => 'in %d min'];
+    foreach ($rows as $r) {
+        $db->prepare('UPDATE bt_auc_remind SET sent = 1 WHERE auc_id = ? AND uid = ? AND sent = 0')->execute([(int)$r['auc_id'], (int)$r['uid']]);
+        $chat = auc_tg_id((int)$r['uid']); if ($chat === '') continue;
+        $t = $T[$r['lang']] ?? $T['ru']; $left = (int)$r['start_at'] - $now;
+        $txt = $left > 60 ? sprintf($t[0], (int)$r['pos'], sprintf($in[$r['lang']] ?? $in['ru'], (int)ceil($left / 60))) : sprintf($t[1], (int)$r['pos']);
+        $ok = auc_tg_send($chat, $txt, $t[2], auc_site() . '/#auksion');
+        if (!$ok) $db->prepare('UPDATE bt_auc_remind SET sent = 2 WHERE auc_id = ? AND uid = ?')->execute([(int)$r['auc_id'], (int)$r['uid']]);
+    }
+}
+
+/* --- "Mening takliflarim": har auksion bo'yicha takliflar va pul hisobi --- */
+function auc_my() {
+    $me = auc_user(xa_current_user()); if (!$me) auc_out(['ok' => 0, 'e' => 'auth']);
+    $uid = (int)$me['id']; $db = xa_db();
+    $s = $db->prepare('SELECT b.auc_id, b.srv, b.srv_name, b.sum, b.charged, b.refunded, b.t FROM bt_auc_bid b WHERE b.uid = ? ORDER BY b.id DESC LIMIT 500'); $s->execute([$uid]);
+    $by = []; foreach ($s as $b) $by[(int)$b['auc_id']][] = $b;
+    $out = []; $tot = ['n' => 0, 'bids' => 0, 'wins' => 0, 'spent' => 0.0, 'held' => 0.0, 'back' => 0.0, 'lead' => 0];
+    if ($by) {
+        $q = $db->query('SELECT * FROM bt_auc WHERE id IN (' . implode(',', array_keys($by)) . ') ORDER BY id DESC');
+        foreach ($q as $a) {
+            $id = (int)$a['id']; $bs = $by[$id]; $st = (int)$a['status']; $lead = (int)$a['lead_uid'] === $uid;
+            $charged = 0.0; foreach ($bs as $b) $charged += (float)$b['charged'];
+            $kept = ($lead && $st !== 2) ? (float)$a['lead_sum'] : 0.0;
+            $me_st = $st === 2 ? 'cancel' : ($st === 1 ? ($lead ? 'won' : 'lost') : ($lead ? 'lead' : 'outbid'));
+            $out[] = ['id' => $id, 'pos' => (int)$a['pos'], 'st' => $me_st, 'test' => (int)$a['test'], 'start' => (int)$a['start_at'], 'end' => (int)$a['end_at'],
+                'cur' => (float)$a['lead_sum'], 'n' => (int)$a['nbids'], 'max' => max(array_map(function ($b) { return (float)$b['sum']; }, $bs)),
+                'charged' => round($charged, 2), 'kept' => round($kept, 2), 'back' => round($charged - $kept, 2), 'given' => (int)$a['given'],
+                'bids' => array_map(function ($b) { return ['sum' => (float)$b['sum'], 'charged' => (float)$b['charged'], 'r' => (int)$b['refunded'], 't' => (int)$b['t'], 'srv' => $b['srv'], 'name' => $b['srv_name']]; }, $bs)];
+            if ($a['test']) continue;
+            $tot['n']++; $tot['bids'] += count($bs); $tot['back'] += $charged - $kept;
+            if ($me_st === 'won') { $tot['wins']++; $tot['spent'] += $kept; }
+            if ($me_st === 'lead') { $tot['lead']++; $tot['held'] += $kept; }
+        }
+    }
+    foreach (['spent', 'held', 'back'] as $k) $tot[$k] = round($tot[$k], 2);
+    auc_out(['ok' => 1, 'list' => $out, 'tot' => $tot, 'balance' => (float)$me['balance']]);
 }
 
 /* server sahifasidagi nishon uchun: yutgan auksionlari va hozir yetakchimi */
@@ -259,7 +351,11 @@ function auc_state() {
     if ($me) {   /* oxirgi taklif qilgan serveri - qayta yozmasligi uchun */
         $s = xa_db()->prepare('SELECT srv FROM bt_auc_bid WHERE uid = ? ORDER BY id DESC LIMIT 1'); $s->execute([(int)$me['id']]);
         $out['me']['srv'] = (string)($s->fetchColumn() ?: '');
+        $out['me']['tg'] = auc_tg_id((int)$me['id']) !== '' ? 1 : 0;
+        $out['me']['rem'] = [];
+        if (auc_rem_ok()) { $s = xa_db()->prepare('SELECT auc_id FROM bt_auc_remind WHERE uid = ? AND sent = 0'); $s->execute([(int)$me['id']]); $out['me']['rem'] = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); }
     }
+    $out['remind'] = auc_rem_ok() ? 1 : 0;
     auc_after();
     auc_out($out);
 }
@@ -391,6 +487,8 @@ if (PHP_SAPI === 'cli') {
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'auc.php') return;   /* auc_admin.php ichidan ulanganda */
 try { auc_finalize(); } catch (Throwable $e) { error_log('bt auc fin: ' . $e->getMessage()); auc_out(['ok' => 0, 'list' => []]); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bid') auc_bid();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'remind') auc_remind();
+if (isset($_GET['my'])) auc_my();
 if (isset($_GET['hist'])) auc_hist();
 if (isset($_GET['srv'])) auc_srvwins();
 auc_state();

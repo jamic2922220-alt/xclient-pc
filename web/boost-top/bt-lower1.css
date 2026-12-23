@@ -1518,3 +1518,39 @@ a.bt-auc-badge b{display:block;font-size:14px}a.bt-auc-badge small{display:block
 @media (max-width:1200px){.bt-aucp-cal{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-aucp-fame{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.bt-aucp-cal{grid-template-columns:minmax(0,1fr)}.bt-aucp-fame{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-aucp-fl{grid-column:1/-1}.bt-aucp-fc b{font-size:22px}.bt-aucp-map{width:52px;height:38px}}
 .bt-aucp-fame>.bt-aucp-empty{grid-column:1/-1}
+
+/* ===== TOP auksioni: eslatma tugmasi, "Mening takliflarim", kabinet kartasi ===== */
+.bt-aucp-rem{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;text-align:center}
+.bt-aucp-rem button{min-height:52px;width:100%;border:0;border-radius:14px;cursor:pointer;font:800 16px 'IBM Plex Sans',sans-serif;color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 12px 26px -14px rgba(37,99,235,.9)}
+.bt-aucp-rem button:hover{filter:brightness(1.08)}
+.bt-aucp-rem.on button{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 12px 26px -14px rgba(22,163,74,.9)}
+.bt-aucp-rem button u{font-weight:600;font-size:13px;opacity:.85;margin-left:6px}
+.bt-aucp-rem small{font-size:12.5px;color:var(--boost-muted,#64748b)}
+.bt-aucp-rem a{font-weight:700;color:#3b82f6!important}
+.bt-aucp-my{display:flex;flex-direction:column;gap:12px}
+.bt-aucp-my[hidden]{display:none}
+.bt-aucp-myt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.bt-aucp-myt .bt-aucp-st{padding:14px}.bt-aucp-myt .bt-aucp-st b{font-size:21px}
+.bt-aucp-myt .m2 b{color:#d97706}.bt-aucp-myt .m3 b{color:#dc2626}.bt-aucp-myt .m4 b{color:#16a34a}.bt-aucp-myt .m5 b{color:#2563eb}
+.bt-aucp-myl{display:flex;flex-direction:column;gap:10px}
+.bt-aucp-myr .bt-aucp-nb{font-weight:600;line-height:1.5;text-align:right}.bt-aucp-myr .bt-aucp-nb b{color:var(--boost-text,#0f172a)}
+.bt-aucp-ms{font-size:15px}
+.bt-aucp-myr.lead{border-color:rgba(245,158,11,.6)}.bt-aucp-myr.lead .bt-aucp-ms{color:#d97706}
+.bt-aucp-myr.outbid{border-color:rgba(239,68,68,.55)}.bt-aucp-myr.outbid .bt-aucp-ms{color:#dc2626}
+.bt-aucp-myr.won .bt-aucp-ms{color:#16a34a}.bt-aucp-myr.lost .bt-aucp-ms,.bt-aucp-myr.cancel .bt-aucp-ms{color:var(--boost-muted,#64748b)}
+.bt-aucp-myr .bt-aucp-pr{color:var(--boost-muted,#64748b)!important;font-size:15px!important}
+.bt-aucp-tag.r0{background:rgba(37,99,235,.14);color:#2563eb}.bt-aucp-tag.r1{background:rgba(22,163,74,.14);color:#16a34a}
+a.bt-auc-rb,.bt-aucp,.bt-auc-cab{-webkit-tap-highlight-color:transparent}
+.bt-auc-cab{display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px;border-radius:18px;color:#fff;background:radial-gradient(70% 120% at 100% 0%,rgba(251,191,36,.3),transparent 60%),linear-gradient(135deg,#7f1d1d,#b91c1c 55%,#ea580c);box-shadow:0 14px 30px -18px rgba(185,28,28,.8);font-family:'IBM Plex Sans',system-ui,sans-serif}
+.bt-auc-cabh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bt-auc-cabh b{font:400 17px 'Russo One',sans-serif;color:#fff}
+.bt-auc-cabi svg{width:34px;height:34px;padding:7px;border-radius:11px;background:linear-gradient(145deg,#fbbf24,#ea580c);color:#fff;display:block}
+.bt-auc-cabs{margin-left:auto;font:700 12px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.25)}
+.bt-auc-cabs.lead{background:#fbbf24;color:#7c2d12}.bt-auc-cabs.outbid{background:#fff;color:#b91c1c}.bt-auc-cabs.won{background:#22c55e;color:#052e16}
+.bt-auc-cabg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bt-auc-cabg span{display:flex;flex-direction:column;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.22);min-width:0}
+.bt-auc-cabg b{font:800 18px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-auc-cabg small{font-size:11.5px;opacity:.85;color:#fff}
+a.bt-auc-caba{align-self:flex-start;padding:9px 16px;border-radius:11px;background:#fff;color:#b91c1c!important;font-weight:800;text-decoration:none!important}
+@media (max-width:900px){.bt-aucp-myt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.bt-aucp-myr .bt-aucp-tw td:nth-child(4){display:none}.bt-aucp-myr .bt-aucp-tw td:nth-child(3){grid-column:2;grid-row:1;text-align:right;font-size:15px}.bt-aucp-myt{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-auc-cabg{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-aucp-myr .bt-aucp-nb{font-size:11.5px}}
