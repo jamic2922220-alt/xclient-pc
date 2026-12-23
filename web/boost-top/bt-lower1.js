@@ -2075,29 +2075,34 @@
 /* ===== kodni himoya qilish: F12 / Ctrl+Shift+I/J/C / Ctrl+U / Ctrl+S bosilsa va o'ng tugma bosilsa "Kod himoyalangan" oynasi.
    O'ng tugma menyusida "Nusxalash" bor (o'yinchilar IP manzilni nusxalaydi); havola va yozish maydonlarida oddiy menyu qoladi. ===== */
 (function () {
-  var T = { uz: { t: 'Kod himoyalangan', s: 'Bu sahifaning kodi mualliflik huquqi bilan himoyalangan.', c: 'Nusxalash', ok: 'Nusxalandi', x: 'Yopish' },
-            ru: { t: 'Код защищён', s: 'Код этой страницы защищён авторским правом.', c: 'Копировать', ok: 'Скопировано', x: 'Закрыть' },
-            en: { t: 'Code is protected', s: 'The code of this page is protected by copyright.', c: 'Copy', ok: 'Copied', x: 'Close' } };
+  var T = { uz: { t: 'Kod himoyalangan', s: 'Bu sahifaning kodi mualliflik huquqi bilan himoyalangan.', c: 'Nusxalash', ok: 'Nusxalandi', x: 'Tushunarli', ch: 'Himoya yoqilgan' },
+            ru: { t: 'Код защищён', s: 'Код этой страницы защищён авторским правом.', c: 'Копировать', ok: 'Скопировано', x: 'Понятно', ch: 'Защита включена' },
+            en: { t: 'Code is protected', s: 'The code of this page is protected by copyright.', c: 'Copy', ok: 'Copied', x: 'Got it', ch: 'Protection on' } };
+  var SH = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="btLkG" x1="10" y1="4" x2="54" y2="60"><stop stop-color="#fde047"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs>' +
+    '<path d="M32 4 9 13v17c0 14.5 9.8 26.6 23 30 13.2-3.4 23-15.5 23-30V13L32 4Z" fill="url(#btLkG)"/><path d="M32 4 9 13v17c0 14.5 9.8 26.6 23 30" fill="#fff" fill-opacity=".14"/>' +
+    '<rect x="22" y="29" width="20" height="15" rx="3.5" fill="#fff"/><path d="M26 29v-4a6 6 0 0 1 12 0v4" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="35.5" r="2.4" fill="#e11d48"/><path d="M32 37.5v3" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function tx() { var l = 'ru'; try { l = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {} return T[l] || T.ru; }
   function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var box = null, tmr = 0;
   function close() { if (box) { box.remove(); box = null; } clearTimeout(tmr); }
   function show(x, y, sel) {
     close(); var t = tx();
-    box = document.createElement('div'); box.className = 'bt-lock' + (x == null ? ' mid' : ''); box.setAttribute('role', 'dialog');
-    box.innerHTML = '<div class="bt-lock-h"><span class="bt-lock-i">🔒</span><span><b>' + esc(t.t) + '</b><small>' + esc(t.s) + '</small></span></div>' +
-      (sel ? '<button type="button" class="bt-lock-c">📋 ' + esc(t.c) + '</button>' : '') + '<button type="button" class="bt-lock-x">' + esc(t.x) + '</button>';
+    box = document.createElement('div'); box.className = 'bt-lockw'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var dur = sel ? 10 : 6;
+    box.innerHTML = '<div class="bt-lock"><span class="bt-lock-in"><span class="bt-lock-chip"><i></i>' + esc(t.ch) + '</span>' +
+      '<span class="bt-lock-i"><span class="bt-lock-r"></span><span class="bt-lock-r r2"></span>' + SH + '</span><b class="bt-lock-t">' + esc(t.t) + '</b><p class="bt-lock-s">' + esc(t.s) + '</p>' +
+      '<span class="bt-lock-b">' + (sel ? '<button type="button" class="bt-lock-c">📋 ' + esc(t.c) + '</button>' : '') + '<button type="button" class="bt-lock-x">' + esc(t.x) + '</button></span>' +
+      '<small class="bt-lock-f">© ' + new Date().getFullYear() + ' boost-top.com</small><i class="bt-lock-bar" style="animation-duration:' + dur + 's"></i></span></div>';
     document.body.appendChild(box);
-    if (x != null) { var w = box.offsetWidth, h = box.offsetHeight; box.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; box.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px'; }
     box.addEventListener('click', function (e) {
-      if (e.target.closest('.bt-lock-x')) close();
+      if (e.target.closest('.bt-lock-x') || e.target === box) close();
       else if (e.target.closest('.bt-lock-c')) {
         var b = e.target.closest('.bt-lock-c'), done = function () { b.textContent = '✓ ' + t.ok; tmr = setTimeout(close, 900); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sel).then(done, function () { try { document.execCommand('copy'); done(); } catch (er) {} });
         else { try { document.execCommand('copy'); done(); } catch (er) {} }
       }
     });
-    tmr = setTimeout(close, sel ? 8000 : 3500);
+    tmr = setTimeout(close, dur * 1000);
   }
   document.addEventListener('keydown', function (e) {
     var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
@@ -2107,11 +2112,10 @@
     }
   }, true);
   document.addEventListener('contextmenu', function (e) {
-    if (e.target.closest && e.target.closest('a[href],input,textarea,select,[contenteditable="true"],.bt-lock')) return;
+    if (e.target.closest && e.target.closest('a[href],input,textarea,select,[contenteditable="true"],.bt-lockw')) return;
     e.preventDefault(); var sel = String(window.getSelection ? window.getSelection() : '').trim() || rSel;
     show(e.clientX, e.clientY, sel);
   }, true);
   var rSel = '';
-  document.addEventListener('mousedown', function (e) { if (e.button === 2) rSel = String(window.getSelection ? window.getSelection() : '').trim(); if (box && !box.contains(e.target)) close(); }, true);
-  window.addEventListener('scroll', close, { passive: true });
+  document.addEventListener('mousedown', function (e) { if (e.button === 2) rSel = String(window.getSelection ? window.getSelection() : '').trim(); }, true);
 })();
