@@ -1501,12 +1501,13 @@
     }
     var live = a.st === 'live', l = el(a), wt = live && a.wait;
     rb.setAttribute('data-id', a.id);
-    rb.classList.toggle('soon', !live); rb.classList.toggle('hot', live && !wt && l < 120);
-    rb.innerHTML = '<span class="bt-auc-in">' +
-      '<span class="bt-auc-ic">' + GAVEL + '</span>' +
+    rb.classList.toggle('soon', !live); rb.classList.toggle('hot', live && !wt && l < 120); rb.classList.toggle('fire', live && !wt && l < 60);
+    var rf = live && !wt ? pct(a) / 100 : a.st === 'soon' ? Math.max(0, Math.min(1, 1 - l / 7200)) : 1, rc = 2 * Math.PI * 21;
+    rb.innerHTML = (live && !wt && l < 60 ? '<span class="bt-auc-flame" aria-hidden="true"><i></i><i></i><i></i></span>' : '') + '<span class="bt-auc-in">' +
+      '<span class="bt-auc-ic bt-auc-icr"><svg class="bt-auc-rg" viewBox="0 0 48 48" aria-hidden="true"><circle class="t" cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" stroke-dasharray="' + rc.toFixed(1) + '" stroke-dashoffset="' + (rc * (1 - rf)).toFixed(1) + '"/></svg>' + GAVEL + '</span>' +
       '<span class="bt-auc-tx"><span class="bt-auc-live">' + (live ? '<b class="bt-auc-dot"></b>' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
         '<b class="bt-auc-ttl">' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : TX.subS) + '</small></span>' +
-      '<span class="bt-auc-mid">' + (a.n ? ['<span class="bt-auc-pill ld">👑 ' + esc(TX.lead) + ': <b>' + esc(a.leader) + '</b></span>', TX.pl[0]] : TX.pl).map(function (r, i) {
+      '<span class="bt-auc-mid">' + (a.n ? ['<span class="bt-auc-pill ld">' + (a.lmap ? '<span class="bt-auc-lm" style="background-image:url(/media/maps/cs16/' + encodeURIComponent(a.lmap) + '.jpg)"></span>' : '👑 ') + esc(TX.lead) + ': <b>' + esc(a.leader) + '</b></span>', TX.pl[0]] : TX.pl).map(function (r, i) {
           return r.charAt(0) === '<' ? r : '<span class="bt-auc-pill p' + i + '">' + esc(r) + '</span>'; }).join('') + '</span>' +
       '<span class="bt-auc-tmw' + (wt ? ' wt' : '') + '"><span class="bt-auc-tm">' + box(l) + '</span><small>' + esc(wt ? TX.waitL : live ? TX.leftL : TX.soonL) + '</small></span>' +
       '<span class="bt-auc-pr"><small>' + esc(TX.now) + '</small><b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' +
@@ -1524,19 +1525,19 @@
           st: ['O\'tgan auksionlar', 'Sotilgan joylar', 'Jami summa', 'O\'rtacha narx', 'Eng yuqori narx', 'Takliflar', 'Qatnashchilar'], d30: 'oxirgi 30 kun',
           feed: 'Takliflar lentasi', feedE: 'Hali taklif yo\'q', hist: 'Auksionlar tarixi', histS: 'Oxirgi 30 kun — har bir auksion va undagi barcha takliflar', histE: 'Hali tugagan auksion yo\'q',
           none: 'Hozir faol auksion yo\'q', noneT: 'TOP joy bo\'shaganda auksion shu yerda boshlanadi va saytning tepasida lenta chiqadi.', svc: 'Xizmatlarga o\'tish',
-          bLead: 'Hozir TOP-{p} auksionida yetakchi', bWin: 'TOP-{p} auksioni g\'olibi · {s} ₽', bN: 'jami {n} marta yutgan', celT: 'Auksion tugadi!', celW: 'G\'olib', celMe: '🎉 Tabriklaymiz, siz yutdingiz!', celD: '{d} kun TOP-{p} joyida', celN: '{n} ta taklif', celOk: 'Zo\'r!', pcT: 'Narx qanday ko\'tarildi', share: '📤 Ulashish', shT: 'Auksionni ulashish', shLead: 'Mening serverim TOP-{p} auksionida yetakchi!', shLive: 'TOP-{p} joy uchun auksion ketmoqda!', shSoon: 'TOP-{p} auksioni tez orada boshlanadi!', shWon: 'Serverim TOP-{p} auksionida g\'olib bo\'ldi!', shCur: 'Hozirgi narx', shJoin: 'Qatnashing:', shDl: 'Rasmni yuklab olish', shCopy: 'Havolani nusxalash', shCopied: 'Nusxalandi', shNative: 'Telefon orqali ulashish', shClose: 'Yopish', gT: 'Vaqt chizig\'i', gNow: 'hozir', gFree: 'bo\'sh — auksion admin tomonidan boshlanadi', gAuc: 'auksion', rem: '🔔 Eslatib qo\'y', remOn: '✅ Eslatma yoqilgan', remOff: 'bekor qilish', remT: 'Boshlanishidan 10 daqiqa oldin Telegram\'ga xabar keladi', remNoTg: 'Eslatma faqat Telegram orqali kirgan akkauntlarga yuboriladi', remLogin: 'Eslatma olish uchun saytga kiring', remErr: 'Eslatmani yoqib bo\'lmadi', my: 'Mening takliflarim', myS: 'Faqat sizga ko\'rinadi: har bir auksion, takliflar va pul hisobi', myE: 'Siz hali auksionda qatnashmagansiz', myT: ['Auksionlar', 'Takliflar', 'Yutganlar', 'Sarflangan', 'Qaytarilgan', 'Hozir band'], mySt: { lead: '👑 Yetakchisiz', outbid: '⚠️ Oshirib ketishdi', won: '🏆 Yutdingiz', lost: 'Yutqazdingiz', cancel: 'Bekor qilindi' }, myMax: 'Eng katta taklifingiz', myKept: 'Yechildi', myBack: 'Qaytdi', myCols: ['Vaqt', 'Server', 'Taklif', 'Yechildi', 'Holat'], myR: ['hisobda', 'qaytarildi', 'keyingi taklifga qo\'shildi'], myAll: 'Hammasini ko\'rish', myCab: 'Auksion: mening takliflarim', cal: 'TOP joylar kalendari', calS: 'Qaysi joy qachon bo\'shaydi — auksion muddat tugashidan 2 soat oldin o\'zi e\'lon qilinadi', free: 'Bo\'sh joy', frees: 'Bo\'shaydi', freeNow: 'Hozir bo\'sh', aucAt: 'Auksion', aucLive: 'Auksion ketmoqda', d: 'kun', h: 'soat', m: 'daq', pl: 'o\'yinchi', fame: 'Shon-sharaf zali', fameS: 'Barcha vaqtlar bo\'yicha', fSrv: 'Eng ko\'p yutgan serverlar', fUsr: 'Eng faol qatnashchilar', rec: 'Rekord narx', hot: 'Eng qizg\'in auksion', wins: 'g\'alaba', famE: 'Hali g\'oliblar yo\'q — birinchi bo\'ling!', snd: 'Ovoz', online: 'onlayn', offline: 'oflayn',
+          bLead: 'Hozir TOP-{p} auksionida yetakchi', bWin: 'TOP-{p} auksioni g\'olibi · {s} ₽', bN: 'jami {n} marta yutgan', eye: '{n} kishi hozir kuzatyapti', eye1: 'Siz kuzatyapsiz', sbBid: '⚡ Taklif', sbTop: 'Kartaga', podT: 'TOP joylar', podS: 'Kim qaysi pog\'onada va qachongacha', celT: 'Auksion tugadi!', celW: 'G\'olib', celMe: '🎉 Tabriklaymiz, siz yutdingiz!', celD: '{d} kun TOP-{p} joyida', celN: '{n} ta taklif', celOk: 'Zo\'r!', pcT: 'Narx qanday ko\'tarildi', share: '📤 Ulashish', shT: 'Auksionni ulashish', shLead: 'Mening serverim TOP-{p} auksionida yetakchi!', shLive: 'TOP-{p} joy uchun auksion ketmoqda!', shSoon: 'TOP-{p} auksioni tez orada boshlanadi!', shWon: 'Serverim TOP-{p} auksionida g\'olib bo\'ldi!', shCur: 'Hozirgi narx', shJoin: 'Qatnashing:', shDl: 'Rasmni yuklab olish', shCopy: 'Havolani nusxalash', shCopied: 'Nusxalandi', shNative: 'Telefon orqali ulashish', shClose: 'Yopish', gT: 'Vaqt chizig\'i', gNow: 'hozir', gFree: 'bo\'sh — auksion admin tomonidan boshlanadi', gAuc: 'auksion', rem: '🔔 Eslatib qo\'y', remOn: '✅ Eslatma yoqilgan', remOff: 'bekor qilish', remT: 'Boshlanishidan 10 daqiqa oldin Telegram\'ga xabar keladi', remNoTg: 'Eslatma faqat Telegram orqali kirgan akkauntlarga yuboriladi', remLogin: 'Eslatma olish uchun saytga kiring', remErr: 'Eslatmani yoqib bo\'lmadi', my: 'Mening takliflarim', myS: 'Faqat sizga ko\'rinadi: har bir auksion, takliflar va pul hisobi', myE: 'Siz hali auksionda qatnashmagansiz', myT: ['Auksionlar', 'Takliflar', 'Yutganlar', 'Sarflangan', 'Qaytarilgan', 'Hozir band'], mySt: { lead: '👑 Yetakchisiz', outbid: '⚠️ Oshirib ketishdi', won: '🏆 Yutdingiz', lost: 'Yutqazdingiz', cancel: 'Bekor qilindi' }, myMax: 'Eng katta taklifingiz', myKept: 'Yechildi', myBack: 'Qaytdi', myCols: ['Vaqt', 'Server', 'Taklif', 'Yechildi', 'Holat'], myR: ['hisobda', 'qaytarildi', 'keyingi taklifga qo\'shildi'], myAll: 'Hammasini ko\'rish', myCab: 'Auksion: mening takliflarim', cal: 'TOP joylar kalendari', calS: 'Qaysi joy qachon bo\'shaydi — auksion muddat tugashidan 2 soat oldin o\'zi e\'lon qilinadi', free: 'Bo\'sh joy', frees: 'Bo\'shaydi', freeNow: 'Hozir bo\'sh', aucAt: 'Auksion', aucLive: 'Auksion ketmoqda', d: 'kun', h: 'soat', m: 'daq', pl: 'o\'yinchi', fame: 'Shon-sharaf zali', fameS: 'Barcha vaqtlar bo\'yicha', fSrv: 'Eng ko\'p yutgan serverlar', fUsr: 'Eng faol qatnashchilar', rec: 'Rekord narx', hot: 'Eng qizg\'in auksion', wins: 'g\'alaba', famE: 'Hali g\'oliblar yo\'q — birinchi bo\'ling!', snd: 'Ovoz', online: 'onlayn', offline: 'oflayn',
           cols: ['Vaqt', 'Server', 'Kim', 'Narx', ''], win: 'G\'olib', outbid: 'oshirildi', nowin: 'Taklif bo\'lmadi', bids: 'taklif', you: 'siz', given: 'TOP berildi', wait: 'TOP berilmoqda' },
     ru: { back: 'Назад', h1: 'Аукцион ТОП', lead: 'Когда ТОП-место освобождается, оно выставляется на аукцион. Сервер с самой высокой ставкой получает место на 1 день. Всё открыто: кто и сколько поставил — видно здесь.',
           st: ['Прошло аукционов', 'Продано мест', 'Общая сумма', 'Средняя цена', 'Максимальная цена', 'Ставок', 'Участников'], d30: 'за 30 дней',
           feed: 'Лента ставок', feedE: 'Ставок пока нет', hist: 'История аукционов', histS: 'Последние 30 дней — каждый аукцион и все ставки в нём', histE: 'Завершённых аукционов пока нет',
           none: 'Сейчас нет активного аукциона', noneT: 'Когда ТОП-место освободится, аукцион начнётся здесь, а вверху сайта появится лента.', svc: 'К услугам',
-          bLead: 'Сейчас лидирует в аукционе ТОП-{p}', bWin: 'Победитель аукциона ТОП-{p} · {s} ₽', bN: 'всего побед: {n}', celT: 'Аукцион завершён!', celW: 'Победитель', celMe: '🎉 Поздравляем, вы победили!', celD: '{d} дн. на месте ТОП-{p}', celN: 'ставок: {n}', celOk: 'Отлично!', pcT: 'Как росла цена', share: '📤 Поделиться', shT: 'Поделиться аукционом', shLead: 'Мой сервер лидирует в аукционе ТОП-{p}!', shLive: 'Идёт аукцион за место ТОП-{p}!', shSoon: 'Скоро аукцион за ТОП-{p}!', shWon: 'Мой сервер выиграл аукцион ТОП-{p}!', shCur: 'Текущая ставка', shJoin: 'Участвуйте:', shDl: 'Скачать картинку', shCopy: 'Скопировать ссылку', shCopied: 'Скопировано', shNative: 'Поделиться с телефона', shClose: 'Закрыть', gT: 'Шкала времени', gNow: 'сейчас', gFree: 'свободно — аукцион запускает админ', gAuc: 'аукцион', rem: '🔔 Напомнить', remOn: '✅ Напоминание включено', remOff: 'отменить', remT: 'За 10 минут до начала придёт сообщение в Telegram', remNoTg: 'Напоминания приходят только аккаунтам, вошедшим через Telegram', remLogin: 'Войдите, чтобы получить напоминание', remErr: 'Не удалось включить напоминание', my: 'Мои ставки', myS: 'Видно только вам: каждый аукцион, ставки и деньги', myE: 'Вы ещё не участвовали в аукционах', myT: ['Аукционов', 'Ставок', 'Побед', 'Потрачено', 'Возвращено', 'Сейчас удержано'], mySt: { lead: '👑 Вы лидер', outbid: '⚠️ Вас перебили', won: '🏆 Вы победили', lost: 'Не выиграли', cancel: 'Отменён' }, myMax: 'Ваша макс. ставка', myKept: 'Списано', myBack: 'Возвращено', myCols: ['Время', 'Сервер', 'Ставка', 'Списано', 'Статус'], myR: ['на счету', 'возвращено', 'добавлено к следующей ставке'], myAll: 'Смотреть все', myCab: 'Аукцион: мои ставки', cal: 'Календарь ТОП-мест', calS: 'Когда освобождается каждое место — аукцион объявляется сам за 2 часа до окончания срока', free: 'Свободное место', frees: 'Освободится', freeNow: 'Свободно сейчас', aucAt: 'Аукцион', aucLive: 'Идёт аукцион', d: 'д', h: 'ч', m: 'мин', pl: 'игроков', fame: 'Зал славы', fameS: 'За всё время', fSrv: 'Чаще всех побеждали', fUsr: 'Самые активные участники', rec: 'Рекордная цена', hot: 'Самый жаркий аукцион', wins: 'побед', famE: 'Победителей пока нет — станьте первым!', snd: 'Звук', online: 'онлайн', offline: 'офлайн',
+          bLead: 'Сейчас лидирует в аукционе ТОП-{p}', bWin: 'Победитель аукциона ТОП-{p} · {s} ₽', bN: 'всего побед: {n}', eye: 'сейчас смотрят: {n}', eye1: 'Вы смотрите', sbBid: '⚡ Ставка', sbTop: 'К карточке', podT: 'ТОП-места', podS: 'Кто на какой ступени и до когда', celT: 'Аукцион завершён!', celW: 'Победитель', celMe: '🎉 Поздравляем, вы победили!', celD: '{d} дн. на месте ТОП-{p}', celN: 'ставок: {n}', celOk: 'Отлично!', pcT: 'Как росла цена', share: '📤 Поделиться', shT: 'Поделиться аукционом', shLead: 'Мой сервер лидирует в аукционе ТОП-{p}!', shLive: 'Идёт аукцион за место ТОП-{p}!', shSoon: 'Скоро аукцион за ТОП-{p}!', shWon: 'Мой сервер выиграл аукцион ТОП-{p}!', shCur: 'Текущая ставка', shJoin: 'Участвуйте:', shDl: 'Скачать картинку', shCopy: 'Скопировать ссылку', shCopied: 'Скопировано', shNative: 'Поделиться с телефона', shClose: 'Закрыть', gT: 'Шкала времени', gNow: 'сейчас', gFree: 'свободно — аукцион запускает админ', gAuc: 'аукцион', rem: '🔔 Напомнить', remOn: '✅ Напоминание включено', remOff: 'отменить', remT: 'За 10 минут до начала придёт сообщение в Telegram', remNoTg: 'Напоминания приходят только аккаунтам, вошедшим через Telegram', remLogin: 'Войдите, чтобы получить напоминание', remErr: 'Не удалось включить напоминание', my: 'Мои ставки', myS: 'Видно только вам: каждый аукцион, ставки и деньги', myE: 'Вы ещё не участвовали в аукционах', myT: ['Аукционов', 'Ставок', 'Побед', 'Потрачено', 'Возвращено', 'Сейчас удержано'], mySt: { lead: '👑 Вы лидер', outbid: '⚠️ Вас перебили', won: '🏆 Вы победили', lost: 'Не выиграли', cancel: 'Отменён' }, myMax: 'Ваша макс. ставка', myKept: 'Списано', myBack: 'Возвращено', myCols: ['Время', 'Сервер', 'Ставка', 'Списано', 'Статус'], myR: ['на счету', 'возвращено', 'добавлено к следующей ставке'], myAll: 'Смотреть все', myCab: 'Аукцион: мои ставки', cal: 'Календарь ТОП-мест', calS: 'Когда освобождается каждое место — аукцион объявляется сам за 2 часа до окончания срока', free: 'Свободное место', frees: 'Освободится', freeNow: 'Свободно сейчас', aucAt: 'Аукцион', aucLive: 'Идёт аукцион', d: 'д', h: 'ч', m: 'мин', pl: 'игроков', fame: 'Зал славы', fameS: 'За всё время', fSrv: 'Чаще всех побеждали', fUsr: 'Самые активные участники', rec: 'Рекордная цена', hot: 'Самый жаркий аукцион', wins: 'побед', famE: 'Победителей пока нет — станьте первым!', snd: 'Звук', online: 'онлайн', offline: 'офлайн',
           cols: ['Время', 'Сервер', 'Кто', 'Ставка', ''], win: 'Победитель', outbid: 'перебита', nowin: 'Ставок не было', bids: 'ставок', you: 'вы', given: 'ТОП выдан', wait: 'ТОП выдаётся' },
     en: { back: 'Back', h1: 'TOP auction', lead: 'When a TOP place frees up, it goes to auction. The server with the highest bid gets the place for 1 day. Everything is public: who bid how much is shown here.',
           st: ['Auctions held', 'Places sold', 'Total', 'Average price', 'Highest price', 'Bids', 'Bidders'], d30: 'last 30 days',
           feed: 'Bid feed', feedE: 'No bids yet', hist: 'Auction history', histS: 'Last 30 days — every auction and all its bids', histE: 'No finished auctions yet',
           none: 'No active auction right now', noneT: 'When a TOP place frees up, the auction starts here and a ribbon appears at the top of the site.', svc: 'Go to services',
-          bLead: 'Leading the TOP-{p} auction now', bWin: 'TOP-{p} auction winner · {s} ₽', bN: '{n} wins total', celT: 'Auction finished!', celW: 'Winner', celMe: '🎉 Congratulations, you won!', celD: '{d} day(s) in TOP-{p}', celN: '{n} bids', celOk: 'Great!', pcT: 'How the price rose', share: '📤 Share', shT: 'Share the auction', shLead: 'My server leads the TOP-{p} auction!', shLive: 'The TOP-{p} place auction is live!', shSoon: 'The TOP-{p} auction starts soon!', shWon: 'My server won the TOP-{p} auction!', shCur: 'Current bid', shJoin: 'Join in:', shDl: 'Download image', shCopy: 'Copy link', shCopied: 'Copied', shNative: 'Share from phone', shClose: 'Close', gT: 'Timeline', gNow: 'now', gFree: 'free — the admin starts the auction', gAuc: 'auction', rem: '🔔 Remind me', remOn: '✅ Reminder on', remOff: 'cancel', remT: 'A Telegram message arrives 10 minutes before the start', remNoTg: 'Reminders are sent only to accounts signed in with Telegram', remLogin: 'Sign in to get a reminder', remErr: 'Could not turn on the reminder', my: 'My bids', myS: 'Only you can see this: every auction, bids and money', myE: 'You have not joined any auction yet', myT: ['Auctions', 'Bids', 'Wins', 'Spent', 'Refunded', 'Held now'], mySt: { lead: '👑 You lead', outbid: '⚠️ Outbid', won: '🏆 You won', lost: 'Lost', cancel: 'Cancelled' }, myMax: 'Your top bid', myKept: 'Charged', myBack: 'Refunded', myCols: ['Time', 'Server', 'Bid', 'Charged', 'Status'], myR: ['held', 'refunded', 'added to next bid'], myAll: 'See all', myCab: 'Auction: my bids', cal: 'TOP places calendar', calS: 'When each place frees up — an auction is announced automatically 2 hours before it expires', free: 'Free place', frees: 'Frees up', freeNow: 'Free now', aucAt: 'Auction', aucLive: 'Auction live', d: 'd', h: 'h', m: 'min', pl: 'players', fame: 'Hall of fame', fameS: 'All time', fSrv: 'Most wins', fUsr: 'Most active bidders', rec: 'Record price', hot: 'Hottest auction', wins: 'wins', famE: 'No winners yet — be the first!', snd: 'Sound', online: 'online', offline: 'offline',
+          bLead: 'Leading the TOP-{p} auction now', bWin: 'TOP-{p} auction winner · {s} ₽', bN: '{n} wins total', eye: '{n} watching now', eye1: 'You are watching', sbBid: '⚡ Bid', sbTop: 'To card', podT: 'TOP places', podS: 'Who holds which step and until when', celT: 'Auction finished!', celW: 'Winner', celMe: '🎉 Congratulations, you won!', celD: '{d} day(s) in TOP-{p}', celN: '{n} bids', celOk: 'Great!', pcT: 'How the price rose', share: '📤 Share', shT: 'Share the auction', shLead: 'My server leads the TOP-{p} auction!', shLive: 'The TOP-{p} place auction is live!', shSoon: 'The TOP-{p} auction starts soon!', shWon: 'My server won the TOP-{p} auction!', shCur: 'Current bid', shJoin: 'Join in:', shDl: 'Download image', shCopy: 'Copy link', shCopied: 'Copied', shNative: 'Share from phone', shClose: 'Close', gT: 'Timeline', gNow: 'now', gFree: 'free — the admin starts the auction', gAuc: 'auction', rem: '🔔 Remind me', remOn: '✅ Reminder on', remOff: 'cancel', remT: 'A Telegram message arrives 10 minutes before the start', remNoTg: 'Reminders are sent only to accounts signed in with Telegram', remLogin: 'Sign in to get a reminder', remErr: 'Could not turn on the reminder', my: 'My bids', myS: 'Only you can see this: every auction, bids and money', myE: 'You have not joined any auction yet', myT: ['Auctions', 'Bids', 'Wins', 'Spent', 'Refunded', 'Held now'], mySt: { lead: '👑 You lead', outbid: '⚠️ Outbid', won: '🏆 You won', lost: 'Lost', cancel: 'Cancelled' }, myMax: 'Your top bid', myKept: 'Charged', myBack: 'Refunded', myCols: ['Time', 'Server', 'Bid', 'Charged', 'Status'], myR: ['held', 'refunded', 'added to next bid'], myAll: 'See all', myCab: 'Auction: my bids', cal: 'TOP places calendar', calS: 'When each place frees up — an auction is announced automatically 2 hours before it expires', free: 'Free place', frees: 'Frees up', freeNow: 'Free now', aucAt: 'Auction', aucLive: 'Auction live', d: 'd', h: 'h', m: 'min', pl: 'players', fame: 'Hall of fame', fameS: 'All time', fSrv: 'Most wins', fUsr: 'Most active bidders', rec: 'Record price', hot: 'Hottest auction', wins: 'wins', famE: 'No winners yet — be the first!', snd: 'Sound', online: 'online', offline: 'offline',
           cols: ['Time', 'Server', 'Who', 'Bid', ''], win: 'Winner', outbid: 'outbid', nowin: 'No bids', bids: 'bids', you: 'you', given: 'TOP given', wait: 'TOP pending' }
   }[L] || null;
   var H = null, pg = null, hidden = [], viaClick = false, openRows = {};
@@ -1574,10 +1575,11 @@
     }
     document.documentElement.classList.add('bt-aucp-on'); window.scrollTo(0, 0);
     if (!cur) { var a0 = active()[0]; if (a0) cur = a0.id; }
-    build(); tabs(); load(); loadH();
+    build(); tabs(); load(); loadH(); bgStart(); sbInit();
   }
   function leavePage() {
     if (pg && pg.parentNode) pg.parentNode.removeChild(pg);
+    if (sbar) { sbar.remove(); sbar = null; } if (sbIO) { sbIO.disconnect(); sbIO = null; } cardVis = true; document.documentElement.classList.remove('bt-auc-sbon', 'bt-auc-f10'); if (edge) { edge.remove(); edge = null; }
     hidden.forEach(function (h) { if (h[1]) h[0].style.setProperty('display', h[1], h[2]); else h[0].style.removeProperty('display'); }); hidden = [];
     document.documentElement.classList.remove('bt-aucp-on'); viaClick = false;
   }
@@ -1675,16 +1677,18 @@
     if (!pg || !H) return; var el0 = pg.querySelector('.bt-aucp-cal'), sl = H.slots || [], now = Date.now() / 1000;
     if (!sl.length) { el0.innerHTML = ''; el0.previousElementSibling.style.display = 'none'; return; }
     el0.previousElementSibling.style.display = '';
-    var mx = 0; sl.forEach(function (x) { if (x.exp) mx = Math.max(mx, x.exp - now); });
-    el0.innerHTML = gantt(sl, now) + '<div class="bt-aucp-slots">' + sl.map(function (x) {
+    var ORD = { 1: 3, 2: 2, 3: 4, 4: 1, 5: 5 };
+    el0.innerHTML = '<div class="bt-aucp-pod">' + sl.map(function (x) {
       var left = x.exp ? x.exp - now : 0, au = x.auc, st = au ? (au.st === 'live' ? 'live' : 'soon') : x.free ? 'free' : left < 7200 ? 'hot' : 'busy';
-      var w = x.exp && mx ? Math.max(4, Math.min(100, left / Math.max(mx, 86400) * 100)) : 0;
-      return '<div class="bt-aucp-slot ' + st + '"><div class="bt-aucp-sh"><span class="bt-aucp-pos">TOP-' + x.pos + '</span>' +
-        (au ? '<a href="#auksion" data-tab="' + au.id + '" class="bt-aucp-sb">' + (au.st === 'live' ? '<b class="bt-auc-dot"></b>' + esc(PG.aucLive) : (remOn(au.id) ? '🔔 ' : '⏳ ') + esc(PG.aucAt) + ' ' + dts(au.start).slice(0, 5) + ' ' + dts(au.start).slice(11)) + '</a>' : '') + '</div>' +
+      var mp = x.map ? '/media/maps/cs16/' + encodeURIComponent(x.map) + '.jpg' : '';
+      return '<div class="bt-aucp-pst p' + x.pos + ' ' + st + '" style="--o:' + (ORD[x.pos] || x.pos) + '"><div class="bt-aucp-pc2">' +
+        '<span class="bt-aucp-pav"' + (mp ? ' style="background-image:url(' + mp + ')"' : '') + '>' + (x.free ? '✨' : mp ? '' : '🎮') + '</span>' +
+        (au ? '<a href="#auksion" data-tab="' + au.id + '" class="bt-aucp-sb">' + (au.st === 'live' ? '<b class="bt-auc-dot"></b>' + esc(PG.aucLive) : (remOn(au.id) ? '🔔 ' : '⏳ ') + esc(PG.aucAt) + ' ' + dts(au.start).slice(0, 5) + ' ' + dts(au.start).slice(11)) + '</a>' : '') +
         (x.free ? '<b class="bt-aucp-sn">' + esc(PG.free) + '</b><small>' + esc(PG.freeNow) + '</small>' :
-          '<b class="bt-aucp-sn">' + esc(x.name || x.srv) + '</b><small>' + esc(x.srv) + (x.map ? ' · ' + esc(x.map) : '') + (x.max ? ' · ' + x.pl + '/' + x.max : '') + '</small>' +
-          (x.exp ? '<span class="bt-aucp-sbar"><i style="width:' + w.toFixed(1) + '%"></i></span><span class="bt-aucp-se"><span>' + esc(PG.frees) + ': <b>' + dts(x.exp) + '</b></span><em>' + dur(left) + '</em></span>' : '')) + '</div>';
-    }).join('') + '</div>';
+          '<b class="bt-aucp-sn">' + esc(x.name || x.srv) + '</b><small>' + esc(x.srv) + (x.max ? ' · ' + x.pl + '/' + x.max : '') + '</small>' +
+          (x.exp ? '<span class="bt-aucp-se"><span>' + esc(PG.frees) + ': <b>' + dts(x.exp) + '</b></span><em>' + dur(left) + '</em></span>' : '')) +
+        '</div><div class="bt-aucp-ped"><small>TOP</small><b>' + x.pos + '</b></div></div>';
+    }).join('') + '</div>' + gantt(sl, now);
   }
   /* vaqt chizig'i: 5 ta joy, hozirdan 7 (yoki 14) kun oldinga */
   function gantt(sl, now) {
@@ -1789,11 +1793,11 @@
     var h = '<div class="bt-auc bt-auc-arena' + (done ? ' done' : live ? ' live' : ' soon') + (wt ? ' wt' : '') + '">' +
       '<div class="bt-auc-stage"' + (mapImg ? ' style="--map:url(' + mapImg + ')"' : '') + '><span class="bt-auc-sbg"></span>' +
         '<div class="bt-auc-stop"><span class="bt-auc-live">' + (live && !done ? '<b class="bt-auc-dot"></b>' + esc(TX.live) : esc(done ? TX.done : TX.soon)) + (a.test ? ' · TEST' : '') + '</span>' +
-          '<button type="button" class="bt-auc-shb">' + esc(PG.share) + '</button></div>' +
+          '<span class="bt-auc-eye"' + (WN ? '' : ' hidden') + '>' + eyeH() + '</span><button type="button" class="bt-auc-shb">' + esc(PG.share) + '</button></div>' +
         '<div class="bt-auc-sgrid"><div class="bt-auc-ring">' + ring(a, done) + '<div class="bt-auc-rc"><small>TOP</small><b>' + a.pos + '</b>' +
             '<span class="bt-auc-k2' + (wt ? ' wt' : '') + '"><b class="bt-auc-clock">' + (done ? '—' : box(el(a))) + '</b><small>' + esc(wt ? TX.waitL : a.st === 'soon' ? TX.soonL : TX.leftL) + '</small></span></div></div>' +
           '<div class="bt-auc-sinf"><b class="bt-auc-stt">' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small class="bt-auc-sst">' + esc(wt ? TX.subW : live ? TX.sub : done ? '' : TX.subS) + '</small>' +
-            '<div class="bt-auc-k1"><small>' + esc(TX.cur) + '</small><b>' + money(base) + ' <u>₽</u></b></div>' +
+            '<div class="bt-auc-k1"><small>' + esc(TX.cur) + '</small><b>' + rollP(a.id, money(base)) + ' <u>₽</u></b></div>' +
             '<div class="bt-auc-ld' + (a.n ? ' has' : '') + '">' + (a.n ? (mapImg ? '<span class="bt-auc-lmap" style="background-image:url(' + mapImg + ')"></span>' : '<span class="bt-auc-crown">' + (done ? '🏆' : '👑') + '</span>') + '<span><small>' + (done ? '🏆 ' : '👑 ') + esc(done ? TX.win : TX.lead) + (a.me ? ' · ' + esc(TX.you) : '') + '</small><b>' + esc(a.leader) + '</b>' + (lc.pl != null ? '<em>' + esc(a.lsrv) + ' · ' + lc.pl + ' ' + esc(PG.pl) + '</em>' : '<em>' + esc(a.lsrv) + '</em>') + '</span>' : '<span>' + esc(done ? TX.nowin : TX.none) + '</span>') + '</div>' +
           '</div></div></div>' +
       '<div class="bt-auc-body">';
@@ -1819,6 +1823,98 @@
     var bb = md.querySelector('button.bt-auc-bid'); if (bb) bb.addEventListener('click', bid);
     var rbn = md.querySelector('.bt-aucp-rem button'); if (rbn) rbn.addEventListener('click', function () { remind(a.id, !remOn(a.id)); });
     var shb = md.querySelector('.bt-auc-shb'); if (shb) shb.addEventListener('click', function () { share({ pos: a.pos, kind: a.st === 'done' ? (a.me ? 'won' : 'live') : a.st === 'soon' ? 'soon' : a.me ? 'lead' : 'live', sum: a.n ? a.sum : a.min, name: a.n ? a.leader : '', srv: a.n ? a.lsrv : '', map: lc.map || '' }); });
+  }
+  /* --- aylanuvchi raqamlar (narx va taymer) --- */
+  var lastP = {};
+  function rollStr(o, n) {
+    if (o == null || o === n) return esc(n);
+    o = String(o); n = String(n); while (o.length < n.length) o = ' ' + o; o = o.slice(-n.length);
+    var h = ''; for (var i = 0; i < n.length; i++) { var c = n.charAt(i), p = o.charAt(i); h += c === p || c === ' ' ? esc(c) : '<span class="bt-roll"><span><i>' + esc(p === ' ' ? '0' : p) + '</i><i>' + esc(c) + '</i></span></span>'; }
+    return h;
+  }
+  function rollP(id, txt) { var o = lastP[id]; lastP[id] = txt; return rollStr(o, txt); }
+  function boxRoll(c, l) {
+    var s0 = Math.max(0, Math.floor(l)), h = Math.floor(s0 / 3600), m = Math.floor(s0 % 3600 / 60), x = s0 % 60, parts = (h ? [String(h)] : []).concat([two(m), two(x)]), old = (c.getAttribute('data-v') || '').split(':');
+    if (old.length !== parts.length) old = [];
+    c.setAttribute('data-v', parts.join(':'));
+    c.innerHTML = parts.map(function (p, i) { return '<i>' + rollStr(old[i], p) + '</i>'; }).join('<em>:</em>');
+  }
+  /* --- kuzatuvchilar --- */
+  var WN = 0, WID = (function () { try { var v = sessionStorage.getItem('bt_auc_w'); if (!v) { v = Math.random().toString(36).slice(2, 12) + 'x'; sessionStorage.setItem('bt_auc_w', v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 12) + 'x'; } })();
+  function eyeH() {
+    var dots = ''; for (var i = 0; i < Math.min(WN, 5); i++) dots += '<i class="c' + i + '"></i>';
+    return '<span class="bt-auc-eyed">' + dots + '</span><b>👀 ' + esc(WN > 1 ? PG.eye.replace('{n}', WN) : PG.eye1) + '</b>';
+  }
+  function eyeUpd() { if (!md) return; var e = md.querySelector('.bt-auc-eye'); if (e) { e.hidden = !WN; e.innerHTML = eyeH(); } }
+  /* --- oxirgi 10 soniya: katta sanoq, sahifa chekkalari, tebranish --- */
+  var edge = null, lastBig = -1;
+  function vib(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
+  function fin10(a, l) {
+    var on = !!(a && pgOpen() && a.st === 'live' && !a.wait && l > 0 && l < 11), n = Math.ceil(l);
+    document.documentElement.classList.toggle('bt-auc-f10', on);
+    if (on && !edge) { edge = document.createElement('div'); edge.className = 'bt-auc-edge'; edge.setAttribute('aria-hidden', 'true'); document.body.appendChild(edge); }
+    if (!on && edge) { edge.remove(); edge = null; }
+    var host = md && md.querySelector('.bt-auc-stage'), big = host && host.querySelector('.bt-auc-big');
+    if (!on || !host) { if (big) big.remove(); lastBig = -1; return; }
+    if (n !== lastBig) {
+      if (big) big.remove(); big = document.createElement('div'); big.className = 'bt-auc-big'; big.textContent = n; host.appendChild(big);
+      if (n === 10) vib(180); else if (n <= 3) vib(60);
+      lastBig = n;
+    }
+  }
+  /* --- jonli fon: uchqunlar (auksion qizigan sari ko'payadi va tezlashadi) --- */
+  var bgc = null, bgRun = false, bgP = [];
+  function heat() {
+    var a = byId(cur); if (!a) return 0;
+    if (a.st !== 'live') return .15; if (a.wait) return .25;
+    var l = el(a); return Math.min(1, .35 + Math.min(a.n, 12) / 24 + (l < 120 ? .3 : 0) + (l < 30 ? .2 : 0));
+  }
+  function bgStart() {
+    if (bgRun || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!bgc) { bgc = document.createElement('canvas'); bgc.className = 'bt-auc-bg'; bgc.setAttribute('aria-hidden', 'true'); }
+    if (!bgc.isConnected) document.body.appendChild(bgc);
+    bgRun = true; var g = bgc.getContext('2d'), last = 0;
+    (function fr(ts) {
+      if (!pgOpen() || !bgc.isConnected) { bgRun = false; if (bgc) bgc.remove(); bgP = []; return; }
+      requestAnimationFrame(fr); if (document.hidden || ts - last < 33) return; last = ts;
+      var dpr = Math.min(1.5, window.devicePixelRatio || 1), W = innerWidth, Hh = innerHeight;
+      if (bgc.width !== Math.round(W * dpr) || bgc.height !== Math.round(Hh * dpr)) { bgc.width = Math.round(W * dpr); bgc.height = Math.round(Hh * dpr); }
+      var ht = heat(), want = Math.round(18 + ht * 70);
+      while (bgP.length < want) bgP.push({ x: Math.random() * W, y: Hh + Math.random() * Hh * .3, r: Math.random() * 2.2 + .6, v: Math.random() * .6 + .3, ph: Math.random() * 6.3, a: Math.random() * .5 + .3 });
+      if (bgP.length > want) bgP.length = want;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+      var sp = .6 + ht * 2.4, hue = 40 - ht * 35;
+      bgP.forEach(function (p) {
+        p.y -= p.v * sp; p.ph += .04; p.x += Math.sin(p.ph) * .35 * sp;
+        if (p.y < -10) { p.y = Hh + 10; p.x = Math.random() * W; }
+        var al = p.a * Math.min(1, (Hh - p.y) / 120) * (p.y / Hh * .8 + .2);
+        g.beginPath(); g.fillStyle = 'hsla(' + hue + ',100%,' + (55 + p.r * 6) + '%,' + al.toFixed(3) + ')'; g.shadowColor = 'hsla(' + hue + ',100%,55%,.9)'; g.shadowBlur = 6 * p.r;
+        g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+      });
+    })(0);
+  }
+  /* --- telefonda pastki yopishgan panel --- */
+  var sbar = null, sbIO = null, cardVis = true;
+  function sbInit() {
+    if (sbar || !pg) return;
+    sbar = document.createElement('div'); sbar.className = 'bt-auc-sbar'; sbar.hidden = true; document.body.appendChild(sbar);
+    sbar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !md) return;
+      md.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { var st = md.querySelector('.bt-auc-steps'); if (st) { st.classList.add('pulse'); setTimeout(function () { st.classList.remove('pulse'); }, 1600); } }, 600);
+    });
+    if ('IntersectionObserver' in window) { sbIO = new IntersectionObserver(function (es) { cardVis = es[0].isIntersecting; sbUpd(); }, { threshold: .05 }); sbIO.observe(md); }
+  }
+  function sbUpd() {
+    if (!sbar) return; var a = byId(cur), mob = innerWidth <= 700;
+    var show = !!(pgOpen() && mob && a && !cardVis && (a.st === 'live' || a.st === 'soon') && !(a.st === 'live' && !a.wait && el(a) <= 0));
+    sbar.hidden = !show; document.documentElement.classList.toggle('bt-auc-sbon', show); if (!show) return;
+    var tb = document.querySelector('.bt-tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0;
+    sbar.style.bottom = (tbh + 8) + 'px';
+    var live = a.st === 'live', wt = live && a.wait, l = el(a);
+    sbar.className = 'bt-auc-sbar' + (live && !wt && l < 120 ? ' hot' : '') + (live ? '' : ' soon');
+    sbar.innerHTML = '<span class="bt-auc-sbp">TOP<b>' + a.pos + '</b></span><span class="bt-auc-sbi"><b>' + money(a.n ? a.sum : a.min) + ' ₽</b><small>' + (wt ? esc(TX.waitL) : '<span class="bt-auc-tm">' + box(l) + '</span>') + '</small></span>' +
+      '<button type="button">' + esc(live && D.me && D.me.logged ? PG.sbBid : PG.sbTop) + '</button>';
   }
   /* --- aylana taymer --- */
   var RC = 2 * Math.PI * 92;
@@ -1891,8 +1987,10 @@
 
   function load(bg) {
     if (document.hidden && !(bg && D && active().some(function (a) { return a.st === 'live'; }))) return;
-    var x = new XMLHttpRequest(); x.open('GET', API + '?state=1', true); x.timeout = 8000;
+    var x = new XMLHttpRequest(); x.open('GET', API + '?state=1' + (pgOpen() && !document.hidden ? '&w=' + WID : ''), true); x.timeout = 8000;
     x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) {
+      if (d.watch != null) { WN = d.watch; eyeUpd(); }
+      if (D) d.list.forEach(function (x) { var o = D.list.filter(function (q) { return q.id === x.id; })[0]; if (o && o.me && !x.me && x.st === 'live') vib([120, 60, 120]); });
       var o = cur && byId(cur), was = o && (o.st + o.n + (o.wait || 0)), prev = {};
       var pst = {}; if (D) D.list.forEach(function (x) { prev[x.id] = x.n; pst[x.id] = x.st; });
       var fst = !D; D = d; got = Date.now() / 1000; paintRb(); wg();
@@ -1908,10 +2006,11 @@
     x.send();
   }
   function tick() {
-    if (!D) return; paintRb(); wgTick(); ttl();
+    if (!D) return; paintRb(); wgTick(); ttl(); sbUpd();
+    var fa = pgOpen() && byId(cur); fin10(fa, fa ? el(fa) : 0);
     if (pgOpen() && md) {
       var a = byId(cur), c = md.querySelector('.bt-auc-clock'), bar = md.querySelector('.bt-auc-body .bt-auc-bar i');
-      if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a), rp = md.querySelector('.bt-auc-ring circle.p'); c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; if (rp) rp.setAttribute('stroke-dashoffset', (RC * (1 - rfrac(a))).toFixed(1)); md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); md.firstChild.classList.toggle('fin', a.st === 'live' && l < 11); if (l <= 0) load(); }
+      if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a), rp = md.querySelector('.bt-auc-ring circle.p'); if (md.querySelector('.bt-auc-arena')) boxRoll(c, l); else c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; if (rp) rp.setAttribute('stroke-dashoffset', (RC * (1 - rfrac(a))).toFixed(1)); md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); md.firstChild.classList.toggle('fin', a.st === 'live' && l < 11); if (l <= 0) load(); }
     }
     if (rb) { var ra = byId(+rb.getAttribute('data-id')); rb.classList.toggle('fin', !!ra && ra.st === 'live' && !ra.wait && el(ra) < 11); }
   }

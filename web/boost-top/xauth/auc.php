@@ -399,6 +399,21 @@ function auc_srvwins() {
     auc_out(['ok' => 1, 'wins' => $w, 'lead' => $l ? ['pos' => (int)$l['pos'], 'sum' => (float)$l['lead_sum']] : null]);
 }
 
+/* auksion sahifasini hozir ochib turganlar soni (sahifa har 4 s so'raydi; 35 s ichida kelganlar sanaladi) */
+function auc_watch(string $w) {
+    if (auc_cdir() === '' || !preg_match('~^[a-z0-9]{8,16}$~', $w)) return 0;
+    $f = auc_cdir() . '/watch.json'; $now = time();
+    $h = @fopen($f, 'c+'); if (!$h) return 0;
+    flock($h, LOCK_EX);
+    $d = json_decode((string)stream_get_contents($h), true); if (!is_array($d)) $d = [];
+    $d[$w] = $now;
+    foreach ($d as $k => $t) if ($t < $now - 35) unset($d[$k]);
+    if (count($d) > 5000) $d = array_slice($d, -5000, null, true);
+    ftruncate($h, 0); rewind($h); fwrite($h, json_encode($d)); fflush($h);
+    flock($h, LOCK_UN); fclose($h);
+    return count($d);
+}
+
 function auc_out(array $d, int $code = 200) {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
@@ -424,6 +439,7 @@ function auc_state() {
             'left' => (int)$a['nbids'] === 0 ? max(60, (int)$a['end_at'] - (int)$a['start_at']) : max(0, (int)$a['end_at'] - $now),
             'sum' => (float)$a['lead_sum'], 'min' => (float)$a['min_sum'], 'n' => (int)$a['nbids'],
             'leader' => $a['lead_name'], 'lsrv' => $a['lead_srv'], 'me' => $me && (int)$a['lead_uid'] === (int)$me['id'] ? 1 : 0,
+            'lmap' => $a['lead_srv'] !== '' ? (string)((auc_cget('srv:' . $a['lead_srv'], 86400) ?? [])['map'] ?? '') : '',
         ];
     }
     $out = ['ok' => 1, 'list' => $list, 'steps' => AUC_STEPS, 'days' => AUC_DAYS, 'ext' => AUC_EXT,
@@ -437,6 +453,7 @@ function auc_state() {
         if (auc_rem_ok()) { $s = xa_db()->prepare('SELECT auc_id FROM bt_auc_remind WHERE uid = ? AND sent = 0'); $s->execute([(int)$me['id']]); $out['me']['rem'] = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); }
     }
     $out['remind'] = auc_rem_ok() ? 1 : 0;
+    if (isset($_GET['w'])) $out['watch'] = auc_watch((string)$_GET['w']);
     auc_after();
     auc_out($out);
 }
