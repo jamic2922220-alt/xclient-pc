@@ -241,6 +241,16 @@ function pub($u, $full) {
 }
 /* ---- admin sozlamalari (admin.php yozadi): telegram, e'lonlar, api kalitlar ---- */
 function xc_cfg() { static $c = null; if ($c === null) $c = rd('config', array()); return $c; }
+/* Rasmiy launcher imzosi (HMAC-SHA256). Rasmiy build &ts= va &sig= yuboradi: sig = HMAC(secret, "a|d|ts").
+ * secret FAQAT serverda (config['apisig_secret']) va rasmiy build ichida - ochiq kodda yo'q.
+ * 1-bosqich: natija faqat statistika uchun ishlatiladi, hech bir so'rov rad etilmaydi. */
+function apisig_ok() {
+    $c = xc_cfg(); $sec = isset($c['apisig_secret']) ? (string)$c['apisig_secret'] : '';
+    if ($sec === '') return false;                         // sir hali qo'yilmagan
+    $ts = (int)p('ts'); $sig = (string)p('sig');
+    if ($ts <= 0 || $sig === '' || abs(time() - $ts) > 3600) return false;  // yo'q yoki eski (replay oldini olish)
+    return hash_equals(hash_hmac('sha256', p('a') . '|' . p('d') . '|' . $ts, $sec), $sig);
+}
 function client_ip() { return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''; }
 /* IP -> davlat kodi (geo.php bilan bir xil kesh: xc_data/geo.php) */
 function geo_cc($ip) {
@@ -840,6 +850,17 @@ function touch_device(&$u) {
 
 ensure_dir();
 $a = p('a');
+/* 1-bosqich (faqat-log): imzoni tekshirib, 'hello' bo'yicha kunlik statistika yig'amiz.
+ * Hech kim rad etilmaydi - bu faqat "nechta launcher imzo yuboryapti" ni o'lchash uchun.
+ * Imzo majburlash (imzosizni rad etish) keyin, foydalanuvchilar yangilangach qo'shiladi. */
+$GLOBALS['xc_sig'] = apisig_ok();
+if ($a === 'hello') {
+    $ds = date('Y-m-d'); $st = rd('apisig_stat', array());
+    if (!isset($st[$ds])) $st[$ds] = array('ok' => 0, 'no' => 0);
+    $st[$ds][$GLOBALS['xc_sig'] ? 'ok' : 'no']++;
+    if (count($st) > 40) $st = array_slice($st, -40, null, true);
+    wr('apisig_stat', $st);
+}
 /* ---- menyu saytini kuzatish: o'yin brauzeri menyuni http://mmb.boost-top.com/xc.html dan ochadi.
  * Bu manzil yo'naltirilsa (masalan, boost-top.com yangilanganda qo'shilgan "https ga" qoidasi) yoki ochilmasa - menyu hammada qora bo'lib qoladi.
  * Launcherlar 'hello' da (o'yinchilar o'yinni ochganda) va FastPanel planirovshigi ?a=watch orqali eng ko'pi 5 daqiqada bir tekshiradi;
