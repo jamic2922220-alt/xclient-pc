@@ -21,6 +21,10 @@
 #include "xc_ver.h"     /* XC_VERSTR - exe versiyasi */
 #include <wininet.h>
 #include <wincrypt.h>
+#include <time.h>
+#ifndef XC_SIG_SECRET
+#define XC_SIG_SECRET ""   /* rasmiy build'da CI xc_ver.h orqali kiritadi; bo'sh bo'lsa so'rovlar imzolanmaydi */
+#endif
 #include <commctrl.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -156,8 +160,67 @@ static HINTERNET open_url(const char *url)
 }
 
 /* kichik javob (API, manifest) -> malloc'langan satr */
+/* ---- Rasmiy launcher imzosi (HMAC-SHA256, WinCrypt) ---------------------
+ * xc_api.php so'rovlariga &ts=<now>&sig=HMAC(secret,"a|d|ts") qo'shiladi.
+ * Server o'sha sirni config'da saqlaydi va tekshiradi. Sir faqat rasmiy build
+ * ichida (XC_SIG_SECRET, CI kiritadi) - ochiq kodda bo'sh. Bo'sh bo'lsa imzolanmaydi. */
+static int hmac_sha256_hex(const char *key, DWORD keylen, const char *msg, DWORD msglen, char *out)
+{
+    HCRYPTPROV hProv = 0; HCRYPTHASH hHash = 0; HCRYPTKEY hKey = 0; int ok = 0;
+    struct { BLOBHEADER hdr; DWORD len; BYTE key[256]; } kb;
+    if (keylen > sizeof(kb.key)) return 0;
+    kb.hdr.bType = PLAINTEXTKEYBLOB; kb.hdr.bVersion = CUR_BLOB_VERSION; kb.hdr.reserved = 0; kb.hdr.aiKeyAlg = CALG_RC2;
+    kb.len = keylen; memcpy(kb.key, key, keylen);
+    if (!CryptAcquireContextA(&hProv, NULL, MS_ENH_RSA_AES_PROV_A, PROV_RSA_AES, CRYPT_VERIFYCONTEXT)) return 0;
+    if (CryptImportKey(hProv, (BYTE *)&kb, (DWORD)(sizeof(BLOBHEADER) + sizeof(DWORD) + keylen), 0, CRYPT_IPSEC_HMAC_KEY, &hKey)) {
+        if (CryptCreateHash(hProv, CALG_HMAC, hKey, 0, &hHash)) {
+            HMAC_INFO hi; ZeroMemory(&hi, sizeof(hi)); hi.HashAlgid = CALG_SHA_256;
+            if (CryptSetHashParam(hHash, HP_HMAC_INFO, (BYTE *)&hi, 0) && CryptHashData(hHash, (const BYTE *)msg, msglen, 0)) {
+                BYTE dig[32]; DWORD dl = 32;
+                if (CryptGetHashParam(hHash, HP_HASHVAL, dig, &dl, 0) && dl == 32) {
+                    static const char hx[] = "0123456789abcdef";
+                    for (DWORD i = 0; i < 32; i++) { out[i * 2] = hx[dig[i] >> 4]; out[i * 2 + 1] = hx[dig[i] & 15]; }
+                    out[64] = 0; ok = 1;
+                }
+            }
+        }
+    }
+    if (hHash) CryptDestroyHash(hHash);
+    if (hKey) CryptDestroyKey(hKey);
+    if (hProv) CryptReleaseContext(hProv, 0);
+    return ok;
+}
+/* URL query'dan "name=" qiymatini oladi (?name= yoki &name=, keyingi & gacha). 1=topildi */
+static int url_param(const char *url, const char *name, char *out, size_t cap)
+{
+    char pat[20]; const char *p;
+    _snprintf(pat, sizeof(pat), "&%s=", name); pat[sizeof(pat) - 1] = 0;
+    p = strstr(url, pat);
+    if (!p) { pat[0] = '?'; p = strstr(url, pat); }
+    if (!p) return 0;
+    p += strlen(name) + 2;                                /* "&name=" / "?name=" dan keyin */
+    { size_t i = 0; while (p[i] && p[i] != '&' && i < cap - 1) { out[i] = p[i]; i++; } out[i] = 0; }
+    return 1;
+}
+/* url (cap bayt buferi) xc_api.php bo'lsa va sir bo'lsa - &ts=&sig= qo'shadi */
+static void xc_sign(char *url, size_t cap)
+{
+    char a[32], d[64], ts[16], msg[160], sig[65]; int ml; size_t len;
+    if (!XC_SIG_SECRET[0] || !strstr(url, "xc_api.php")) return;
+    if (!url_param(url, "a", a, sizeof(a)) || !url_param(url, "d", d, sizeof(d))) return;
+    _snprintf(ts, sizeof(ts), "%lu", (unsigned long)time(NULL)); ts[sizeof(ts) - 1] = 0;
+    ml = _snprintf(msg, sizeof(msg), "%s|%s|%s", a, d, ts); if (ml <= 0) return;
+    if (!hmac_sha256_hex(XC_SIG_SECRET, (DWORD)strlen(XC_SIG_SECRET), msg, (DWORD)ml, sig)) return;
+    len = strlen(url); if (len + 90 >= cap) return;
+    _snprintf(url + len, cap - len, "&ts=%s&sig=%s", ts, sig); url[cap - 1] = 0;
+}
+
 static char *http_get(const char *url, DWORD *outLen)
 {
+    char surl[2600];
+    if (XC_SIG_SECRET[0] && strstr(url, "xc_api.php") && strlen(url) < sizeof(surl) - 200) {
+        lstrcpynA(surl, url, sizeof(surl)); xc_sign(surl, sizeof(surl)); url = surl;
+    }
     HINTERNET h = open_url(url);
     if (!h) return NULL;
     size_t cap = 65536, n = 0;
@@ -2072,6 +2135,10 @@ static const CLSID XC_JPEG = { 0x557cf401, 0x1a04, 0x11d3, { 0x9a, 0x73, 0x00, 0
 
 static char *http_post(const char *path, const void *data, DWORD len)
 {
+    char spath[600];
+    if (XC_SIG_SECRET[0] && strstr(path, "xc_api.php") && strlen(path) < sizeof(spath) - 200) {
+        lstrcpynA(spath, path, sizeof(spath)); xc_sign(spath, sizeof(spath)); path = spath;
+    }
     HINTERNET c = InternetConnectA(g_net, "mmb.boost-top.com", INTERNET_DEFAULT_HTTP_PORT, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
     if (!c) return NULL;
     HINTERNET r = HttpOpenRequestA(c, "POST", path, NULL, NULL, NULL, INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_NO_UI, 0);

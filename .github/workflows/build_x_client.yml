@@ -29,6 +29,9 @@ jobs:
       # SIGN_PFX_B64 - kod imzolash sertifikati (.pfx) base64 ko'rinishida, SIGN_PASS - uning paroli. Bo'lmasa - imzosiz yig'iladi.
       SIGN_PFX_B64: ${{ secrets.SIGN_PFX_B64 }}
       SIGN_PASS: ${{ secrets.SIGN_PASS }}
+      # XCLIENT_SIG_SECRET - launcher<->server HMAC imzo siri (serverdagi config['apisig_secret'] bilan bir xil).
+      # Bo'lmasa - launcher imzosiz ishlaydi (server hozir imzosizni ham qabul qiladi). openssl rand -hex 32 bilan yaratiladi.
+      XC_SIG_SECRET: ${{ secrets.XCLIENT_SIG_SECRET }}
     steps:
       # Windows runner git'i matnli fayllarni CRLF ga o'giradi: manifest CRLF bo'yicha hisoblanadi, raw.githubusercontent
       # esa LF beradi - launcher hash mos kelmay yangilanishni hech qachon yakunlamaydi. Baytlar o'zgarmasin.
@@ -65,6 +68,8 @@ jobs:
           rem ikonka, exe xususiyatlari (versiya) va manifest -> xclient.res
           > own\xc_ver.h echo #define XC_BUILD %GITHUB_RUN_NUMBER%
           >> own\xc_ver.h echo #define XC_VERSTR "%XC_VERSION%"
+          rem HMAC imzo siri (GitHub Secret). Bo'sh bo'lsa - "" yoziladi, launcher imzolamaydi.
+          >> own\xc_ver.h echo #define XC_SIG_SECRET "%XC_SIG_SECRET%"
           pushd own && rc /nologo /fo xclient.res xclient.rc && popd
           cl /nologo /O2 /MT /utf-8 /DUNICODE /D_UNICODE own\xclient_launcher.c own\xclient.res /Fe:dist\XCLauncher.exe /link /SUBSYSTEM:WINDOWS /MANIFEST:NO wininet.lib comctl32.lib ole32.lib uuid.lib shell32.lib advapi32.lib user32.lib gdi32.lib gdiplus.lib
           if defined SIGN_PFX_B64 (
