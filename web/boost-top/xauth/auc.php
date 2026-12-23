@@ -58,6 +58,16 @@ function auc_user(int $uid) {
     return $s->fetch() ?: null;
 }
 
+/* auksion admini: sayt admini (is_admin=1) yoki xauth/auc_admins.txt dagi akkaunt ID lari (har qatorda bitta) */
+function auc_is_admin($me) {
+    if (!$me) return false;
+    if ((int)$me['is_admin'] === 1) return true;
+    $f = __DIR__ . '/auc_admins.txt';
+    if (!is_file($f)) return false;
+    foreach (preg_split('/\s+/', (string)file_get_contents($f)) as $id) if ($id !== '' && ctype_digit($id) && (int)$id === (int)$me['id']) return true;
+    return false;
+}
+
 function auc_csrf() {
     xa_session();
     if (empty($_SESSION['bt_auc_csrf'])) $_SESSION['bt_auc_csrf'] = bin2hex(random_bytes(16));
@@ -116,7 +126,7 @@ function auc_out(array $d, int $code = 200) {
 
 function auc_state() {
     $me = auc_user(xa_current_user());
-    $adm = $me && (int)$me['is_admin'] === 1;
+    $adm = auc_is_admin($me);
     $now = time();
     $rows = xa_db()->query('SELECT * FROM bt_auc WHERE (status = 0 AND start_at <= ' . ($now + 3600) . ') OR (status = 1 AND end_at > ' . ($now - 600) . ') ORDER BY end_at')->fetchAll();
     $list = [];
@@ -159,7 +169,7 @@ function auc_bid() {
         $s = $db->prepare('SELECT * FROM bt_auc WHERE id = ? FOR UPDATE'); $s->execute([$aid]); $a = $s->fetch();
         if (!$a || (int)$a['status'] !== 0 || (int)$a['start_at'] > $now || (int)$a['end_at'] <= $now) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
         $me = auc_user($uid);
-        if ($a['test'] && (int)$me['is_admin'] !== 1) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
+        if ($a['test'] && !auc_is_admin($me)) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
         $lead = (int)$a['lead_uid'];
         /* foydalanuvchi ko'rgan narx o'zgargan bo'lsa (shu orada boshqa odam taklif qildi) - qayta tanlasin */
         if (isset($_POST['base']) && abs((float)$_POST['base'] - (float)($lead ? $a['lead_sum'] : $a['min_sum'])) > 0.001) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'step']); }

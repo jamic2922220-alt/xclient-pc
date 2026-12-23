@@ -7,7 +7,7 @@ require __DIR__ . '/auc.php';
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
 $me = auc_user(xa_current_user());
-if (!$me || (int)$me['is_admin'] !== 1) { http_response_code(403); header('Content-Type: text/plain; charset=utf-8'); exit("Faqat admin uchun. Avval saytga admin akkaunt bilan kiring.\n"); }
+if (!auc_is_admin($me)) { http_response_code(403); header('Content-Type: text/plain; charset=utf-8'); exit("Faqat admin uchun. Avval saytga admin akkaunt bilan kiring.\n"); }
 try { auc_finalize(); } catch (Throwable $e) { error_log('bt auc fin: ' . $e->getMessage()); }
 $db = xa_db(); $msg = '';
 $csrf = auc_csrf();
