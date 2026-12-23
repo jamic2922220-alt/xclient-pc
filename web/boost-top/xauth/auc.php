@@ -152,6 +152,44 @@ function auc_state() {
     auc_out($out);
 }
 
+/* Ochiq tarix: oxirgi 30 kun auksionlari, har birining takliflari, statistika (?hist=1) */
+function auc_mask(string $l) {
+    $n = mb_strlen($l);
+    if ($n <= 2) return mb_substr($l, 0, 1) . '***';
+    return mb_substr($l, 0, 2) . '***' . mb_substr($l, -1);
+}
+function auc_hist() {
+    $me = auc_user(xa_current_user());
+    $adm = auc_is_admin($me);
+    $since = time() - 30 * 86400;
+    $s = xa_db()->prepare('SELECT * FROM bt_auc WHERE status IN (0, 1) AND (start_at >= ? OR status = 0)' . ($adm ? '' : ' AND test = 0') . ' ORDER BY (status = 0) DESC, end_at DESC LIMIT 200');
+    $s->execute([$since]);
+    $rows = $s->fetchAll();
+    $ids = array_map(function ($a) { return (int)$a['id']; }, $rows);
+    $bids = [];
+    if ($ids) {
+        $q = xa_db()->query('SELECT b.auc_id, b.uid, b.srv, b.srv_name, b.sum, b.t, u.login FROM bt_auc_bid b LEFT JOIN users u ON u.id = b.uid WHERE b.auc_id IN (' . implode(',', $ids) . ') ORDER BY b.id DESC');
+        foreach ($q as $b) $bids[(int)$b['auc_id']][] = ['srv' => $b['srv'], 'name' => $b['srv_name'], 'sum' => (float)$b['sum'], 't' => (int)$b['t'],
+            'who' => auc_mask((string)$b['login']), 'me' => $me && (int)$b['uid'] === (int)$me['id'] ? 1 : 0];
+    }
+    $list = []; $st = ['sold' => 0, 'total' => 0.0, 'max' => 0.0, 'bids' => 0, 'users' => 0, 'auctions' => 0]; $users = [];
+    foreach ($rows as $a) {
+        $id = (int)$a['id']; $done = (int)$a['status'] === 1;
+        $list[] = ['id' => $id, 'pos' => (int)$a['pos'], 'st' => $done ? 'done' : ((int)$a['start_at'] > time() ? 'soon' : 'live'), 'test' => (int)$a['test'],
+            'start' => (int)$a['start_at'], 'end' => (int)$a['nbids'] ? (int)$a['end_at'] : 0, 'sum' => (float)$a['lead_sum'], 'min' => (float)$a['min_sum'],
+            'n' => (int)$a['nbids'], 'leader' => $a['lead_name'], 'lsrv' => $a['lead_srv'], 'given' => (int)$a['given'], 'bids' => $bids[$id] ?? []];
+        if ($done && !$a['test']) {
+            $st['auctions']++;
+            if ((int)$a['nbids'] > 0) { $st['sold']++; $st['total'] += (float)$a['lead_sum']; $st['max'] = max($st['max'], (float)$a['lead_sum']); }
+            $st['bids'] += (int)$a['nbids'];
+        }
+    }
+    $q = xa_db()->prepare('SELECT COUNT(DISTINCT b.uid) FROM bt_auc_bid b JOIN bt_auc a ON a.id = b.auc_id WHERE a.test = 0 AND b.t >= ?');
+    $q->execute([$since]); $st['users'] = (int)$q->fetchColumn();
+    $st['avg'] = $st['sold'] ? round($st['total'] / $st['sold'], 2) : 0;
+    auc_out(['ok' => 1, 'now' => time(), 'list' => $list, 'stats' => $st]);
+}
+
 function auc_bid() {
     $o = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($o !== '' && !preg_match('~^https://(www\.)?boost-top\.com$~', $o) && $o !== getenv('BT_AUC_ORIGIN')) auc_out(['ok' => 0, 'e' => 'origin'], 403);
@@ -214,4 +252,5 @@ if (PHP_SAPI === 'cli') {
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'auc.php') return;   /* auc_admin.php ichidan ulanganda */
 try { auc_finalize(); } catch (Throwable $e) { error_log('bt auc fin: ' . $e->getMessage()); auc_out(['ok' => 0, 'list' => []]); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bid') auc_bid();
+if (isset($_GET['hist'])) auc_hist();
 auc_state();

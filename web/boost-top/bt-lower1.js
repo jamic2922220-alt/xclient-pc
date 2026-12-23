@@ -1518,24 +1518,103 @@
     if (mid) { var ps = [].slice.call(mid.children); for (var k = ps.length - 1; k >= 0 && mid.scrollWidth > mid.clientWidth + 1; k--) { if (!ps[k].classList.contains('ld') || k === 0) ps[k].style.display = 'none'; } }
   }
 
-  /* --- taklif oynasi --- */
-  function openMd(id) {
-    cur = id; pick = null; note = '';
-    if (!md) {
-      md = document.createElement('div'); md.className = 'bt-auc-md'; md.setAttribute('role', 'dialog'); md.setAttribute('aria-modal', 'true');
-      md.addEventListener('click', function (e) { if (e.target === md || e.target.closest('.bt-auc-x')) closeMd(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && md && !md.hidden) closeMd(); });
-      document.body.appendChild(md);
+  /* --- to'liq auksion bo'limi (#auksion): jonli auksion + takliflar lentasi + 30 kunlik tarix --- */
+  var PG = {
+    uz: { back: 'Orqaga', h1: 'TOP auksioni', lead: 'TOP joy bo\'shaganda u auksionga qo\'yiladi. Eng katta narx bergan server joyni 1 kunga oladi. Hammasi ochiq: kim qancha taklif bergani shu yerda ko\'rinadi.',
+          st: ['O\'tgan auksionlar', 'Sotilgan joylar', 'Jami summa', 'O\'rtacha narx', 'Eng yuqori narx', 'Takliflar', 'Qatnashchilar'], d30: 'oxirgi 30 kun',
+          feed: 'Takliflar lentasi', feedE: 'Hali taklif yo\'q', hist: 'Auksionlar tarixi', histS: 'Oxirgi 30 kun — har bir auksion va undagi barcha takliflar', histE: 'Hali tugagan auksion yo\'q',
+          none: 'Hozir faol auksion yo\'q', noneT: 'TOP joy bo\'shaganda auksion shu yerda boshlanadi va saytning tepasida lenta chiqadi.', svc: 'Xizmatlarga o\'tish',
+          cols: ['Vaqt', 'Server', 'Kim', 'Narx', ''], win: 'G\'olib', outbid: 'oshirildi', nowin: 'Taklif bo\'lmadi', bids: 'taklif', you: 'siz', given: 'TOP berildi', wait: 'TOP berilmoqda' },
+    ru: { back: 'Назад', h1: 'Аукцион ТОП', lead: 'Когда ТОП-место освобождается, оно выставляется на аукцион. Сервер с самой высокой ставкой получает место на 1 день. Всё открыто: кто и сколько поставил — видно здесь.',
+          st: ['Прошло аукционов', 'Продано мест', 'Общая сумма', 'Средняя цена', 'Максимальная цена', 'Ставок', 'Участников'], d30: 'за 30 дней',
+          feed: 'Лента ставок', feedE: 'Ставок пока нет', hist: 'История аукционов', histS: 'Последние 30 дней — каждый аукцион и все ставки в нём', histE: 'Завершённых аукционов пока нет',
+          none: 'Сейчас нет активного аукциона', noneT: 'Когда ТОП-место освободится, аукцион начнётся здесь, а вверху сайта появится лента.', svc: 'К услугам',
+          cols: ['Время', 'Сервер', 'Кто', 'Ставка', ''], win: 'Победитель', outbid: 'перебита', nowin: 'Ставок не было', bids: 'ставок', you: 'вы', given: 'ТОП выдан', wait: 'ТОП выдаётся' },
+    en: { back: 'Back', h1: 'TOP auction', lead: 'When a TOP place frees up, it goes to auction. The server with the highest bid gets the place for 1 day. Everything is public: who bid how much is shown here.',
+          st: ['Auctions held', 'Places sold', 'Total', 'Average price', 'Highest price', 'Bids', 'Bidders'], d30: 'last 30 days',
+          feed: 'Bid feed', feedE: 'No bids yet', hist: 'Auction history', histS: 'Last 30 days — every auction and all its bids', histE: 'No finished auctions yet',
+          none: 'No active auction right now', noneT: 'When a TOP place frees up, the auction starts here and a ribbon appears at the top of the site.', svc: 'Go to services',
+          cols: ['Time', 'Server', 'Who', 'Bid', ''], win: 'Winner', outbid: 'outbid', nowin: 'No bids', bids: 'bids', you: 'you', given: 'TOP given', wait: 'TOP pending' }
+  }[L] || null;
+  var H = null, pg = null, hidden = [], viaClick = false, openRows = {};
+  function dts(t) { var d = new Date(t * 1000); return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); }
+  function tms(t) { var d = new Date(t * 1000); return two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()); }
+  function onPage() { return location.hash === '#auksion'; }
+  function openMd(id) { cur = id || cur; if (!onPage()) { viaClick = true; location.hash = 'auksion'; } else enterPage(); }
+  function enterPage() {
+    if (!pg) {
+      pg = document.createElement('section'); pg.id = 'bt-aucp'; pg.className = 'bt-aucp';
+      pg.innerHTML = '<div class="bt-aucp-top"><a href="#" class="bt-aucp-back">← ' + esc(PG.back) + '</a><h1>' + GAVEL + esc(PG.h1) + '</h1><p>' + esc(PG.lead) + '</p></div>' +
+        '<div class="bt-aucp-stats"></div><div class="bt-aucp-tabs"></div>' +
+        '<div class="bt-aucp-grid"><div class="bt-aucp-card"></div><aside class="bt-aucp-feed"><h3>' + esc(PG.feed) + '</h3><ol></ol></aside></div>' +
+        '<div class="bt-aucp-hh"><h2>' + esc(PG.hist) + '</h2><p>' + esc(PG.histS) + '</p></div><div class="bt-aucp-hist"></div>';
+      pg.querySelector('.bt-aucp-back').addEventListener('click', function (e) { e.preventDefault(); if (viaClick) history.back(); else { history.replaceState(null, '', location.pathname + location.search); leavePage(); } });
+      pg.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-tab]'); if (t) { cur = +t.getAttribute('data-tab'); pick = null; note = ''; build(); feed(); tabs(); }
+        var r = e.target.closest('.bt-aucp-row > summary'); if (r) { var id = r.parentNode.getAttribute('data-id'); setTimeout(function () { openRows[id] = r.parentNode.open; }, 0); }
+      });
+      md = pg.querySelector('.bt-aucp-card');
     }
-    md.hidden = false; md.classList.add('anim'); setTimeout(function () { if (md) md.classList.remove('anim'); }, 400); document.documentElement.classList.add('bt-auc-mdo'); build(); load();
+    var box0 = document.querySelector('.tm-container'), head = box0 && box0.querySelector('.boost-sticky-header');
+    if (!pg.parentNode) {
+      if (box0) {   /* sahifaning qolgan qismlari vaqtincha yashiriladi (inline !important - sayt CSS'i ustun kelmasin) */
+        [].forEach.call(box0.children, function (c) { if (c !== head && c !== pg) { hidden.push([c, c.style.getPropertyValue('display'), c.style.getPropertyPriority('display')]); c.style.setProperty('display', 'none', 'important'); } });
+        box0.insertBefore(pg, head ? head.nextSibling : box0.firstChild);
+      }
+      else document.body.insertBefore(pg, rb ? rb.nextSibling : document.body.firstChild);
+    }
+    document.documentElement.classList.add('bt-aucp-on'); window.scrollTo(0, 0);
+    if (!cur) { var a0 = active()[0]; if (a0) cur = a0.id; }
+    build(); tabs(); load(); loadH();
   }
-  function closeMd() { if (md) { md.hidden = true; document.documentElement.classList.remove('bt-auc-mdo'); } cur = 0; }
+  function leavePage() {
+    if (pg && pg.parentNode) pg.parentNode.removeChild(pg);
+    hidden.forEach(function (h) { if (h[1]) h[0].style.setProperty('display', h[1], h[2]); else h[0].style.removeProperty('display'); }); hidden = [];
+    document.documentElement.classList.remove('bt-aucp-on'); viaClick = false;
+  }
+  function closeMd() { if (viaClick) history.back(); else leavePage(); }
+  function tabs() {
+    if (!pg) return; var ls = active(), t = pg.querySelector('.bt-aucp-tabs');
+    t.innerHTML = ls.length > 1 ? ls.map(function (a) { return '<button type="button" data-tab="' + a.id + '"' + (a.id === cur ? ' class="on"' : '') + '>TOP-' + a.pos + (a.st === 'soon' ? ' · ⏳' : a.wait ? '' : ' · ' + money(a.sum) + ' ₽') + '</button>'; }).join('') : '';
+  }
+  function stats() {
+    if (!pg || !H) return; var s = H.stats;
+    var v = [s.auctions, s.sold, money(s.total) + ' ₽', money(s.avg) + ' ₽', money(s.max) + ' ₽', s.bids, s.users];
+    pg.querySelector('.bt-aucp-stats').innerHTML = v.map(function (x, i) { return '<div class="bt-aucp-st s' + i + '"><b>' + x + '</b><span>' + esc(PG.st[i]) + '</span><small>' + esc(PG.d30) + '</small></div>'; }).join('');
+  }
+  function hById(id) { return H && H.list.filter(function (a) { return a.id === id; })[0]; }
+  function feed() {
+    if (!pg) return; var ol = pg.querySelector('.bt-aucp-feed ol'), a = hById(cur);
+    var bs = a ? a.bids : [];
+    ol.innerHTML = bs.length ? bs.map(function (b, i) {
+      return '<li class="bt-aucp-li' + (i === 0 ? ' lt' : '') + (b.me ? ' lme' : '') + '"><span class="bt-aucp-fi">' + (i === 0 ? '👑' : '') + '</span><span class="bt-aucp-fn"><b>' + esc(b.name || b.srv) + '</b><small>' + esc(b.srv) + ' · ' + esc(b.who) + (b.me ? ' (' + esc(PG.you) + ')' : '') + '</small></span><span class="bt-aucp-fs"><b>' + money(b.sum) + ' ₽</b><small>' + tms(b.t) + '</small></span></li>';
+    }).join('') : '<li class="bt-aucp-li le">' + esc(PG.feedE) + '</li>';
+  }
+  function hist() {
+    if (!pg || !H) return; var el0 = pg.querySelector('.bt-aucp-hist');
+    var ls = H.list.filter(function (a) { return a.st === 'done'; });
+    el0.innerHTML = ls.length ? ls.map(function (a) {
+      var rows = a.bids.map(function (b, i) { var w = i === 0; return '<tr class="' + (w ? 'w' : '') + (b.me ? ' me' : '') + '"><td>' + dts(b.t) + '</td><td><b>' + esc(b.name || b.srv) + '</b><small>' + esc(b.srv) + '</small></td><td>' + esc(b.who) + (b.me ? ' <em>' + esc(PG.you) + '</em>' : '') + '</td><td class="n">' + money(b.sum) + ' ₽</td><td>' + (w ? '<span class="bt-aucp-tag w">🏆 ' + esc(PG.win) + '</span>' : '<span class="bt-aucp-tag">' + esc(PG.outbid) + '</span>') + '</td></tr>'; }).join('');
+      return '<details class="bt-aucp-row" data-id="' + a.id + '"' + (openRows[a.id] ? ' open' : '') + '><summary><span class="bt-aucp-pos">TOP-' + a.pos + '</span><span class="bt-aucp-dt">' + dts(a.end || a.start) + '</span>' +
+        '<span class="bt-aucp-wn">' + (a.n ? '<b>🏆 ' + esc(a.leader) + '</b><small>' + esc(a.lsrv) + '</small>' : '<i>' + esc(PG.nowin) + '</i>') + '</span>' +
+        '<span class="bt-aucp-nb">' + a.n + ' ' + esc(PG.bids) + '</span><span class="bt-aucp-pr">' + (a.n ? money(a.sum) + ' ₽' : '—') + '</span><span class="bt-aucp-cv">›</span></summary>' +
+        (a.n ? '<div class="bt-aucp-tw"><table><thead><tr>' + PG.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '') + '</details>';
+    }).join('') : '<div class="bt-aucp-empty">' + esc(PG.histE) + '</div>';
+  }
+  function loadH() {
+    if (!pg || !pg.parentNode || document.hidden) return;
+    var x = new XMLHttpRequest(); x.open('GET', API + '?hist=1', true); x.timeout = 10000;
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { H = d; stats(); feed(); hist(); } } catch (e) {} };
+    x.send();
+  }
   function build() {
-    var a = byId(cur); if (!a || !md) return;
+    if (!md || !pg) return;
+    var a = byId(cur);
+    if (!a) { md.innerHTML = '<div class="bt-auc bt-aucp-none"><div class="bt-aucp-nic">' + GAVEL + '</div><b>' + esc(PG.none) + '</b><p>' + esc(PG.noneT) + '</p><a class="bt-auc-bid" href="/listing/"><span>' + esc(PG.svc) + '</span></a></div>'; return; }
     var me = D.me || {}, live = a.st === 'live', wt = live && a.wait, done = a.st === 'done' || (live && !wt && el(a) <= 0);
     var base = a.n ? a.sum : a.min, opts = (a.n ? [] : [0]).concat(D.steps);
     var h = '<div class="bt-auc' + (done ? ' done' : live ? ' live' : ' soon') + '">' +
-      '<div class="bt-auc-hero"><button type="button" class="bt-auc-x" aria-label="' + esc(TX.close) + '">✕</button>' +
+      '<div class="bt-auc-hero">' +
         '<span class="bt-auc-live">' + (live && !done ? '<b class="bt-auc-dot"></b>' + esc(TX.live) : esc(done ? TX.done : TX.soon)) + (a.test ? ' · TEST' : '') + '</span>' +
         '<div class="bt-auc-hrow"><span class="bt-auc-pos"><small>TOP</small><b>' + a.pos + '</b></span>' +
         '<span class="bt-auc-ht"><b>' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : done ? '' : TX.subS) + '</small></span></div></div>' +
@@ -1546,7 +1625,7 @@
       '<div class="bt-auc-ld' + (a.n ? ' has' : '') + '">' + (a.n ? '<span class="bt-auc-crown">' + (done ? '🏆' : '👑') + '</span><span><small>' + esc(done ? TX.win : TX.lead) + (a.me ? ' · ' + esc(TX.you) : '') + '</small><b>' + esc(a.leader) + '</b></span>' : '<span>' + esc(done ? TX.nowin : TX.none) + '</span>') + '</div>';
     if (a.st === 'soon') h += '<div class="bt-auc-wait">' + esc(TX.soonT) + '</div>';
     if (live && !done) {
-      if (!me.logged) h += '<div class="bt-auc-k">' + esc(TX.login) + '</div><a class="bt-auc-bid" href="/account/auth/">' + esc(TX.loginB) + '</a>';
+      if (!me.logged) h += '<div class="bt-auc-k">' + esc(TX.login) + '</div><a class="bt-auc-bid" href="/account/auth/"><span>' + esc(TX.loginB) + '</span></a>';
       else {
         h += '<div class="bt-auc-k">' + esc(a.n ? TX.step : TX.first) + '</div><div class="bt-auc-steps">' + opts.map(function (s) {
             return '<button type="button" data-s="' + s + '"' + (pick === s ? ' class="on"' : '') + '>' + (s ? '+' + s : money(base) + ' ₽') + '</button>'; }).join('') + '</div>' +
@@ -1576,33 +1655,44 @@
     var x = new XMLHttpRequest(); x.open('POST', API, true); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded'); x.timeout = 15000;
     x.onloadend = function () {
       busy = false; var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
-      if (r && r.ok) { pick = null; md._srv = srv; say(TX.ok, true); load(); }
+      if (r && r.ok) { pick = null; md._srv = srv; say(TX.ok, true); load(); loadH(); }
       else say((r && TX.e[r.e]) || TX.e.err);
-      if (r && r.e === 'step') load();
+      if (r && r.e === 'step') { load(); loadH(); }
     };
     x.send('action=bid&auc=' + a.id + '&step=' + pick + '&base=' + (a.n ? a.sum : a.min) + '&srv=' + encodeURIComponent(srv) + '&csrf=' + encodeURIComponent(D.me.csrf || ''));
   }
+  function pgOpen() { return !!(pg && pg.parentNode); }
 
   function load() {
     if (document.hidden) return;
     var x = new XMLHttpRequest(); x.open('GET', API + '?state=1', true); x.timeout = 8000;
-    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { var was = cur && byId(cur) && byId(cur).st; D = d; got = Date.now() / 1000; paintRb(); if (cur && md && !md.hidden && !busy) { var f = document.activeElement; if (!(f && f.closest && f.closest('.bt-auc-md') && f.tagName === 'INPUT' && f.type === 'text') || (byId(cur) && byId(cur).st !== was)) build(); } } } catch (e) {} };
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) {
+      var o = cur && byId(cur), was = o && (o.st + o.n + (o.wait || 0)); D = d; got = Date.now() / 1000; paintRb();
+      if (pgOpen()) {
+        if (!cur || !byId(cur)) { var a0 = active()[0]; cur = a0 ? a0.id : 0; }
+        var n = byId(cur), now = n && (n.st + n.n + (n.wait || 0)); tabs();
+        if (!busy) { var f = document.activeElement; if (!(f && f.closest && f.closest('.bt-aucp') && f.tagName === 'INPUT' && f.type === 'text') || now !== was) build(); }
+        if (now !== was) loadH();
+      } } } catch (e) {} };
     x.send();
   }
   function tick() {
     if (!D) return; paintRb();
-    if (cur && md && !md.hidden) {
+    if (pgOpen() && md) {
       var a = byId(cur), c = md.querySelector('.bt-auc-clock'), bar = md.querySelector('.bt-auc-body .bt-auc-bar i');
       if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a); c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); if (l <= 0) load(); }
     }
   }
+  function route() { if (onPage()) enterPage(); else if (pgOpen()) leavePage(); }
   function init() {
     load();
     setInterval(function () { load(); }, 20000);
-    setInterval(function () { if (cur && md && !md.hidden) load(); }, 4000);
+    setInterval(function () { if (pgOpen()) load(); }, 4000);
+    setInterval(function () { if (pgOpen()) loadH(); }, 10000);
     setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
-    if (location.hash === '#auksion') { var w = setInterval(function () { var a = active()[0]; if (a) { clearInterval(w); openMd(a.id); } }, 500); setTimeout(function () { clearInterval(w); }, 8000); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { load(); loadH(); } });
+    window.addEventListener('hashchange', route);
+    route();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
