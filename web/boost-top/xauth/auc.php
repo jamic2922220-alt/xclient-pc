@@ -11,7 +11,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
 const AUC_MIN   = 250;                       /* eng kam narx */
-const AUC_DUR   = 900;                       /* 15 daqiqa */
+const AUC_DUR   = 900;                       /* birinchi taklifdan keyin 15 daqiqa (taklif bo'lmasa auksion tugamaydi) */
 const AUC_EXT   = 120;                       /* har taklif +2 daqiqa */
 const AUC_STEPS = [50, 100, 150, 200, 250];
 const AUC_DAYS  = 1;
@@ -87,11 +87,11 @@ function auc_notify(string $text) {
 /* Vaqti tugagan auksionlarni yopadi (har so'rovda chaqiriladi - cron kerak emas) */
 function auc_finalize() {
     $db = xa_db(); $now = time();
-    $ids = $db->query('SELECT id FROM bt_auc WHERE status = 0 AND end_at <= ' . $now)->fetchAll(PDO::FETCH_COLUMN);
+    $ids = $db->query('SELECT id FROM bt_auc WHERE status = 0 AND nbids > 0 AND end_at <= ' . $now)->fetchAll(PDO::FETCH_COLUMN);
     foreach ($ids as $id) {
         $db->beginTransaction();
         $s = $db->prepare('SELECT * FROM bt_auc WHERE id = ? FOR UPDATE'); $s->execute([$id]); $a = $s->fetch();
-        if (!$a || (int)$a['status'] !== 0 || (int)$a['end_at'] > time()) { $db->rollBack(); continue; }
+        if (!$a || (int)$a['status'] !== 0 || (int)$a['nbids'] === 0 || (int)$a['end_at'] > time()) { $db->rollBack(); continue; }
         $db->prepare('UPDATE bt_auc SET status = 1 WHERE id = ?')->execute([$id]);
         $db->commit();
         if ((int)$a['lead_uid']) {
@@ -128,14 +128,17 @@ function auc_state() {
     $me = auc_user(xa_current_user());
     $adm = auc_is_admin($me);
     $now = time();
-    $rows = xa_db()->query('SELECT * FROM bt_auc WHERE (status = 0 AND start_at <= ' . ($now + 3600) . ') OR (status = 1 AND end_at > ' . ($now - 600) . ') ORDER BY end_at')->fetchAll();
+    $rows = xa_db()->query('SELECT * FROM bt_auc WHERE (status = 0 AND start_at <= ' . ($now + 7200) . ')   /* boshlanishiga 2 soat qolganda lenta chiqadi */ OR (status = 1 AND end_at > ' . ($now - 600) . ') ORDER BY end_at')->fetchAll();
     $list = [];
     foreach ($rows as $a) {
         if ($a['test'] && !$adm) continue;
         $list[] = [
             'id' => (int)$a['id'], 'pos' => (int)$a['pos'], 'test' => (int)$a['test'],
             'st' => (int)$a['status'] === 1 ? 'done' : ((int)$a['start_at'] > $now ? 'soon' : 'live'),
-            'start_in' => max(0, (int)$a['start_at'] - $now), 'left' => max(0, (int)$a['end_at'] - $now),
+            'wait' => ((int)$a['status'] === 0 && (int)$a['nbids'] === 0) ? 1 : 0,                     /* birinchi taklif kutilmoqda - taymer yurmaydi */
+            'dur' => (int)$a['nbids'] === 0 ? max(60, (int)$a['end_at'] - (int)$a['start_at']) : AUC_DUR,
+            'start_in' => max(0, (int)$a['start_at'] - $now),
+            'left' => (int)$a['nbids'] === 0 ? max(60, (int)$a['end_at'] - (int)$a['start_at']) : max(0, (int)$a['end_at'] - $now),
             'sum' => (float)$a['lead_sum'], 'min' => (float)$a['min_sum'], 'n' => (int)$a['nbids'],
             'leader' => $a['lead_name'], 'lsrv' => $a['lead_srv'], 'me' => $me && (int)$a['lead_uid'] === (int)$me['id'] ? 1 : 0,
         ];
@@ -167,7 +170,7 @@ function auc_bid() {
     try {
         $db->beginTransaction();
         $s = $db->prepare('SELECT * FROM bt_auc WHERE id = ? FOR UPDATE'); $s->execute([$aid]); $a = $s->fetch();
-        if (!$a || (int)$a['status'] !== 0 || (int)$a['start_at'] > $now || (int)$a['end_at'] <= $now) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
+        if (!$a || (int)$a['status'] !== 0 || (int)$a['start_at'] > $now || ((int)$a['nbids'] > 0 && (int)$a['end_at'] <= $now)) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
         $me = auc_user($uid);
         if ($a['test'] && !auc_is_admin($me)) { $db->rollBack(); auc_out(['ok' => 0, 'e' => 'closed']); }
         $lead = (int)$a['lead_uid'];
@@ -191,8 +194,10 @@ function auc_bid() {
         }
         $db->prepare('INSERT INTO bt_auc_bid (auc_id, uid, srv, srv_name, sum, charged, t, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
            ->execute([$aid, $uid, $srv, $name, $total, $need, $now, xa_ip()]);
-        $db->prepare('UPDATE bt_auc SET lead_uid = ?, lead_srv = ?, lead_name = ?, lead_sum = ?, nbids = nbids + 1, end_at = end_at + ? WHERE id = ?')
-           ->execute([$uid, $srv, $name, $total, AUC_EXT, $aid]);
+        /* birinchi taklif: taymer endi boshlanadi (admin bergan davomiylik, odatda 15 daqiqa); keyingilari +2 daqiqa */
+        $newEnd = (int)$a['nbids'] === 0 ? $now + max(60, (int)$a['end_at'] - (int)$a['start_at']) : (int)$a['end_at'] + AUC_EXT;
+        $db->prepare('UPDATE bt_auc SET lead_uid = ?, lead_srv = ?, lead_name = ?, lead_sum = ?, nbids = nbids + 1, end_at = ? WHERE id = ?')
+           ->execute([$uid, $srv, $name, $total, $newEnd, $aid]);
         $db->commit();
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();

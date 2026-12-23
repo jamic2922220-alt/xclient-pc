@@ -1454,36 +1454,40 @@
   new MutationObserver(function () { setTimeout(fix, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
-/* ===== TOP auksioni: tepadagi qizil lenta (A) + taklif oynasi. Ma'lumot: /xauth/auc.php ===== */
+/* ===== TOP auksioni: tepadagi lenta + taklif oynasi. Ma'lumot: /xauth/auc.php ===== */
 (function () {
   'use strict';
   var L = 'ru'; try { L = localStorage.getItem('boost_lang') || 'ru'; } catch (e) {}
   var TX = {
-    uz: { live: 'JONLI AUKSION', soon: 'AUKSION', msg: 'TOP-{p} auksioni — serveringizni 1 kunga TOP\'ga chiqaring!', msgS: 'TOP-{p} auksioni {t} dan keyin boshlanadi', now: 'Hozir', go: 'Qatnashish', more: '+{n} ta',
-          cur: 'Hozirgi narx', left: 'Tugashiga', starts: 'Boshlanishiga', lead: 'Yetakchi', you: 'siz', none: 'Hali taklif yo\'q', first: 'Birinchi taklif', step: 'Narxni oshirish', srv: 'Server manzili (IP:port)', pay: 'Balansdan yechiladi: {s} ₽', bid: 'Taklif berish', agree: 'Qoidalarga roziman', bal: 'Balansingiz', topup: 'Balansni to\'ldirish', login: 'Qatnashish uchun saytga kiring', loginB: 'Kirish',
-          pick: 'Narxni tanlang', ag: 'Qoidalarga rozilikni belgilang', ok: 'Taklif qabul qilindi! Siz yetakchisiz.', done: 'Auksion tugadi', win: 'G\'olib', nowin: 'Taklif bo\'lmadi', close: 'Yopish',
-          rules: '15 daqiqa davom etadi, har bir taklif +2 daqiqa qo\'shadi. Eng katta narx bergan server TOP joyni 1 kunga oladi. Taklif summasi balansdan yechiladi; taklifingizni boshqa odam oshirsa, pul to\'liq qaytadi.',
-          e: { auth: 'Avval saytga kiring', csrf: 'Sahifani yangilang', srv: 'Server manzilini IP:port ko\'rinishida yozing', srv404: 'Bu server boost-top\'da topilmadi', closed: 'Auksion yopilgan', step: 'Narx eskirdi, qayta tanlang', srvbusy: 'Bu server boshqa auksionda yetakchi', money: 'Balans yetarli emas', err: 'Xatolik, qayta urinib ko\'ring' } },
-    ru: { live: 'ЖИВОЙ АУКЦИОН', soon: 'АУКЦИОН', msg: 'Аукцион на ТОП-{p} — выведите сервер в ТОП на 1 день!', msgS: 'Аукцион на ТОП-{p} начнётся через {t}', now: 'Сейчас', go: 'Участвовать', more: '+{n}',
-          cur: 'Текущая ставка', left: 'До конца', starts: 'До начала', lead: 'Лидер', you: 'вы', none: 'Ставок пока нет', first: 'Первая ставка', step: 'Поднять ставку', srv: 'Адрес сервера (IP:порт)', pay: 'С баланса будет списано: {s} ₽', bid: 'Сделать ставку', agree: 'Согласен с правилами', bal: 'Ваш баланс', topup: 'Пополнить баланс', login: 'Войдите, чтобы участвовать', loginB: 'Войти',
-          pick: 'Выберите сумму', ag: 'Отметьте согласие с правилами', ok: 'Ставка принята! Вы лидер.', done: 'Аукцион завершён', win: 'Победитель', nowin: 'Ставок не было', close: 'Закрыть',
-          rules: 'Длится 15 минут, каждая ставка добавляет +2 минуты. ТОП-место на 1 день получает сервер с самой высокой ставкой. Сумма ставки списывается с баланса; если вашу ставку перебьют — деньги вернутся полностью.',
-          e: { auth: 'Сначала войдите на сайт', csrf: 'Обновите страницу', srv: 'Укажите адрес сервера в виде IP:порт', srv404: 'Сервер не найден на boost-top', closed: 'Аукцион закрыт', step: 'Ставка устарела, выберите заново', srvbusy: 'Этот сервер лидирует в другом аукционе', money: 'Недостаточно средств на балансе', err: 'Ошибка, попробуйте ещё раз' } },
-    en: { live: 'LIVE AUCTION', soon: 'AUCTION', msg: 'TOP-{p} auction — put your server in the TOP for 1 day!', msgS: 'TOP-{p} auction starts in {t}', now: 'Now', go: 'Join', more: '+{n}',
-          cur: 'Current bid', left: 'Ends in', starts: 'Starts in', lead: 'Leader', you: 'you', none: 'No bids yet', first: 'First bid', step: 'Raise bid', srv: 'Server address (IP:port)', pay: 'Will be charged: {s} ₽', bid: 'Place bid', agree: 'I accept the rules', bal: 'Your balance', topup: 'Top up', login: 'Log in to take part', loginB: 'Log in',
-          pick: 'Choose an amount', ag: 'Accept the rules', ok: 'Bid accepted! You are leading.', done: 'Auction ended', win: 'Winner', nowin: 'No bids', close: 'Close',
-          rules: 'Lasts 15 minutes, every bid adds +2 minutes. The highest bid gets the TOP place for 1 day. The bid is charged from your balance; if you are outbid, the money returns in full.',
+    uz: { live: 'JONLI AUKSION', soon: 'AUKSION', ttl: 'TOP-{p} joy uchun auksion', sub: 'Serveringizni 1 kunga TOP\'ga chiqaring!', subS: 'Tez orada boshlanadi — tayyorlaning!', subW: 'Birinchi taklif 15 daqiqalik taymerni ishga tushiradi!', leftL: 'qoldi', soonL: 'boshlanishiga', waitL: 'taklifdan keyin', waitT: 'Taymer birinchi taklifdan keyin boshlanadi', now: 'Hozirgi narx', go: 'Qatnashish', more: '+{n} auksion',
+          cur: 'Hozirgi narx', left: 'Tugashiga', starts: 'Boshlanishiga', lead: 'Yetakchi', you: 'siz', none: 'Hali taklif yo\'q — birinchi bo\'ling!', first: 'Birinchi taklif', step: 'Narxni oshirish', srv: 'Server manzili (IP:port)', pay: 'Balansdan yechiladi: {s} ₽', bid: 'Taklif berish', agree: 'Qoidalarga roziman', bal: 'Balansingiz', topup: 'To\'ldirish', login: 'Qatnashish uchun saytga kiring', loginB: 'Kirish',
+          pick: 'Narxni tanlang', ag: 'Qoidalarga rozilikni belgilang', ok: 'Taklif qabul qilindi! Siz yetakchisiz.', done: 'Auksion tugadi', win: 'G\'olib', nowin: 'Taklif bo\'lmadi', close: 'Yopish', soonT: 'Auksion boshlanishini kuting — taklif berish shu yerda ochiladi.',
+          r: ['⏱ Birinchi taklifdan keyin 15 daqiqa', '➕ Har taklif +2 daqiqa', '♾ Taklif bo\'lmasa auksion kutib turadi', '🏆 G\'olib 1 kun TOP\'da', '↩️ Yutqazsangiz pul qaytadi'],
+          e: { auth: 'Avval saytga kiring', csrf: 'Sahifani yangilang', srv: 'Server manzilini IP:port ko\'rinishida yozing', srv404: 'Bu server boost-top\'da topilmadi', closed: 'Auksion yopilgan', step: 'Narx o\'zgardi, qayta tanlang', srvbusy: 'Bu server boshqa auksionda yetakchi', money: 'Balans yetarli emas', err: 'Xatolik, qayta urinib ko\'ring' } },
+    ru: { live: 'ЖИВОЙ АУКЦИОН', soon: 'АУКЦИОН', ttl: 'Аукцион на ТОП-{p}', sub: 'Выведите свой сервер в ТОП на 1 день!', subS: 'Скоро старт — приготовьтесь!', subW: 'Первая ставка запускает 15-минутный таймер!', leftL: 'осталось', soonL: 'до начала', waitL: 'после ставки', waitT: 'Таймер стартует после первой ставки', now: 'Текущая ставка', go: 'Участвовать', more: '+{n} аукц.',
+          cur: 'Текущая ставка', left: 'До конца', starts: 'До начала', lead: 'Лидер', you: 'вы', none: 'Ставок пока нет — будьте первым!', first: 'Первая ставка', step: 'Поднять ставку', srv: 'Адрес сервера (IP:порт)', pay: 'С баланса будет списано: {s} ₽', bid: 'Сделать ставку', agree: 'Согласен с правилами', bal: 'Ваш баланс', topup: 'Пополнить', login: 'Войдите, чтобы участвовать', loginB: 'Войти',
+          pick: 'Выберите сумму', ag: 'Отметьте согласие с правилами', ok: 'Ставка принята! Вы лидер.', done: 'Аукцион завершён', win: 'Победитель', nowin: 'Ставок не было', close: 'Закрыть', soonT: 'Дождитесь начала аукциона — ставки откроются здесь.',
+          r: ['⏱ 15 минут после первой ставки', '➕ Каждая ставка +2 минуты', '♾ Без ставок аукцион ждёт', '🏆 Победитель 1 день в ТОП', '↩️ Перебили — деньги вернутся'],
+          e: { auth: 'Сначала войдите на сайт', csrf: 'Обновите страницу', srv: 'Укажите адрес сервера в виде IP:порт', srv404: 'Сервер не найден на boost-top', closed: 'Аукцион закрыт', step: 'Ставка изменилась, выберите заново', srvbusy: 'Этот сервер лидирует в другом аукционе', money: 'Недостаточно средств на балансе', err: 'Ошибка, попробуйте ещё раз' } },
+    en: { live: 'LIVE AUCTION', soon: 'AUCTION', ttl: 'TOP-{p} place auction', sub: 'Put your server in the TOP for 1 day!', subS: 'Starting soon — get ready!', subW: 'The first bid starts the 15-minute timer!', leftL: 'left', soonL: 'to start', waitL: 'after bid', waitT: 'The timer starts after the first bid', now: 'Current bid', go: 'Join', more: '+{n} more',
+          cur: 'Current bid', left: 'Ends in', starts: 'Starts in', lead: 'Leader', you: 'you', none: 'No bids yet — be the first!', first: 'First bid', step: 'Raise bid', srv: 'Server address (IP:port)', pay: 'Will be charged: {s} ₽', bid: 'Place bid', agree: 'I accept the rules', bal: 'Your balance', topup: 'Top up', login: 'Log in to take part', loginB: 'Log in',
+          pick: 'Choose an amount', ag: 'Accept the rules', ok: 'Bid accepted! You are leading.', done: 'Auction ended', win: 'Winner', nowin: 'No bids', close: 'Close', soonT: 'Wait for the auction to start — bidding opens here.',
+          r: ['⏱ 15 minutes after the first bid', '➕ Every bid +2 minutes', '♾ No bids — the auction waits', '🏆 Winner gets 1 day in TOP', '↩️ Outbid — money returns'],
           e: { auth: 'Log in first', csrf: 'Reload the page', srv: 'Enter the server address as IP:port', srv404: 'Server not found on boost-top', closed: 'Auction closed', step: 'Price changed, choose again', srvbusy: 'This server leads another auction', money: 'Not enough balance', err: 'Error, try again' } }
   }[L] || null;
   if (!TX) return;
   var API = '/xauth/auc.php';
+  var GAVEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.3 2.3a1 1 0 0 1 1.4 0l4.9 4.9a1 1 0 0 1 0 1.4l-1.4 1.4a1 1 0 0 1-1.3.1l-.1.1-2.8 2.8 6.4 6.4a1.5 1.5 0 0 1-2.1 2.1l-6.4-6.4-2.8 2.8.1.1a1 1 0 0 1-.1 1.3l-1.4 1.4a1 1 0 0 1-1.4 0l-4.9-4.9a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 0 1 1.3-.1l.1-.1 7-7-.1-.1a1 1 0 0 1 .1-1.3zM3 21h8v2H3z"/></svg>';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function fmt(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + two(m) + ':' + two(x); }
+  function box(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? '<i>' + h + '</i><em>:</em>' : '') + '<i>' + two(m) + '</i><em>:</em><i>' + two(x) + '</i>'; }
   function money(n) { n = +n || 0; return (n % 1 ? n.toFixed(2) : String(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
   var D = null, got = 0, rb = null, md = null, cur = 0, pick = null, busy = false, note = '', noteOk = false;
-  function el(a) { var l = (a.st === 'soon' ? a.start_in : a.left) - (Date.now() / 1000 - got); return Math.max(0, l); }
-  function active() { return D ? D.list.filter(function (a) { return a.st !== 'done' && el(a) > 0; }) : []; }
+  function el(a) { if (a.wait && a.st === 'live') return a.dur || 900; var l = (a.st === 'soon' ? a.start_in : a.left) - (Date.now() / 1000 - got); return Math.max(0, l); }
+  function pct(a) { var l = el(a); return a.st === 'live' && !a.wait ? Math.max(0, Math.min(100, l / Math.max(a.dur || 900, l) * 100)) : 100; }
+  function active() { return D ? D.list.filter(function (a) { return a.st !== 'done' && (a.wait && a.st === 'live' || el(a) > 0); }) : []; }
   function byId(id) { return D && D.list.filter(function (a) { return a.id === id; })[0]; }
 
   /* --- lenta --- */
@@ -1495,14 +1499,18 @@
       rb.addEventListener('click', function (e) { e.preventDefault(); openMd(+rb.getAttribute('data-id')); });
       document.body.insertBefore(rb, document.body.firstChild); document.documentElement.classList.add('bt-auc-on');
     }
-    var live = a.st === 'live', l = el(a);
+    var live = a.st === 'live', l = el(a), wt = live && a.wait;
     rb.setAttribute('data-id', a.id);
-    rb.innerHTML = '<span class="bt-auc-live">' + (live ? '● ' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
-      '<span class="bt-auc-t">🔥 ' + esc(live ? TX.msg.replace('{p}', a.pos) : TX.msgS.replace('{p}', a.pos).replace('{t}', fmt(l))) + '</span>' +
-      (live ? '<span class="bt-auc-tm">⏱ ' + fmt(l) + '</span><span class="bt-auc-p">' + esc(TX.now) + ': <b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' : '') +
+    rb.classList.toggle('soon', !live); rb.classList.toggle('hot', live && !wt && l < 120);
+    rb.innerHTML = '<span class="bt-auc-in">' +
+      '<span class="bt-auc-ic">' + GAVEL + '</span>' +
+      '<span class="bt-auc-tx"><span class="bt-auc-live">' + (live ? '<b class="bt-auc-dot"></b>' : '') + esc(live ? TX.live : TX.soon) + (a.test ? ' · TEST' : '') + '</span>' +
+        '<b class="bt-auc-ttl">' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : TX.subS) + '</small></span>' +
+      '<span class="bt-auc-tmw' + (wt ? ' wt' : '') + '"><span class="bt-auc-tm">' + box(l) + '</span><small>' + esc(wt ? TX.waitL : live ? TX.leftL : TX.soonL) + '</small></span>' +
+      '<span class="bt-auc-pr"><small>' + esc(TX.now) + '</small><b>' + money(a.n ? a.sum : a.min) + ' ₽</b></span>' +
       (ls.length > 1 ? '<em class="bt-auc-more">' + esc(TX.more.replace('{n}', ls.length - 1)) + '</em>' : '') +
-      '<span class="bt-auc-go">⚡ ' + esc(TX.go) + '</span>';
-    rb.classList.toggle('hot', live && l < 120);
+      '<span class="bt-auc-go"><span>⚡ ' + esc(TX.go) + '</span></span></span>' +
+      (live && !wt ? '<span class="bt-auc-bar"><i style="width:' + pct(a).toFixed(2) + '%"></i></span>' : '');
   }
 
   /* --- taklif oynasi --- */
@@ -1514,17 +1522,24 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && md && !md.hidden) closeMd(); });
       document.body.appendChild(md);
     }
-    md.hidden = false; document.documentElement.classList.add('bt-auc-mdo'); build(); load();
+    md.hidden = false; md.classList.add('anim'); setTimeout(function () { if (md) md.classList.remove('anim'); }, 400); document.documentElement.classList.add('bt-auc-mdo'); build(); load();
   }
   function closeMd() { if (md) { md.hidden = true; document.documentElement.classList.remove('bt-auc-mdo'); } cur = 0; }
   function build() {
     var a = byId(cur); if (!a || !md) return;
-    var me = D.me || {}, live = a.st === 'live', done = a.st === 'done' || (live && el(a) <= 0);
+    var me = D.me || {}, live = a.st === 'live', wt = live && a.wait, done = a.st === 'done' || (live && !wt && el(a) <= 0);
     var base = a.n ? a.sum : a.min, opts = (a.n ? [] : [0]).concat(D.steps);
-    var h = '<div class="bt-auc"><button type="button" class="bt-auc-x" aria-label="' + esc(TX.close) + '">✕</button>' +
-      '<div class="bt-auc-hd"><span class="bt-auc-live">' + (live && !done ? '● ' + esc(TX.live) : esc(done ? TX.done : TX.soon)) + (a.test ? ' · TEST' : '') + '</span><b>TOP-' + a.pos + '</b></div>' +
-      '<div class="bt-auc-kp"><div><small>' + esc(TX.cur) + '</small><b>' + money(base) + ' ₽</b></div><div><small>' + esc(a.st === 'soon' ? TX.starts : TX.left) + '</small><b class="bt-auc-clock">' + (done ? '—' : fmt(el(a))) + '</b></div></div>' +
-      '<div class="bt-auc-ld">' + (a.n ? (done ? '🏆 ' + esc(TX.win) : '👑 ' + esc(TX.lead)) + ': <b>' + esc(a.leader) + '</b>' + (a.me ? ' (' + esc(TX.you) + ')' : '') : esc(done ? TX.nowin : TX.none)) + '</div>';
+    var h = '<div class="bt-auc' + (done ? ' done' : live ? ' live' : ' soon') + '">' +
+      '<div class="bt-auc-hero"><button type="button" class="bt-auc-x" aria-label="' + esc(TX.close) + '">✕</button>' +
+        '<span class="bt-auc-live">' + (live && !done ? '<b class="bt-auc-dot"></b>' + esc(TX.live) : esc(done ? TX.done : TX.soon)) + (a.test ? ' · TEST' : '') + '</span>' +
+        '<div class="bt-auc-hrow"><span class="bt-auc-pos"><small>TOP</small><b>' + a.pos + '</b></span>' +
+        '<span class="bt-auc-ht"><b>' + esc(TX.ttl.replace('{p}', a.pos)) + '</b><small>' + esc(wt ? TX.subW : live ? TX.sub : done ? '' : TX.subS) + '</small></span></div></div>' +
+      '<div class="bt-auc-body">' +
+      '<div class="bt-auc-kp"><div class="bt-auc-k1"><small>' + esc(TX.cur) + '</small><b>' + money(base) + ' <u>₽</u></b></div>' +
+        '<div class="bt-auc-k2' + (wt ? ' wt' : '') + '"><small>' + esc(wt ? TX.waitT : a.st === 'soon' ? TX.starts : TX.left) + '</small><b class="bt-auc-clock">' + (done ? '—' : box(el(a))) + '</b></div></div>' +
+      (live && !done && !wt ? '<span class="bt-auc-bar"><i style="width:' + pct(a).toFixed(2) + '%"></i></span>' : '') +
+      '<div class="bt-auc-ld' + (a.n ? ' has' : '') + '">' + (a.n ? '<span class="bt-auc-crown">' + (done ? '🏆' : '👑') + '</span><span><small>' + esc(done ? TX.win : TX.lead) + (a.me ? ' · ' + esc(TX.you) : '') + '</small><b>' + esc(a.leader) + '</b></span>' : '<span>' + esc(done ? TX.nowin : TX.none) + '</span>') + '</div>';
+    if (a.st === 'soon') h += '<div class="bt-auc-wait">' + esc(TX.soonT) + '</div>';
     if (live && !done) {
       if (!me.logged) h += '<div class="bt-auc-k">' + esc(TX.login) + '</div><a class="bt-auc-bid" href="/account/auth/">' + esc(TX.loginB) + '</a>';
       else {
@@ -1532,12 +1547,12 @@
             return '<button type="button" data-s="' + s + '"' + (pick === s ? ' class="on"' : '') + '>' + (s ? '+' + s : money(base) + ' ₽') + '</button>'; }).join('') + '</div>' +
           '<label class="bt-auc-srv"><span>' + esc(TX.srv) + '</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="1.2.3.4:27015" value="' + esc(md._srv != null ? md._srv : (me.srv || '')) + '"></label>' +
           '<div class="bt-auc-pay' + (noteOk ? ' ok' : '') + '">' + esc(note || (pick != null ? TX.pay.replace('{s}', money(a.me ? pick : base + pick)) : '')) + '</div>' +
-          '<div class="bt-auc-bal">' + esc(TX.bal) + ': <b>' + money(me.balance) + ' ₽</b> · <a href="/cabinet/balance/">' + esc(TX.topup) + '</a></div>' +
-          '<label class="bt-auc-ag"><input type="checkbox"' + (md._ag ? ' checked' : '') + '> ' + esc(TX.agree) + '</label>' +
-          '<button type="button" class="bt-auc-bid"' + (busy ? ' disabled' : '') + '>⚡ ' + esc(TX.bid) + '</button>';
+          '<div class="bt-auc-row"><label class="bt-auc-ag"><input type="checkbox"' + (md._ag ? ' checked' : '') + '> ' + esc(TX.agree) + '</label>' +
+          '<span class="bt-auc-bal">' + esc(TX.bal) + ': <b>' + money(me.balance) + ' ₽</b> <a href="/cabinet/balance/">' + esc(TX.topup) + '</a></span></div>' +
+          '<button type="button" class="bt-auc-bid"' + (busy ? ' disabled' : '') + '><span>⚡ ' + esc(TX.bid) + '</span></button>';
       }
     }
-    h += '<p class="bt-auc-rules">' + esc(TX.rules) + '</p></div>';
+    h += '<div class="bt-auc-rules">' + TX.r.map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('') + '</div></div></div>';
     md.innerHTML = h;
     var inp = md.querySelector('.bt-auc-srv input'), ag = md.querySelector('.bt-auc-ag input');
     if (inp) inp.addEventListener('input', function () { md._srv = inp.value; });
@@ -1566,12 +1581,15 @@
   function load() {
     if (document.hidden) return;
     var x = new XMLHttpRequest(); x.open('GET', API + '?state=1', true); x.timeout = 8000;
-    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { D = d; got = Date.now() / 1000; paintRb(); if (cur && md && !md.hidden && !busy) { var f = document.activeElement; if (!(f && f.closest && f.closest('.bt-auc-md') && f.tagName === 'INPUT' && f.type === 'text')) build(); } } } catch (e) {} };
+    x.onload = function () { try { var d = JSON.parse(x.responseText); if (d && d.ok) { var was = cur && byId(cur) && byId(cur).st; D = d; got = Date.now() / 1000; paintRb(); if (cur && md && !md.hidden && !busy) { var f = document.activeElement; if (!(f && f.closest && f.closest('.bt-auc-md') && f.tagName === 'INPUT' && f.type === 'text') || (byId(cur) && byId(cur).st !== was)) build(); } } } catch (e) {} };
     x.send();
   }
   function tick() {
     if (!D) return; paintRb();
-    if (cur && md && !md.hidden) { var a = byId(cur), c = md.querySelector('.bt-auc-clock'); if (a && c && a.st !== 'done') { var l = el(a); c.textContent = fmt(l); md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); if (l <= 0) load(); } }
+    if (cur && md && !md.hidden) {
+      var a = byId(cur), c = md.querySelector('.bt-auc-clock'), bar = md.querySelector('.bt-auc-body .bt-auc-bar i');
+      if (a && c && a.st !== 'done' && !(a.st === 'live' && a.wait)) { var l = el(a); c.innerHTML = box(l); if (bar) bar.style.width = pct(a).toFixed(2) + '%'; md.firstChild.classList.toggle('hot', a.st === 'live' && l < 120); if (l <= 0) load(); }
+    }
   }
   function init() {
     load();
