@@ -860,6 +860,14 @@ if ($a === 'hello') {
     $st[$ds][$GLOBALS['xc_sig'] ? 'ok' : 'no']++;
     if (count($st) > 40) $st = array_slice($st, -40, null, true);
     wr('apisig_stat', $st);
+    /* VAQTINCHA diagnostika: oxirgi 20 ta hello - versiya, ts/sig yuborilganmi, imzo to'g'rimi.
+     * Tashxis tugagach olib tashlanadi. */
+    $dbg = rd('apisig_dbg', array());
+    $dbg[] = array('t' => date('H:i:s'), 'v' => substr((string)p('v'), 0, 12),
+                   'ts' => p('ts') !== '' ? 1 : 0, 'sig' => p('sig') !== '' ? 1 : 0,
+                   'ok' => $GLOBALS['xc_sig'] ? 1 : 0);
+    if (count($dbg) > 20) $dbg = array_slice($dbg, -20);
+    wr('apisig_dbg', $dbg);
 }
 /* ---- menyu saytini kuzatish: o'yin brauzeri menyuni http://mmb.boost-top.com/xc.html dan ochadi.
  * Bu manzil yo'naltirilsa (masalan, boost-top.com yangilanganda qo'shilgan "https ga" qoidasi) yoki ochilmasa - menyu hammada qora bo'lib qoladi.
