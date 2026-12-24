@@ -70,8 +70,6 @@ jobs:
           >> own\xc_ver.h echo #define XC_VERSTR "%XC_VERSION%"
           rem HMAC imzo siri (GitHub Secret). Bo'sh bo'lsa - "" yoziladi, launcher imzolamaydi.
           >> own\xc_ver.h echo #define XC_SIG_SECRET "%XC_SIG_SECRET%"
-          rem diagnostika: sir qiymati GitHub tomonidan *** bilan maskalanadi; bo'sh bo'lsa "" ko'rinadi
-          type own\xc_ver.h
           pushd own && rc /nologo /fo xclient.res xclient.rc && popd
           cl /nologo /O2 /MT /utf-8 /DUNICODE /D_UNICODE own\xclient_launcher.c own\xclient.res /Fe:dist\XCLauncher.exe /link /SUBSYSTEM:WINDOWS /MANIFEST:NO wininet.lib comctl32.lib ole32.lib uuid.lib shell32.lib advapi32.lib user32.lib gdi32.lib gdiplus.lib
           if defined SIGN_PFX_B64 (
