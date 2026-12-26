@@ -602,10 +602,17 @@ if ($P === 'dash') {
 /* ===== MONITORING STATISTIKA (boost-top.com noyob o'yinchilar - xauth/stats.php) ===== */
 if ($P === 'msstat') {
     $api = 'https://boost-top.com/xauth/stats.php';
+    $metric = g('t', 'unique'); if (!in_array($metric, array('unique', 'connects', 'installs'), true)) $metric = 'unique';
+    $r = (int)g('r', 30); if (!in_array($r, array(7, 30, 90), true)) $r = 30;
+    $ML = array('unique' => array('Noyob o\'yinchilar', 'noyob o\'yinchilar'), 'connects' => array('Ulanishlar', 'ulanishlar'), 'installs' => array('O\'rnatishlar', 'o\'rnatishlar'));
+    $mlabel = $ML[$metric][0]; $mlow = $ML[$metric][1];
     $ctx = stream_context_create(array('http' => array('method' => 'GET', 'timeout' => 8, 'ignore_errors' => true)));
-    $raw = @file_get_contents($api, false, $ctx);
+    $raw = @file_get_contents($api . '?type=' . $metric, false, $ctx);
     $d = json_decode((string)$raw, true);
-    echo '<h1>Monitoring statistika <span class="mut" style="font-size:14px;font-weight:400">boost-top.com · noyob o\'yinchilar</span></h1>';
+    echo '<h1>Monitoring statistika <span class="mut" style="font-size:14px;font-weight:400">boost-top.com · ' . h($mlow) . '</span></h1>';
+    $mt = '<div style="margin:0 0 14px"><span class="seg">';
+    foreach ($ML as $mk => $mv) $mt .= '<a href="?p=msstat&t=' . $mk . '&r=' . $r . '" class="' . ($mk === $metric ? 'on' : '') . '">' . $mv[0] . '</a>';
+    echo $mt . '</span></div>';
     if (!is_array($d) || empty($d['ok'])) {
         echo '<div class="panel mut">Statistikani olib bo\'lmadi. Keyinroq urinib ko\'ring.<br><span class="small mono">' . h($api) . '</span></div>';
     } else {
@@ -634,6 +641,8 @@ if ($P === 'msstat') {
         $nf = count($vals);
         $yest    = $nf >= 2 ? $vals[$nf - 2] : 0;
         $prevDay = $nf >= 3 ? $vals[$nf - 3] : 0;
+        $last7   = array_sum(array_slice($vals, -7));
+        $prev7   = $nf >= 14 ? array_sum(array_slice($vals, -14, 7)) : 0;
         $last30  = array_sum(array_slice($vals, -30));
         $prev30  = $nf >= 60 ? array_sum(array_slice($vals, -60, 30)) : 0;
         $trend = function ($cur, $prev) {
@@ -645,14 +654,13 @@ if ($P === 'msstat') {
         };
 
         echo '<div class="cards mscards">'
-            . '<div class="card xc"><span class="ct">Bugun<span class="mslive" title="jonli"></span></span><b>' . (int)$d['today'] . '</b><span class="mut">noyob o\'yinchilar (hali davom etmoqda)</span></div>'
+            . '<div class="card xc"><span class="ct">Bugun<span class="mslive" title="jonli"></span></span><b>' . (int)$d['today'] . '</b><span class="mut">' . h($mlow) . ' (hali davom etmoqda)</span></div>'
             . '<div class="card nc"><span class="ct">Kecha</span><b>' . (int)$d['yesterday'] . '</b>' . $trend($yest, $prevDay) . '</div>'
             . '<div class="card"><span class="ct">So\'nggi 30 kun</span><b>' . (int)$d['d30'] . '</b>' . $trend($last30, $prev30) . '</div>'
             . '<div class="card ph rec"><span class="ct">Rekord</span><b>' . (int)$rec['value'] . '</b>' . ($ds ? '<span class="mut">' . h($ds) . '</span>' : '') . '</div>'
             . '</div>';
 
-        /* grafik: 7 / 30 / 90 kun */
-        $r = (int)g('r', 30); if (!in_array($r, array(7, 30, 90), true)) $r = 30;
+        /* grafik: 7 / 30 / 90 kun (r yuqorida aniqlangan) */
         $ser = array_slice($full, -$r);
         if ($ser) {
             $mx = 1; foreach ($ser as $s) $mx = max($mx, (int)$s['total']);
@@ -668,13 +676,27 @@ if ($P === 'msstat') {
                 $i++;
             }
             $segs = '<span class="seg r">';
-            foreach (array(7, 30, 90) as $rr) $segs .= '<a href="?p=msstat&r=' . $rr . '" class="' . ($rr === $r ? 'on' : '') . '">' . $rr . ' kun</a>';
+            foreach (array(7, 30, 90) as $rr) $segs .= '<a href="?p=msstat&t=' . $metric . '&r=' . $rr . '" class="' . ($rr === $r ? 'on' : '') . '">' . $rr . ' kun</a>';
             $segs .= '</span>';
-            echo '<div class="panel"><div class="ph">Noyob o\'yinchilar · so\'nggi ' . $r . ' kun <span class="mut small">manba: nDirect master-server</span>' . $segs . '</div>'
+            echo '<div class="panel"><div class="ph">' . h($mlabel) . ' · so\'nggi ' . $r . ' kun <span class="mut small">manba: nDirect master-server</span>' . $segs . '</div>'
                 . '<div class="msbars">' . $bars . '</div>'
                 . '<div class="mut small" style="margin-top:8px">O\'rtacha: <b style="font-size:inherit;display:inline">' . $avg . '</b>/kun · Eng yuqori: <b style="font-size:inherit;display:inline">' . $pk . '</b>' . ($pkd ? ' (' . h(date('d.m', strtotime($pkd))) . ')' : '') . ' · <span style="color:#f1b53a">■</span> rekord kuni</div></div>';
         }
-        echo '<div class="panel small"><b>Boshqa saytlarga ulashish uchun API:</b> bu statistikani boshqa monitoring/reklama saytlariga ko\'rsatmoqchi bo\'lsangiz, ularga shu havolani bering:<br><code class="mono">' . h($api) . '</code><br><span class="mut">JSON qaytaradi: today, yesterday, d30, record, series. Har qanday sayt o\'qiy oladi (ochiq).</span></div>';
+        /* taqqoslash va umumiy */
+        $total90 = array_sum($vals); $avg90 = $nf ? round($total90 / $nf) : 0;
+        $wd = array_fill(0, 7, 0); $wc = array_fill(0, 7, 0);
+        foreach ($full as $s) { $tt = strtotime($s['date']); $w = (int)date('w', $tt); $wd[$w] += (int)$s['total']; $wc[$w]++; }
+        $wbest = 0; $wbestAvg = -1;
+        for ($k = 0; $k < 7; $k++) { $a = $wc[$k] ? round($wd[$k] / $wc[$k]) : 0; if ($a > $wbestAvg) { $wbestAvg = $a; $wbest = $k; } }
+        $wn = array('Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba');
+        echo '<div class="panel"><div class="ph">Taqqoslash va umumiy <span class="mut small">' . h($mlow) . '</span></div>'
+            . '<div class="kv"><span>Bu hafta (7 kun)' . $trend($last7, $prev7) . '</span><b>' . $last7 . '</b></div>'
+            . '<div class="kv"><span>Bu oy (30 kun)' . $trend($last30, $prev30) . '</span><b>' . $last30 . '</b></div>'
+            . '<div class="kv"><span>So\'nggi 90 kun jami</span><b>' . $total90 . '</b></div>'
+            . '<div class="kv"><span>Kunlik o\'rtacha (90 kun)</span><b>' . $avg90 . '</b></div>'
+            . '<div class="kv"><span>Eng gavjum hafta kuni</span><b>' . h($wn[$wbest]) . ' · ' . $wbestAvg . '</b></div>'
+            . '</div>';
+        echo '<div class="panel small"><b>Boshqa saytlarga ulashish uchun API:</b> ularga shu havolani bering:<br><code class="mono">' . h($api) . '</code> <span class="mut">(metrika: <code class="mono">?type=connects</code> yoki <code class="mono">?type=installs</code>)</span><br><span class="mut">JSON qaytaradi: today, yesterday, d30, record, series. Har qanday sayt o\'qiy oladi (ochiq).</span></div>';
         echo '<div class="panel mut small">Yangilangan: ' . (isset($d['generated']) ? h(date('d.m.Y H:i', strtotime($d['generated']))) : '-') . ' · 5 daqiqa kesh.</div>';
     }
 }
