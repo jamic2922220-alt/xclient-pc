@@ -609,24 +609,70 @@ if ($P === 'msstat') {
     if (!is_array($d) || empty($d['ok'])) {
         echo '<div class="panel mut">Statistikani olib bo\'lmadi. Keyinroq urinib ko\'ring.<br><span class="small mono">' . h($api) . '</span></div>';
     } else {
+        /* umumiy stil + animatsiyalar */
+        echo '<style>'
+            . '.mscards .card{position:relative;overflow:hidden}'
+            . '.mscards .card.rec{border:1px solid rgba(255,196,60,.45);box-shadow:0 0 22px -6px rgba(255,196,60,.35)}'
+            . '.mscards .card.rec b{color:#ffcf4d}'
+            . '.mslive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d058;margin-left:7px;vertical-align:middle;animation:mspulse 1.7s ease-in-out infinite}'
+            . '@keyframes mspulse{0%,100%{box-shadow:0 0 0 0 rgba(52,208,88,.55)}50%{box-shadow:0 0 0 7px rgba(52,208,88,0)}}'
+            . '.msbars{display:flex;align-items:flex-end;gap:3px;height:190px;padding:14px 0 2px}'
+            . '.msbar{flex:1;display:flex;align-items:flex-end;height:100%;cursor:default}'
+            . '.msbar>i{display:block;width:100%;min-height:3px;height:var(--h);border-radius:4px 4px 0 0;'
+            . 'background:linear-gradient(180deg,#7ab4ff 0%,#3f82e0 55%,#2b63c2 100%);animation:msgrow .95s cubic-bezier(.22,1,.36,1) both}'
+            . '.msbar>i.rec{background:linear-gradient(180deg,#ffe08a 0%,#f1b53a 55%,#dc9a12 100%);box-shadow:0 0 14px -2px rgba(240,180,60,.6)}'
+            . '.msbar:hover>i{filter:brightness(1.18) saturate(1.1)}'
+            . '@keyframes msgrow{from{height:0;opacity:.3}to{height:var(--h);opacity:1}}'
+            . '</style>';
+
         $rec = isset($d['record']) && is_array($d['record']) ? $d['record'] : array('value' => 0, 'date' => null);
         $ds = $rec['date'] ? date('d.m.Y', strtotime($rec['date'])) : '';
-        echo '<div class="cards">'
-            . '<div class="card xc"><span class="ct">Bugun</span><b>' . (int)$d['today'] . '</b><span class="mut">noyob o\'yinchilar (hali davom etmoqda)</span></div>'
-            . '<div class="card nc"><span class="ct">Kecha</span><b>' . (int)$d['yesterday'] . '</b></div>'
-            . '<div class="card"><span class="ct">So\'nggi 30 kun</span><b>' . (int)$d['d30'] . '</b></div>'
-            . '<div class="card ph"><span class="ct">Rekord</span><b>' . (int)$rec['value'] . '</b>' . ($ds ? '<span class="mut">' . h($ds) . '</span>' : '') . '</div>'
+
+        /* trend hisoblash uchun to'liq qator */
+        $full = isset($d['series']) && is_array($d['series']) ? $d['series'] : array();
+        $vals = array(); foreach ($full as $s) $vals[] = (int)$s['total'];
+        $nf = count($vals);
+        $yest    = $nf >= 2 ? $vals[$nf - 2] : 0;
+        $prevDay = $nf >= 3 ? $vals[$nf - 3] : 0;
+        $last30  = array_sum(array_slice($vals, -30));
+        $prev30  = $nf >= 60 ? array_sum(array_slice($vals, -60, 30)) : 0;
+        $trend = function ($cur, $prev) {
+            if ($prev <= 0) return '';
+            $diff = $cur - $prev; $pct = round(100 * $diff / $prev);
+            if ($diff > 0) return '<span class="up">↗ ' . $pct . '% · oldingidan ko\'p</span>';
+            if ($diff < 0) return '<span class="dn">↘ ' . abs($pct) . '% · oldingidan kam</span>';
+            return '<span class="mut">o\'zgarishsiz</span>';
+        };
+
+        echo '<div class="cards mscards">'
+            . '<div class="card xc"><span class="ct">Bugun<span class="mslive" title="jonli"></span></span><b>' . (int)$d['today'] . '</b><span class="mut">noyob o\'yinchilar (hali davom etmoqda)</span></div>'
+            . '<div class="card nc"><span class="ct">Kecha</span><b>' . (int)$d['yesterday'] . '</b>' . $trend($yest, $prevDay) . '</div>'
+            . '<div class="card"><span class="ct">So\'nggi 30 kun</span><b>' . (int)$d['d30'] . '</b>' . $trend($last30, $prev30) . '</div>'
+            . '<div class="card ph rec"><span class="ct">Rekord</span><b>' . (int)$rec['value'] . '</b>' . ($ds ? '<span class="mut">' . h($ds) . '</span>' : '') . '</div>'
             . '</div>';
-        $ser = isset($d['series']) && is_array($d['series']) ? array_slice($d['series'], -30) : array();
+
+        /* grafik: 7 / 30 / 90 kun */
+        $r = (int)g('r', 30); if (!in_array($r, array(7, 30, 90), true)) $r = 30;
+        $ser = array_slice($full, -$r);
         if ($ser) {
             $mx = 1; foreach ($ser as $s) $mx = max($mx, (int)$s['total']);
-            $bars = '';
+            $sum = 0; $pk = 0; $pkd = '';
+            foreach ($ser as $s) { $v = (int)$s['total']; $sum += $v; if ($v > $pk) { $pk = $v; $pkd = $s['date']; } }
+            $avg = count($ser) ? round($sum / count($ser)) : 0;
+            $bars = ''; $i = 0;
             foreach ($ser as $s) {
-                $hgt = max(2, round(100 * (int)$s['total'] / $mx));
-                $bars .= '<div class="msbar" title="' . h(date('d.m', strtotime($s['date'])) . ': ' . (int)$s['total']) . '"><i style="height:' . $hgt . '%"></i></div>';
+                $v = (int)$s['total']; $hgt = max(3, round(100 * $v / $mx));
+                $isRec = ($rec['date'] && $s['date'] === $rec['date']) ? ' class="rec"' : '';
+                $dly = min(700, $i * 18);
+                $bars .= '<div class="msbar" title="' . h(date('d.m.Y', strtotime($s['date'])) . ': ' . $v) . '"><i' . $isRec . ' style="--h:' . $hgt . '%;animation-delay:' . $dly . 'ms"></i></div>';
+                $i++;
             }
-            echo '<style>.msbars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:10px 0 2px}.msbar{flex:1;display:flex;align-items:flex-end;height:100%}.msbar>i{display:block;width:100%;background:#4a90e2;border-radius:2px 2px 0 0;min-height:2px}.msbar:hover>i{background:#6aa8ff}</style>';
-            echo '<div class="panel"><div class="ph">Noyob o\'yinchilar · so\'nggi 30 kun <span class="mut small">manba: nDirect master-server</span></div><div class="msbars">' . $bars . '</div></div>';
+            $segs = '<span class="seg r">';
+            foreach (array(7, 30, 90) as $rr) $segs .= '<a href="?p=msstat&r=' . $rr . '" class="' . ($rr === $r ? 'on' : '') . '">' . $rr . ' kun</a>';
+            $segs .= '</span>';
+            echo '<div class="panel"><div class="ph">Noyob o\'yinchilar · so\'nggi ' . $r . ' kun <span class="mut small">manba: nDirect master-server</span>' . $segs . '</div>'
+                . '<div class="msbars">' . $bars . '</div>'
+                . '<div class="mut small" style="margin-top:8px">O\'rtacha: <b style="font-size:inherit;display:inline">' . $avg . '</b>/kun · Eng yuqori: <b style="font-size:inherit;display:inline">' . $pk . '</b>' . ($pkd ? ' (' . h(date('d.m', strtotime($pkd))) . ')' : '') . ' · <span style="color:#f1b53a">■</span> rekord kuni</div></div>';
         }
         echo '<div class="panel small"><b>Boshqa saytlarga ulashish uchun API:</b> bu statistikani boshqa monitoring/reklama saytlariga ko\'rsatmoqchi bo\'lsangiz, ularga shu havolani bering:<br><code class="mono">' . h($api) . '</code><br><span class="mut">JSON qaytaradi: today, yesterday, d30, record, series. Har qanday sayt o\'qiy oladi (ochiq).</span></div>';
         echo '<div class="panel mut small">Yangilangan: ' . (isset($d['generated']) ? h(date('d.m.Y H:i', strtotime($d['generated']))) : '-') . ' · 5 daqiqa kesh.</div>';
