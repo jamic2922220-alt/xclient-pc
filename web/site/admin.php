@@ -501,7 +501,7 @@ if ($P === 'ios' && g('txt')) {
 
 /* ---------- sahifa ---------- */
 $NAV = array('dash' => array('Infopanel', '⌂'), 'online' => array('Onlayn', '●'), 'players' => array("O'yinchilar", '☺'), 'installs' => array("O'rnatishlar", '↓'), 'accounts' => array('Akkauntlar', '✉'), 'chats' => array('Yozishmalar', '✆'),
-    'ann' => array("E'lonlar", '!'), 'reports' => array('Xatolar', '⚠'), 'upd' => array('Yangilanishlar', '⟳'), 'packs' => array('Paketlar', '▤'), 'stats' => array('Statistika', '★'), 'churn' => array('Ketganlar', '↘'), 'fb' => array('Fikrlar', '✎'), 'clips' => array('Kliplar', '▶'), 'crash' => array('Yiqilishlar', '✖'), 'lag' => array('Lag', '≈'), 'clicks' => array('Tugmalar', '⊙'), 'ret' => array('Natijalar', '↗'), 'funnel' => array('Voronka', '▽'), 'prob' => array('Muammolar', '⚑'), 'menuver' => array('Menyu versiyalari', '⇅'), 'feat' => array('Funksiyalar', '◧'), 'speed' => array('Tezlik', '⚡'), 'promo' => array('Reklama', '$'), 'ios' => array('iPhone', '\u{F8FF}'), 'tg' => array('Telegram', '➤'), 'api' => array('API', '⌘'), 'settings' => array('Sozlamalar', '⚙'));
+    'ann' => array("E'lonlar", '!'), 'reports' => array('Xatolar', '⚠'), 'upd' => array('Yangilanishlar', '⟳'), 'packs' => array('Paketlar', '▤'), 'stats' => array('Statistika', '★'), 'msstat' => array('Monitoring', '📊'), 'churn' => array('Ketganlar', '↘'), 'fb' => array('Fikrlar', '✎'), 'clips' => array('Kliplar', '▶'), 'crash' => array('Yiqilishlar', '✖'), 'lag' => array('Lag', '≈'), 'clicks' => array('Tugmalar', '⊙'), 'ret' => array('Natijalar', '↗'), 'funnel' => array('Voronka', '▽'), 'prob' => array('Muammolar', '⚑'), 'menuver' => array('Menyu versiyalari', '⇅'), 'feat' => array('Funksiyalar', '◧'), 'speed' => array('Tezlik', '⚡'), 'promo' => array('Reklama', '$'), 'ios' => array('iPhone', '\u{F8FF}'), 'tg' => array('Telegram', '➤'), 'api' => array('API', '⌘'), 'settings' => array('Sozlamalar', '⚙'));
 $devCount = count((array)glob(XC_DIR . '/dev/*.php')); $ncCount = count((array)glob(XC_DIR . '/nc/*.php')); $accCount = count((array)glob(XC_DIR . '/users/*.php')); $repCount = count((array)glob(XC_DIR . '/reports/*.php'));
 $fbCount = count((array)glob(XC_DIR . '/feedback/*.php'));
 $badge = array('players' => $devCount + $ncCount, 'installs' => $devCount, 'accounts' => $accCount, 'reports' => $repCount, 'fb' => $fbCount);
@@ -597,6 +597,40 @@ if ($P === 'dash') {
         . '<div class="panel"><div class="ph">Vetka</div>' . pie($agg($devs, function ($o) { return isset($o['ch']) ? $o['ch'] : ''; })) . '</div>'
         . '<div class="panel"><div class="ph">Videokartalar</div>' . pie($agg($devs, function ($o) { return isset($o['hw']['gpu']) ? $o['hw']['gpu'] : ''; })) . '</div>'
         . '</div>';
+}
+
+/* ===== MONITORING STATISTIKA (boost-top.com noyob o'yinchilar - xauth/stats.php) ===== */
+if ($P === 'msstat') {
+    $api = 'https://boost-top.com/xauth/stats.php';
+    $ctx = stream_context_create(array('http' => array('method' => 'GET', 'timeout' => 8, 'ignore_errors' => true)));
+    $raw = @file_get_contents($api, false, $ctx);
+    $d = json_decode((string)$raw, true);
+    echo '<h1>Monitoring statistika <span class="mut" style="font-size:14px;font-weight:400">boost-top.com · noyob o\'yinchilar</span></h1>';
+    if (!is_array($d) || empty($d['ok'])) {
+        echo '<div class="panel mut">Statistikani olib bo\'lmadi. Keyinroq urinib ko\'ring.<br><span class="small mono">' . h($api) . '</span></div>';
+    } else {
+        $rec = isset($d['record']) && is_array($d['record']) ? $d['record'] : array('value' => 0, 'date' => null);
+        $ds = $rec['date'] ? date('d.m.Y', strtotime($rec['date'])) : '';
+        echo '<div class="cards">'
+            . '<div class="card xc"><span class="ct">Bugun</span><b>' . (int)$d['today'] . '</b><span class="mut">noyob o\'yinchilar (hali davom etmoqda)</span></div>'
+            . '<div class="card nc"><span class="ct">Kecha</span><b>' . (int)$d['yesterday'] . '</b></div>'
+            . '<div class="card"><span class="ct">So\'nggi 30 kun</span><b>' . (int)$d['d30'] . '</b></div>'
+            . '<div class="card ph"><span class="ct">Rekord</span><b>' . (int)$rec['value'] . '</b>' . ($ds ? '<span class="mut">' . h($ds) . '</span>' : '') . '</div>'
+            . '</div>';
+        $ser = isset($d['series']) && is_array($d['series']) ? array_slice($d['series'], -30) : array();
+        if ($ser) {
+            $mx = 1; foreach ($ser as $s) $mx = max($mx, (int)$s['total']);
+            $bars = '';
+            foreach ($ser as $s) {
+                $hgt = max(2, round(100 * (int)$s['total'] / $mx));
+                $bars .= '<div class="msbar" title="' . h(date('d.m', strtotime($s['date'])) . ': ' . (int)$s['total']) . '"><i style="height:' . $hgt . '%"></i></div>';
+            }
+            echo '<style>.msbars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:10px 0 2px}.msbar{flex:1;display:flex;align-items:flex-end;height:100%}.msbar>i{display:block;width:100%;background:#4a90e2;border-radius:2px 2px 0 0;min-height:2px}.msbar:hover>i{background:#6aa8ff}</style>';
+            echo '<div class="panel"><div class="ph">Noyob o\'yinchilar · so\'nggi 30 kun <span class="mut small">manba: nDirect master-server</span></div><div class="msbars">' . $bars . '</div></div>';
+        }
+        echo '<div class="panel small"><b>Boshqa saytlarga ulashish uchun API:</b> bu statistikani boshqa monitoring/reklama saytlariga ko\'rsatmoqchi bo\'lsangiz, ularga shu havolani bering:<br><code class="mono">' . h($api) . '</code><br><span class="mut">JSON qaytaradi: today, yesterday, d30, record, series. Har qanday sayt o\'qiy oladi (ochiq).</span></div>';
+        echo '<div class="panel mut small">Yangilangan: ' . (isset($d['generated']) ? h(date('d.m.Y H:i', strtotime($d['generated']))) : '-') . ' · 5 daqiqa kesh.</div>';
+    }
 }
 
 /* ===== O'YINCHILAR ===== */
