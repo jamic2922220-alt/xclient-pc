@@ -3140,11 +3140,12 @@ function settingsCmds(s) {
   if (sfpsOn(s)) c.push('r_dynamic 0', 'violence_hgibs 0', 'cl_weather 0', 'mp_decals 300');
   else if (SFPS_WAS && !s.ultra) c.push('violence_hgibs 1', 'cl_weather 1');
   SFPS_WAS = sfpsOn(s);
-  /* Teksturalar: egasi so'rovi bilan o'tkirroq (past o'lchamda yuvib yuborardi). GL_NEAREST_MIPMAP_LINEAR -
-   * yaqinda o'tkir, uzoqda silliq (mipmap) - to'liq "pixelli" GL_NEAREST emas, yumshoqroq o'rta variant.
-   * (10208500 dagi to'liq o'tkir variant yoqmagandi; bu undan yumshoqroq.) texrev 2 ga oshirildi - eski
-   * o'yinchilarda ham bir marta qayta qo'llanadi. Orqaga qaytarish: GL_LINEAR_MIPMAP_LINEAR + texrev oshirish. */
-  if (DB.texrev !== 2) { c.push('gl_ansio 16', 'gl_max_size 512', 'gl_texturemode GL_NEAREST_MIPMAP_LINEAR'); DB.texrev = 2; persist(); }
+  /* Teksturalar: GL_NEAREST_MIPMAP_LINEAR (o'tkir) karta devorlarini, ayniqsa burchak ostida, miltillatardi
+   * ("bijirlab ko'rsatyapti"). GL_LINEAR_MIPMAP_LINEAR (trilinear, silliq - miltillamaydi) + gl_ansio 16
+   * (anizotrop filtr) devorni burchakda ham o'tkir saqlaydi, lekin NEAREST'dagi donador miltillashsiz.
+   * Past o'lchamlar olingani uchun (1024+ dan) yuvib ham yubormaydi. texrev 3 ga oshirildi - eski NEAREST
+   * o'yinchilarda ham bir marta qayta qo'llanadi. */
+  if (DB.texrev !== 3) { c.push('gl_ansio 16', 'gl_max_size 512', 'gl_texturemode GL_LINEAR_MIPMAP_LINEAR'); DB.texrev = 3; persist(); }
   /* qurolni yashirish, xarita oxirida avtomatik skrinshot, aniq qadam tovushlari (xona aks-sadosi o'chiq - qadamlar yo'nalishi aniqroq) */
   c.push('r_drawviewmodel ' + (s.dvm === 0 ? 0 : 1), 'hud_takesshots ' + (s.tss ? 1 : 0), 'room_off ' + (s.steps ? 1 : 0));
   c.push('cl_bob ' + s.bob, 'gl_picmip 0', 'r_detailtextures ' + s.detail, 'cl_shadows ' + s.shadows, 'cl_minmodels 0',
