@@ -2994,13 +2994,13 @@ var DEF = {
   name: '', tag: 'X CLIENT | ', net: 'fast', aimnet: 1, dl: 1, spray: 1, mp3off: 0, hand: 1, fastsw: 1, aws: 1, buykeys: 0, queue: 1, reconn: 1, rest: 0, demo: 0, dmig: 0, dmig2: 0,
   sens: 2.5, zoom: 1.2, raw: 1, filter: 0, inv: 0,
   vol: 0.8, mus: 0.4, voice: 1, vscale: 1, mute: 1, micwarm2: 0, micfix: 0,
-  fps: 100, showfps: 0, uisnd: 1, uics: 0, uimig: 0, ultra: 0, ann: 1, gamma: 2.6, bright: 2, fov: 90, vmfov: 90, hor: 1, vsync: 0, dyn: 1, decals: 1000,
+  fps: 500, showfps: 0, uisnd: 1, uics: 0, uimig: 0, ultra: 0, ann: 1, gamma: 2.6, bright: 2, fov: 90, vmfov: 90, hor: 1, vsync: 0, dyn: 1, decals: 1000,
   xp: 'pro', xt: 0, xs: 'small', xc: '50 250 50', xtr: 0, xdyn: 0, xthick: 1, xgap: 3, xout: 0, netg: 0, hs: 1, radar: 1, cid: 1, nover: 1, dmax: 5,
   rscale: 115, ropac: 100, rnames: 0, rhp: 0, rmode: 1, rround: 1, rrot: 1, rmap: 0.8,
   vmx: 0, vmy: 0, vmz: 0, vmshift: 0, bobst: 0, lagst: 0, camint: 0,
   roll: 0, rollspd: 200, bobv: 0.13, bobl: 0.32, boblow: 8, bobcam: 1, lagsc: 1, lagsp: 8, fovlerp: 0, camsc: 1,
   rtracks: 0, rfull: 1, rbg: 0, rallies: 1, rns: 0.8, rhs: 1, dtime: 6, drpc: 1, drpcs: 1, drpcj: 1, mmusic: 1,
-  bob: 0.01, picmip: 0, detail: 0, shadows: 1, minm: 0, interp: 0.01, lw: 1, lc: 1, hisnd: 1, mixa: 0.1, loop: 0, saytm: 5, ngpos: 1, pro: 0, gfxc: '', xgm: 0, xmig: 0, pmig: 0, gmig: 0, brmig: 0,
+  bob: 0.01, picmip: 0, detail: 0, shadows: 1, minm: 0, interp: 0.01, lw: 1, lc: 1, hisnd: 1, mixa: 0.1, loop: 0, saytm: 5, ngpos: 1, pro: 0, gfxc: '', xgm: 0, xmig: 0, pmig: 0, gmig: 0, brmig: 0, fpsmig: 0,
   awps: 0, awpz: 1, awpxc: '0 230 255', awpxs: 'small', dvm: 1, tss: 0, steps: 0
 };
 var S = null, E = null;
@@ -3042,6 +3042,10 @@ function loadSettings() {
   /* yorqinroq (egasining talabi): o'zgartirmagan o'yinchilarga yangi standart. Gamma 2.6 dan oshmaydi - baland gamma xaritalarni
    * g'alati ko'rsatgan edi (gmig), asosiy yorug'lik brightness bilan */
   if (!S.brmig) { if (S.gamma === 2.5 && (S.bright === 1 || S.bright == null)) { S.gamma = 2.6; S.bright = 2; } S.brmig = 1; if (DB.set) DB.set = S; }
+  /* FPS shifti (egasining talabi): kompyuter quvvatiga qarab ko'tarilib ketsin - 100 ga qotmasin. fps_max baland shift (500),
+   * har PC o'zi ko'targanicha ishlaydi (past chegara baribir 100), fps_override >100 da avtomatik yoqiladi. O'zgartirmaganlarning
+   * eski 100 i bir marta 500 ga; o'zi 100 dan baland qo'ygan o'yinchiga tegmaydi. */
+  if (!S.fpsmig) { if (!(S.fps > 100)) S.fps = 500; S.fpsmig = 1; if (DB.set) DB.set = S; }
   if (S.gfxc) {
     // CS 1.6 standarti: detal teksturalar o'chiq, soya va yorug'lik yoqiq
     var g = { detail: 0, shadows: 1, dyn: 1 };
@@ -3313,7 +3317,7 @@ var STYLES = [
   ['dmcfg', 'st_dm', 'st_dm2', { net: 'fast', interp: 0.01, lw: 1, lc: 1, raw: 1, filter: 0, vsync: 0, hisnd: 1, mixa: 0.1, dmax: 8, dtime: 4, saytm: 4, hs: 1, cid: 0, decals: 1000, fastsw: 1 }, 'sit'],
   ['stream', 'st_stream', 'st_stream2', { netg: 0, showfps: 0, nover: 1, dmax: 5, saytm: 6, decals: 2000 }, 'sit'],
   ['vis', 'st_vis', 'st_vis2', { gamma: 2.7, dyn: 0, detail: 0, hor: 1, fov: 90, vmfov: 90 }, 'pc'],
-  ['lowpc', 'st_lowpc', 'st_lowpc2', { detail: 0, shadows: 0, dyn: 0, vsync: 0, decals: 300, fps: 100, hisnd: 1, mixa: 0.15 }, 'pc'],
+  ['lowpc', 'st_lowpc', 'st_lowpc2', { detail: 0, shadows: 0, dyn: 0, vsync: 0, decals: 300, hisnd: 1, mixa: 0.15 }, 'pc'],
   ['slownet', 'st_slownet', 'st_slownet2', { net: 'slow', interp: 0.1, lw: 1, lc: 1 }, 'pc'],
   ['midnet', 'st_midnet', 'st_midnet2', { net: 'mid', interp: 0.05, lw: 1, lc: 1 }, 'pc'],
   ['csdef', 'st_csdef', 'st_csdef2', { sens: 3, zoom: 1.2, raw: 1, filter: 0, xt: 0, xs: 'medium', xc: '50 250 50', xtr: 0, xdyn: 0, fps: 100, interp: 0.1, net: 'slow', bob: 0.01, gamma: 2.5, fov: 90, vmfov: 90 }, 'def']
@@ -3347,11 +3351,11 @@ function hwText() {
   if (!HW) return T('hw_none');
   return Math.round(HW.ram / 1024) + ' GB RAM · ' + HW.cpu + ' ' + T('hw_cores') + (HW.gpu ? ' · ' + HW.gpu : '');
 }
-/* kompyuter quvvatiga mos grafika: FPS 100 da barqaror tursin (FPS tushganda o'yin qotadi).
- * 100 dan baland FPS faqat kuchli kompyuterda qoladi; kuchsizda ovoz ham yengilroq (hisound 0, bufer 0.15) */
+/* kompyuter quvvatiga mos grafika: effektlar/detal kamayadi, lekin FPS shiftiga TEGMAYDI - fps_max baland qoladi,
+ * har PC o'zi ko'targanicha ishlaydi (100 ga qotirish 144 Hz monitorda "qotish" his ettirardi). Kuchsizda ovoz ham yengilroq */
 function gfxPreset(c, s) {
-  if (c === 'weak') return { detail: 0, shadows: 0, dyn: 0, vsync: 0, decals: 300, fps: 100, hisnd: 0, mixa: 0.15 };
-  if (c === 'mid') return { detail: 0, shadows: 1, dyn: 0, vsync: 0, decals: Math.min(s.decals || 1000, 1000), fps: Math.min(s.fps || 100, 144) };
+  if (c === 'weak') return { detail: 0, shadows: 0, dyn: 0, vsync: 0, decals: 300, hisnd: 0, mixa: 0.15 };
+  if (c === 'mid') return { detail: 0, shadows: 1, dyn: 0, vsync: 0, decals: Math.min(s.decals || 1000, 1000) };
   return { detail: 1, shadows: 1, dyn: 1, vsync: 0 };
 }
 function hwAuto() {
@@ -4562,12 +4566,12 @@ function lagFixPane(why, strong) {
 function lagFix(strong) {
   var w = pcWeak() || (HW && hwClass() === 'weak'), resTo = '';
   S.aimnet = 1; S.vsync = 0; S.dyn = 0; S.netg = 1;   // FPS va ping burchakda - o'yinchi lag nimadan ekanini ko'radi
-  S.fps = Math.max(100, Math.min(Number(S.fps) || 100, 200));
+  S.fps = Math.max(100, Math.min(Number(S.fps) || 500, 500));   // lagni tuzatganda ham FPS kompyuter quvvatiga qarab ko'tarilsin (100 ga qotmasin)
   if (w) { S.lowgfx = 1; S.decals = 300; DB.fx = 0; sparks(); }
   /* launcher o'lchadi: o'yin protsessorni to'la band qilgan (FPS kompyuterga tiralgan) - chuqur yengillashtirish: effektlarsiz rejim,
    * detal teksturalar, soyalar, HD modellar o'chadi; katta ekranda o'lcham 1280x720 (16:9) yoki 1024x768 - ichki videokartada FPS ancha oshadi */
   if (strong) {
-    S.ultra = 1; S.detail = 0; S.shadows = 0; S.hdm = 0; S.hdmx = 1; S.lowgfx = 1; S.fps = 100;
+    S.ultra = 1; S.detail = 0; S.shadows = 0; S.hdm = 0; S.hdmx = 1; S.lowgfx = 1;   // FPS shiftiga tegmaymiz: effekt/o'lcham kamayishi FPS ni oshiradi, shift baland qoladi (kompyuter quvvatiga qarab)
     var m = /^(\d+)x(\d+)$/.exec(OPTS.res || OPTS.scr || '');
     if (m && +m[1] > 1280 && !gpuDiscrete()) { resTo = +m[1] / +m[2] > 1.5 ? '1280x720' : '1024x768'; OPTS.res = resTo; OPTS.resx = 1; OPTS.resl = 1; DB.lagres = resTo; }
   }
