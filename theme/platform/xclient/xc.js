@@ -1676,7 +1676,7 @@ function demoSeek(target) {
   if (!DEMO_PLAY) return;
   var len = demoLen(), cur = dcNow();
   if (DEMO_CUR === '?' && target < cur) return;      // nomi noma'lum demo - boshidan qayta ochib bo'lmaydi
-  if (len) target = Math.min(target, len - 1);
+  if (len && len - 1 > cur) target = Math.min(target, len - 1);   // len faqat joriy vaqtdan KEYIN bo'lsagina qirqamiz: noto'g'ri/kichik len oldinga seekni orqaga (demoni qayta ochishga) aylantirmasin ("oldinga bossam ham boshidan")
   target = Math.max(0, target);
   clearTimeout(DEMO_SEEK_TM);
   /* 10211900: kadrlar bo'yicha aniq o'tkazish - har kadr demo vaqtini "step" soniyaga suradi, "wait" aynan bitta kadr kutadi.
