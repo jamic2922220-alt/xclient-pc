@@ -2511,7 +2511,7 @@ function ddItems(kind) {
     var mon = monRes();   // monitor o'lchami (launcher aytadi); o'yin ichida screen.* - o'yinning joriy o'lchami, monitor emas
     out.push(['', T('sy_res_auto') + (mon ? ' (' + mon[0] + ' \u00d7 ' + mon[1] + ')' : '')]);
     var sw = mon ? mon[0] : screen.width || 1920, sh = mon ? mon[1] : screen.height || 1080, seen = {}, ar = scrAr();
-    var RES = { '43': ['1600x1200', '1280x960', '1152x864', '1024x768', '800x600', '640x480'], '169': ['2560x1440', '1920x1080', '1600x900', '1366x768', '1280x720'],
+    var RES = { '43': ['1600x1200', '1280x960', '1152x864', '1024x768'], '169': ['2560x1440', '1920x1080', '1600x900', '1366x768', '1280x720'],
       '1610': ['1920x1200', '1680x1050', '1440x900', '1280x800'] };
     /* belgi: monitor o'lchami - eng tiniq; monitordan ancha past - xira (monitor kichik rasmni cho'zadi, yozuvlar yoyiladi) */
     each([sw + 'x' + sh].concat(ar === '43' && OPTS.m43 ? [OPTS.m43] : [], RES[ar] || []), function (r) {
@@ -3136,8 +3136,11 @@ function settingsCmds(s) {
   if (sfpsOn(s)) c.push('r_dynamic 0', 'violence_hgibs 0', 'cl_weather 0', 'mp_decals 300');
   else if (SFPS_WAS && !s.ultra) c.push('violence_hgibs 1', 'cl_weather 1');
   SFPS_WAS = sfpsOn(s);
-  /* 10208500 dagi "tiniq teksturalar" o'yinchilarga yoqmadi - bir marta CS 1.6 ning asl qiymatlariga qaytaramiz */
-  if (!DB.texrev) { c.push('gl_ansio 16', 'gl_max_size 512', 'gl_texturemode GL_LINEAR_MIPMAP_LINEAR'); DB.texrev = 1; persist(); }
+  /* Teksturalar: egasi so'rovi bilan o'tkirroq (past o'lchamda yuvib yuborardi). GL_NEAREST_MIPMAP_LINEAR -
+   * yaqinda o'tkir, uzoqda silliq (mipmap) - to'liq "pixelli" GL_NEAREST emas, yumshoqroq o'rta variant.
+   * (10208500 dagi to'liq o'tkir variant yoqmagandi; bu undan yumshoqroq.) texrev 2 ga oshirildi - eski
+   * o'yinchilarda ham bir marta qayta qo'llanadi. Orqaga qaytarish: GL_LINEAR_MIPMAP_LINEAR + texrev oshirish. */
+  if (DB.texrev !== 2) { c.push('gl_ansio 16', 'gl_max_size 512', 'gl_texturemode GL_NEAREST_MIPMAP_LINEAR'); DB.texrev = 2; persist(); }
   /* qurolni yashirish, xarita oxirida avtomatik skrinshot, aniq qadam tovushlari (xona aks-sadosi o'chiq - qadamlar yo'nalishi aniqroq) */
   c.push('r_drawviewmodel ' + (s.dvm === 0 ? 0 : 1), 'hud_takesshots ' + (s.tss ? 1 : 0), 'room_off ' + (s.steps ? 1 : 0));
   c.push('cl_bob ' + s.bob, 'gl_picmip 0', 'r_detailtextures ' + s.detail, 'cl_shadows ' + s.shadows, 'cl_minmodels 0',

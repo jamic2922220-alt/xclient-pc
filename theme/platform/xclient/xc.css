@@ -1226,3 +1226,15 @@ html.xc-play *, html.xc-play *:before, html.xc-play *:after { -webkit-animation-
 .nmr span { font-size: 12px; color: #a9a0a5; }
 .nmr.bad { background: rgba(245,197,24,0.10); }
 .nmr.bad span { color: #ffd84a; }
+
+/* === Yengil rejim (kuchsiz PC / ESC o'yin ichida) - tezlashtirish ===
+   .lite avval faqat ba'zi elementlarni yashirardi, lekin box-shadow (80+ ta),
+   animatsiya va filter qolaverardi - bular kuchsiz grafikada (Intel iGPU) menyu
+   FPS'ini tushirardi ("qotib ishlayapti"). Yengil rejimda ularni butunlay
+   o'chiramiz: menyu soddaroq ko'rinadi, lekin ancha ravon ishlaydi. */
+.lite, .lite *, .lite *::before, .lite *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  filter: none !important;
+}
